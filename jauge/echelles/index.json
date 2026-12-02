@@ -3,7 +3,9 @@
         "theme": "Tout public",
         "sujets": [
             { "fichier": "classiques.json", "titre": "Les classiques" },
-            { "fichier": "entre-amis.json", "titre": "Entre amis" }
+            { "fichier": "entre-amis.json", "titre": "Entre amis" },
+            { "fichier": "vie-d-adulte.json", "titre": "La vie d'adulte" },
+            { "fichier": "boulot.json", "titre": "Au boulot" }
         ]
     },
     {

@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Imposteur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="../commun.css">
+    <style>
+        :root {
+            --jeu: var(--ciel);
+            --jeu-texte: var(--encre);
+            --papier: #FFFDF7;
+        }
+
+        body { overflow-x: hidden; }
+        [hidden] { display: none !important; }
+
+        .ecran {
+            display: none;
+            min-height: 100vh;
+            padding: clamp(1rem, 2.5vw, 2.5rem);
+        }
+
+        .ecran.actif {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .centre {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            text-align: center;
+        }
+
+        .erreur { font-weight: 900; color: var(--tomate); }
+
+        /* ---------- Réglages ---------- */
+
+        .config {
+            width: min(40rem, 100%);
+            margin: 0 auto;
+            padding: 1.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.3rem;
+        }
+
+        .config-gauche,
+        .config-droite {
+            display: flex;
+            flex-direction: column;
+            gap: 1.3rem;
+            min-width: 0;
+        }
+
+        @media (min-width: 1000px) {
+            .config {
+                width: min(76rem, 100%);
+                display: grid;
+                grid-template-columns: 1fr 1.1fr;
+                gap: 2.5rem;
+                align-items: start;
+            }
+
+            .config .themes { max-height: calc(100vh - 21rem); }
+        }
+
+        .config-ligne {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        #etatFichier { font-weight: 700; color: var(--encre-douce); }
+
+        .themes {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 46vh;
+            overflow-y: auto;
+            padding: 0.2rem 0.4rem 0.4rem 0;
+        }
+
+        .titre-theme { font-family: var(--police-titre); font-size: 1.25rem; margin-bottom: 0.45rem; }
+
+        .sujets {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            padding-left: 1rem;
+            border-left: var(--trait) solid var(--filet);
+        }
+
+        .theme {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-family: var(--police-texte);
+            font-size: 1rem;
+            font-weight: 900;
+            text-align: left;
+            color: var(--encre);
+            background: var(--papier);
+            border: var(--trait-fin) solid var(--encre);
+            border-radius: var(--rayon);
+            padding: 0.6em 0.8em;
+            cursor: pointer;
+        }
+
+        .theme:hover:not(:disabled):not(.choisi) { background: var(--kraft); }
+        .theme.choisi { color: var(--carton); background: var(--encre); }
+        .theme:disabled { opacity: 0.55; cursor: default; }
+        .theme-titre { flex: 1; }
+        .theme-compte { font-weight: 700; font-size: 0.85em; }
+
+        .a-completer {
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--encre);
+            background: var(--ocre);
+            border: 2px solid var(--encre);
+            padding: 0.2em 0.5em;
+        }
+
+        #btnRemiseAZero { align-self: flex-start; margin-top: -0.9rem; }
+
+        .alerte {
+            font-weight: 900;
+            color: var(--encre);
+            background: var(--ocre);
+            border: var(--trait-fin) solid var(--encre);
+            box-shadow: 4px 4px 0 var(--encre);
+            padding: 0.6em 0.9em;
+        }
+
+        .modes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.9rem;
+        }
+
+        .mode {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            text-align: left;
+            font-family: var(--police-texte);
+            color: var(--encre);
+            background: var(--papier);
+            border: var(--trait-fin) solid var(--encre);
+            border-radius: var(--rayon);
+            padding: 0.8em 0.9em;
+            cursor: pointer;
+        }
+
+        .mode .nom-mode { font-family: var(--police-titre); font-size: 1.2rem; line-height: 1.1; }
+        .mode .desc-mode { font-size: 0.85rem; font-weight: 700; color: var(--encre-douce); }
+        .mode[aria-pressed="true"] { background: var(--jeu); box-shadow: 4px 4px 0 var(--encre); }
+        .mode[aria-pressed="true"] .desc-mode { color: var(--encre); }
+
+        .regle-jeu {
+            font-weight: 700;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--encre-douce);
+            border-left: var(--trait) solid var(--jeu);
+            padding-left: 0.9rem;
+        }
+
+        /* ---------- Salle d'attente ---------- */
+
+        .logo {
+            align-self: flex-start;
+            font-size: clamp(1.6rem, 2.6vw, 2.8rem);
+            color: var(--encre);
+            background: var(--jeu);
+        }
+
+        .salle {
+            flex: 1;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: clamp(1.5rem, 4vw, 5rem);
+            align-items: center;
+            padding: 1.5rem 0;
+        }
+
+        .invitation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.9rem;
+            text-align: center;
+            padding: clamp(1.2rem, 2vw, 2.2rem);
+            transform: rotate(-1deg);
+        }
+
+        #code {
+            font-family: var(--police-titre);
+            font-size: clamp(3.5rem, 8vw, 8.5rem);
+            letter-spacing: 0.1em;
+            line-height: 1;
+            color: var(--encre);
+            background: var(--jeu);
+            border: var(--trait) solid var(--encre);
+            box-shadow: var(--ombre);
+            padding: 0.05em 0.25em 0.1em 0.35em;
+        }
+
+        #qr { padding: 0.6rem; background: var(--carton); border: var(--trait) solid var(--encre); }
+        #qr img, #qr canvas { display: block; width: clamp(9rem, 17vw, 17rem); height: auto; }
+        .adresse { font-size: clamp(0.9rem, 1.2vw, 1.3rem); line-height: 1.35; }
+        #lienJoueur { word-break: break-all; }
+        .arrivees h2 { font-size: clamp(2rem, 3.6vw, 3.8rem); margin-bottom: 0.6rem; }
+
+        .arrivees .mode-annonce {
+            font-weight: 900;
+            font-size: clamp(1rem, 1.5vw, 1.6rem);
+            color: var(--encre-douce);
+            margin-bottom: 1.5rem;
+        }
+
+        #listeJoueurs {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+            margin-bottom: 2.5rem;
+            min-height: 3rem;
+        }
+
+        #listeJoueurs li {
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            font-weight: 900;
+            font-size: clamp(1.3rem, 2.2vw, 2.4rem);
+            background: var(--carton);
+            border: var(--trait-fin) solid var(--encre);
+            box-shadow: 4px 4px 0 var(--encre);
+            padding: 0.3em 0.7em;
+            transform: rotate(var(--penche, 0deg));
+        }
+
+        #listeJoueurs li.nouveau { animation: pose 0.45s cubic-bezier(.3, 1.6, .5, 1) both; }
+        #listeJoueurs li.hors-ligne { opacity: 0.4; }
+        #listeJoueurs .pastille { width: 1em; height: 1em; }
+
+        @keyframes pose {
+            from { transform: translateY(-1.5em) rotate(-8deg) scale(1.3); opacity: 0; }
+        }
+
+        /* ---------- Une manche ---------- */
+
+        #ecranManche.actif,
+        #ecranRevelation.actif {
+            height: 100vh;
+            gap: clamp(0.8rem, 1.8vh, 1.5rem);
+        }
+
+        .entete {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: clamp(1rem, 1.6vw, 1.7rem);
+        }
+
+        .entete .mention { font-size: 1em; }
+        .entete .droite { margin-left: auto; font-weight: 900; }
+        .tag-variante { color: var(--encre); background: var(--jeu); }
+
+        #chrono {
+            font-family: var(--police-titre);
+            font-size: clamp(2.5rem, 5vw, 5rem);
+            line-height: 1;
+            min-width: 1.8em;
+            text-align: center;
+            color: var(--carton);
+            background: var(--encre);
+            border: var(--trait) solid var(--encre);
+            padding: 0.08em 0.15em 0.12em;
+        }
+
+        #chrono.urgent { background: var(--tomate); animation: battement 1s ease-out infinite; }
+
+        @keyframes battement {
+            0% { transform: scale(1.18); }
+            40%, 100% { transform: scale(1); }
+        }
+
+        .barre-temps {
+            height: clamp(0.7rem, 1.1vw, 1.1rem);
+            background: var(--carton);
+            border: var(--trait-fin) solid var(--encre);
+        }
+
+        #barreTemps {
+            height: 100%;
+            background: var(--jeu);
+            transform-origin: left;
+            transition: transform 0.2s linear, background-color 0.3s;
+        }
+
+        #barreTemps.urgent { background: var(--tomate); }
+
+        .scene {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: minmax(16rem, 0.8fr) 1.5fr;
+            gap: clamp(1.5rem, 3vw, 3.5rem);
+            align-items: center;
+        }
+
+        .annonce {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.8rem, 2vh, 1.4rem);
+            min-width: 0;
+        }
+
+        .a-qui {
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            font-family: var(--police-titre);
+            font-size: clamp(2.2rem, 4.5vw, 5rem);
+            line-height: 1.05;
+            overflow-wrap: anywhere;
+            animation: apparait 0.45s cubic-bezier(.3, 1.4, .5, 1) both;
+        }
+
+        .a-qui .pastille { width: 0.75em; height: 0.75em; flex-shrink: 0; }
+
+        .consigne-tv {
+            font-weight: 900;
+            font-size: clamp(1rem, 1.6vw, 1.7rem);
+            line-height: 1.35;
+            color: var(--encre-douce);
+        }
+
+        .demasque {
+            font-weight: 900;
+            font-size: clamp(1.3rem, 2.4vw, 2.6rem);
+            line-height: 1.25;
+        }
+
+        .demasque strong {
+            color: var(--carton);
+            background: var(--tomate);
+            padding: 0 0.3em;
+        }
+
+        @keyframes apparait {
+            from { transform: translateY(0.6em); opacity: 0; }
+        }
+
+        /* Le tableau des indices : une ligne par joueur, une colonne par tour */
+        .zone-indices { min-width: 0; max-height: 100%; overflow: hidden; }
+
+        .indices {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 0.45rem;
+            font-size: clamp(1rem, 1.7vw, 1.9rem);
+        }
+
+        .indices th,
+        .indices td {
+            padding: 0.3em 0.7em;
+            text-align: left;
+            background: var(--carton);
+            border-top: var(--trait-fin) solid var(--encre);
+            border-bottom: var(--trait-fin) solid var(--encre);
+        }
+
+        .indices thead th {
+            background: none;
+            border: 0;
+            padding-bottom: 0;
+            font-size: 0.6em;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--encre-douce);
+        }
+
+        .indices tbody th {
+            border-left: var(--trait-fin) solid var(--encre);
+            font-weight: 900;
+            white-space: nowrap;
+            max-width: 12em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .indices tbody td:last-child { border-right: var(--trait-fin) solid var(--encre); }
+        .indices .pastille { width: 0.9em; height: 0.9em; margin-right: 0.4em; vertical-align: -0.1em; }
+
+        .indices .indice {
+            font-family: var(--police-titre);
+            overflow-wrap: anywhere;
+        }
+
+        .indices .indice.nouveau { animation: apparait 0.4s cubic-bezier(.3, 1.4, .5, 1) both; }
+        .indices .vide { color: var(--filet); }
+        .indices .rien { color: var(--encre-douce); font-family: var(--police-texte); font-weight: 700; font-size: 0.75em; }
+
+        .indices tr.courant th,
+        .indices tr.courant td { background: var(--jeu); }
+
+        .indices .ecrit::after {
+            content: 'écrit…';
+            font-family: var(--police-texte);
+            font-weight: 700;
+            font-size: 0.7em;
+            color: var(--encre-douce);
+            animation: clignote 1.4s steps(2) infinite;
+        }
+
+        @keyframes clignote { 50% { opacity: 0.25; } }
+
+        .indices .etat-vote { font-size: 0.65em; font-weight: 900; color: var(--encre-douce); white-space: nowrap; }
+        .indices .etat-vote.fait { color: var(--sapin); }
+
+        .indices.serre { font-size: clamp(0.85rem, 1.25vw, 1.4rem); border-spacing: 0 0.25rem; }
+
+        .barre-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 1.5rem;
+            padding-left: 7rem;
+        }
+
+        .barre-actions .btn { white-space: nowrap; }
+
+        /* ---------- Révélation ---------- */
+
+        .revelation {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: minmax(18rem, 1fr) 1.2fr;
+            gap: clamp(1.5rem, 3vw, 3.5rem);
+            align-items: center;
+        }
+
+        .bloc-imposteur {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .bloc-imposteur .tampon {
+            font-size: clamp(1.1rem, 1.8vw, 2rem);
+            color: var(--carton);
+            background: var(--encre);
+        }
+
+        #nomImposteur {
+            display: flex;
+            align-items: center;
+            gap: 0.4em;
+            font-family: var(--police-titre);
+            font-size: clamp(2.8rem, 6vw, 6.5rem);
+            line-height: 1;
+            overflow-wrap: anywhere;
+        }
+
+        #nomImposteur .pastille { width: 0.7em; height: 0.7em; flex-shrink: 0; }
+
+        .revele #nomImposteur { animation: tombe 0.6s 0.3s cubic-bezier(.3, 1.6, .5, 1) both; }
+
+        .mots-reveles {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            font-weight: 900;
+            font-size: clamp(1rem, 1.6vw, 1.7rem);
+        }
+
+        .mots-reveles .mot {
+            font-family: var(--police-titre);
+            font-weight: 400;
+            background: var(--papier);
+            border: var(--trait-fin) solid var(--encre);
+            padding: 0 0.35em;
+        }
+
+        #issue {
+            font-weight: 900;
+            font-size: clamp(1.1rem, 2vw, 2.1rem);
+            line-height: 1.3;
+            border-left: var(--trait) solid var(--jeu);
+            padding-left: 0.9rem;
+        }
+
+        .revele #issue { animation: apparait 0.5s 0.9s both; }
+
+        #listeVotes {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .ligne-vote {
+            display: grid;
+            grid-template-columns: 1em minmax(0, 1fr) auto auto;
+            align-items: center;
+            gap: 0.6em;
+            font-size: clamp(1rem, 1.6vw, 1.75rem);
+            background: var(--carton);
+            border: var(--trait-fin) solid var(--encre);
+            padding: 0.35em 0.7em;
+        }
+
+        .revele .ligne-vote { animation: glisse 0.4s both; animation-delay: calc(1.2s + var(--i) * 0.1s); }
+        .ligne-vote.imposteur { background: var(--jeu); box-shadow: 6px 6px 0 var(--encre); }
+        .ligne-vote .pastille { width: 1em; height: 1em; }
+        .ligne-vote .nom { font-weight: 900; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .ligne-vote .badge {
+            font-size: 0.6em;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--carton);
+            background: var(--encre);
+            padding: 0.1em 0.45em;
+            margin-left: 0.4em;
+            vertical-align: middle;
+        }
+
+        .ligne-vote .votants { display: flex; gap: 0.2em; align-items: center; font-size: 0.75em; font-weight: 900; }
+        .ligne-vote .votants .pastille { width: 0.8em; height: 0.8em; border-width: 2px; }
+        .ligne-vote .pts { font-family: var(--police-titre); font-size: 1.25em; color: var(--sapin); min-width: 1.6em; text-align: right; }
+        .ligne-vote .pts.zero { color: var(--encre-douce); }
+
+        #listeVotes.serre { gap: 0.3rem; }
+        #listeVotes.serre .ligne-vote { font-size: clamp(0.85rem, 1.2vw, 1.3rem); padding: 0.2em 0.6em; }
+
+        .btn.decompte { position: relative; overflow: hidden; }
+
+        .btn.decompte::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 0.3em;
+            background: var(--encre);
+            transform-origin: left;
+            animation: decompte var(--delai, 3s) linear both;
+        }
+
+        @keyframes decompte { from { transform: scaleX(0); } }
+
+        /* ---------- Pause ---------- */
+
+        .bouton-pause {
+            position: fixed;
+            left: clamp(1rem, 2.5vw, 2.5rem);
+            bottom: clamp(1rem, 2.5vw, 2rem);
+            z-index: 50;
+            font-family: var(--police-texte);
+            font-weight: 900;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--encre-douce);
+            background: transparent;
+            border: var(--trait-fin) solid currentColor;
+            padding: 0.45em 0.9em;
+            opacity: 0.55;
+            cursor: pointer;
+        }
+
+        .bouton-pause:hover { opacity: 1; }
+
+        .voile-pause {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            background: rgba(34, 28, 21, 0.88);
+        }
+
+        .voile-pause .tampon { font-size: clamp(3rem, 8vw, 7rem); }
+        .voile-pause .surtitre { color: var(--carton); }
+        body.en-pause *, body.en-pause *::after { animation-play-state: paused !important; }
+
+        .actions-tv {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        /* ---------- Classement et podium ---------- */
+
+        .ecran h2.grand { font-size: clamp(2.2rem, 4.5vw, 4.5rem); text-align: center; margin-bottom: 1.5rem; }
+
+        #listeClassement,
+        #autresFin {
+            list-style: none;
+            width: min(52rem, 100%);
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+
+        .ligne-score {
+            animation: glisse 0.4s cubic-bezier(.3, 1.3, .5, 1) both;
+            animation-delay: calc(var(--i, 0) * 0.1s);
+            display: grid;
+            grid-template-columns: 2.5em 1.1em 1fr auto auto;
+            align-items: center;
+            gap: 0.7em;
+            font-weight: 900;
+            font-size: clamp(1.3rem, 2.2vw, 2.4rem);
+            background: var(--carton);
+            border: var(--trait-fin) solid var(--encre);
+            padding: 0.35em 0.7em;
+        }
+
+        .ligne-score .pastille { width: 1em; height: 1em; }
+        .ligne-score .gain { font-size: 0.75em; color: var(--sapin); }
+        .ligne-score .rang { font-family: var(--police-titre); font-weight: 400; }
+        .ligne-score.premier { background: var(--ocre); box-shadow: var(--ombre); }
+
+        @keyframes glisse { from { transform: translateX(-3em); opacity: 0; } }
+
+        .autres {
+            text-align: center;
+            font-weight: 700;
+            font-size: clamp(1rem, 1.6vw, 1.6rem);
+            margin-top: 1rem;
+            color: var(--encre-douce);
+        }
+
+        .podium {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: clamp(1rem, 2vw, 2rem);
+            margin-bottom: 2rem;
+        }
+
+        .marche {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+            width: clamp(9rem, 18vw, 18rem);
+            font-weight: 900;
+            font-size: clamp(1.2rem, 2vw, 2.2rem);
+            text-align: center;
+        }
+
+        .marche .socle {
+            width: 100%;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            font-family: var(--police-titre);
+            font-weight: 400;
+            font-size: 1.8em;
+            padding-top: 0.2em;
+            background: var(--carton);
+            border: var(--trait) solid var(--encre);
+            box-shadow: var(--ombre);
+            transform-origin: bottom;
+            animation: monte 0.5s cubic-bezier(.3, 1.3, .5, 1) both;
+            animation-delay: var(--delai);
+        }
+
+        .marche-1 .socle { height: 14rem; background: var(--ocre); }
+        .marche-2 .socle { height: 10rem; }
+        .marche-3 .socle { height: 7rem; background: var(--kraft-fonce); }
+
+        .marche .nom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            animation: tombe 0.5s cubic-bezier(.3, 1.6, .5, 1) both;
+            animation-delay: calc(var(--delai) + 0.4s);
+        }
+
+        .marche .nom .pastille { width: 1.6em; height: 1.6em; }
+        .marche-1 .nom { font-size: 1.35em; }
+        .marche .vainqueur { font-size: 0.6em; margin-bottom: 0.4rem; }
+        .marche .gain-soiree { font-size: 0.7em; color: var(--sapin); }
+
+        @keyframes monte { from { transform: scaleY(0); } }
+        @keyframes tombe { from { transform: translateY(-2em); opacity: 0; } }
+
+        #autresFin { animation: apparaitBas 0.5s 1.8s both; }
+        @keyframes apparaitBas { from { transform: translateY(0.4em); opacity: 0; } }
+
+        .confettis { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+
+        .confettis i {
+            position: absolute;
+            top: -2rem;
+            width: 0.8rem;
+            height: 1.2rem;
+            border: 2px solid var(--encre);
+            animation: confetti linear both;
+        }
+
+        @keyframes confetti { to { transform: translateY(110vh) rotate(var(--tour)); } }
+
+        @media (max-width: 800px) {
+            .salle { grid-template-columns: 1fr; }
+            .config-ligne, .modes { grid-template-columns: 1fr; }
+            .scene, .revelation { grid-template-columns: 1fr; }
+            #ecranManche.actif, #ecranRevelation.actif { height: auto; }
+        }
+    </style>
+</head>
+<body>
+    <section id="ecranChargement" class="ecran actif">
+        <div class="centre">
+            <p id="messageChargement" class="surtitre">Connexion…</p>
+        </div>
+    </section>
+
+    <section id="ecranConfig" class="ecran">
+        <header class="barre-jeu">
+            <a class="retour-hub" id="retourConfig" href="../index.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>
+                Hub
+            </a>
+            <h1 class="titre-jeu">L'Imposteur</h1>
+            <span class="mention" id="badgeSoiree" hidden></span>
+        </header>
+        <div class="config carte">
+            <div class="config-gauche">
+                <div class="champ">
+                    <span class="etiquette-champ">Paquet de mots</span>
+                    <ul class="themes" id="listeThemes"></ul>
+                </div>
+                <div class="champ">
+                    <label for="fichierLocal">Ou un fichier de l'ordinateur</label>
+                    <input type="file" id="fichierLocal" accept=".json,application/json">
+                </div>
+            </div>
+            <div class="config-droite">
+                <p id="etatFichier">Chargement des mots…</p>
+                <button type="button" class="btn-lien" id="btnRemiseAZero" hidden>Tout remettre en jeu</button>
+                <p id="alerteFichier" class="alerte" role="alert" hidden></p>
+                <div class="champ">
+                    <span class="etiquette-champ">Variante</span>
+                    <div class="modes" id="modes">
+                        <button type="button" class="mode" data-variante="categorie" aria-pressed="true">
+                            <span class="nom-mode">L'imposteur le sait</span>
+                            <span class="desc-mode">Il ne reçoit que la catégorie du mot, et doit bluffer.</span>
+                        </button>
+                        <button type="button" class="mode" data-variante="proche" aria-pressed="false">
+                            <span class="nom-mode">L'imposteur l'ignore</span>
+                            <span class="desc-mode">Il reçoit un mot proche, sans savoir qu'il est l'imposteur.</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="config-ligne">
+                    <div class="champ">
+                        <label for="tours">Tours d'indices</label>
+                        <select id="tours">
+                            <option value="1">1 tour</option>
+                            <option value="2" selected>2 tours</option>
+                            <option value="3">3 tours</option>
+                        </select>
+                    </div>
+                    <div class="champ">
+                        <label for="nbManches">Nombre de manches</label>
+                        <input type="number" id="nbManches" min="1" value="6">
+                    </div>
+                    <div class="champ">
+                        <label for="dureeIndice">Temps par indice</label>
+                        <select id="dureeIndice">
+                            <option value="20">20 secondes</option>
+                            <option value="30" selected>30 secondes</option>
+                            <option value="45">45 secondes</option>
+                        </select>
+                    </div>
+                    <div class="champ">
+                        <label for="dureeVote">Débat et vote</label>
+                        <select id="dureeVote">
+                            <option value="60">1 minute</option>
+                            <option value="90" selected>1 min 30</option>
+                            <option value="120">2 minutes</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="regle-jeu">Imposteur pas démasqué : +4. Démasqué : chaque innocent +1, et +1 pour ceux qui l'ont accusé. Mais s'il trouve le mot des innocents, l'imposteur marque +2 et les innocents rien. L'imposteur est tiré au hasard, avec moins de chances pour qui l'a déjà été : impossible de le deviner par élimination.</p>
+                <button id="btnCreer" class="btn btn-geant" disabled>Créer la partie</button>
+                <p id="erreurConfig" class="erreur" hidden></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="ecranSalle" class="ecran">
+        <h1 class="tampon logo">L'Imposteur</h1>
+        <div class="salle">
+            <div class="invitation carte">
+                <p class="surtitre">Scanne pour jouer</p>
+                <div id="qr"></div>
+                <p class="adresse">ou va sur <strong id="lienJoueur"></strong><br>et entre le code</p>
+                <div id="code"></div>
+            </div>
+            <div class="arrivees">
+                <h2 id="nbJoueurs">Personne pour l'instant</h2>
+                <p class="mode-annonce" id="annonceMode"></p>
+                <ul id="listeJoueurs"></ul>
+                <button class="btn btn-geant" data-action="suivant" id="btnLancer" disabled>Lancer la partie</button>
+                <p class="erreur" id="erreurSalle" hidden>Impossible de lancer la manche. Vérifie la connexion et réessaie.</p>
+            </div>
+        </div>
+        <div class="actions-tv">
+            <button class="btn-lien" data-action="son"></button>
+            <button class="btn-lien" data-action="abandonner" id="btnAbandonSalle">Abandonner la partie</button>
+        </div>
+    </section>
+
+    <section id="ecranManche" class="ecran">
+        <div class="entete">
+            <span class="mention" id="numManche"></span>
+            <span class="mention tag-variante" id="tagVariante"></span>
+            <span class="droite" id="compteur"></span>
+            <span id="chrono"></span>
+        </div>
+        <div class="barre-temps"><div id="barreTemps"></div></div>
+        <div class="scene">
+            <div class="annonce" id="annonce"></div>
+            <div class="zone-indices" id="zoneIndices"></div>
+        </div>
+        <div class="barre-actions">
+            <button class="btn-lien" data-action="passerTour" id="btnPasserTour">Passer son tour</button>
+            <button class="btn btn-small" data-action="suivant" id="btnDepouiller" hidden>Dépouiller maintenant</button>
+        </div>
+    </section>
+
+    <section id="ecranRevelation" class="ecran">
+        <div class="entete">
+            <span class="mention" id="numRevelation"></span>
+            <span class="mention tag-variante" id="tagVarianteR"></span>
+        </div>
+        <div class="revelation" id="blocRevelation">
+            <div class="bloc-imposteur">
+                <span class="tampon">L'imposteur était</span>
+                <div id="nomImposteur"></div>
+                <div class="mots-reveles" id="motsReveles"></div>
+                <p id="issue"></p>
+            </div>
+            <ol id="listeVotes"></ol>
+        </div>
+        <div class="barre-actions">
+            <button class="btn btn-geant decompte" data-action="suivant" id="btnResultat">Classement</button>
+        </div>
+    </section>
+
+    <section id="ecranClassement" class="ecran">
+        <h2 class="grand">Classement</h2>
+        <ol id="listeClassement"></ol>
+        <p id="autresClassement" class="autres"></p>
+        <div class="actions-tv">
+            <button class="btn-lien" data-action="abandonner">Abandonner la partie</button>
+            <button class="btn btn-geant" data-action="suivant" id="btnClassement"></button>
+        </div>
+    </section>
+
+    <section id="ecranFin" class="ecran">
+        <div class="confettis" id="confettis" aria-hidden="true"></div>
+        <h2 class="grand">Le podium</h2>
+        <div class="podium" id="podium"></div>
+        <ol id="autresFin"></ol>
+        <div class="actions-tv">
+            <button class="btn btn-geant" data-action="abandonner" id="btnFin">Nouvelle partie</button>
+        </div>
+    </section>
+
+    <button id="btnPause" class="bouton-pause" data-action="pause" hidden>Pause</button>
+    <div id="voilePause" class="voile-pause" hidden>
+        <span class="tampon">Pause</span>
+        <button class="btn btn-geant" data-action="pause">Reprendre</button>
+        <p class="surtitre">ou touche P</p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script type="module">
+        import { db, connexion, heureServeur, genererCode, classementAvecRangs, echapper, melanger, lireStockage, ecrireStockage,
+            dossierAttendu, urlPage, gainsDeSoiree, retourAuSalon } from '../hub.js';
+        import { ref, set, update, get, remove, onValue, serverTimestamp, query, orderByChild, endAt } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+        import { VARIANTES, POINTS, verifierIndice, motTrouve, depouiller, compter, tirerImposteur } from './regles.js';
+
+        const $ = id => document.getElementById(id);
+        const MON_JEU = 'imposteur';
+        const CLE_HOTE = 'imposteur.hote';
+        const DUREE_DEVINE = 30;
+
+        let uid = null;
+        let code = null;
+        let enSoiree = false;
+        let soiree = {};
+        let banque = [];        // paires du paquet : [{ categorie, mots: [a, b] }…]
+        let secret = {};        // { banque, fichier, paires, compte, manches }
+        let etat = null;
+        let joueurs = {};
+        let scores = {};
+        let resultats = {};
+        let reponses = {};
+        let horsLigneDepuis = {};
+        let qEcoutee = null;
+        let arreterReponses = null;
+        let derniereAction = null;
+        let qrAffiche = null;
+        let cleEcran = null;
+        let joueursVus = null;
+        let dernierTic = null;
+        let indicesVus = new Set();
+        let varianteChoisie = lireStockage('imposteur.variante') === 'proche' ? 'proche' : 'categorie';
+
+        function afficher(id) {
+            document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('actif', e.id === id));
+        }
+
+        // ---------- Sons : synthétisés avec WebAudio ----------
+
+        const son = {
+            actif: lireStockage('carreDAs.son') !== 'non',
+            ctx: null,
+            debloquer() {
+                if (!this.ctx) {
+                    try { this.ctx = new AudioContext(); } catch { return; }
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            note(freq, debut, duree, type = 'triangle', volume = 0.12) {
+                if (!this.actif || !this.ctx) return;
+                const t = this.ctx.currentTime + debut;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(volume, t);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+                osc.connect(gain).connect(this.ctx.destination);
+                osc.start(t);
+                osc.stop(t + duree);
+            },
+            arrivee() { this.note(660, 0, 0.12); this.note(990, 0.08, 0.18); },
+            manche() { [330, 392, 494].forEach((f, k) => this.note(f, k * 0.12, 0.25, 'sawtooth', 0.05)); },
+            indice() { this.note(784, 0, 0.12); this.note(1047, 0.08, 0.15); },
+            vote() { [523, 494, 440].forEach((f, k) => this.note(f, k * 0.12, 0.2)); },
+            reponse() { this.note(880, 0, 0.08, 'square', 0.04); },
+            tic(dernier) { this.note(dernier ? 880 : 1320, 0, 0.06, 'square', 0.05); },
+            suspense() { for (let k = 0; k < 6; k++) this.note(220 + k * 30, k * 0.15, 0.12, 'square', 0.04); },
+            gagne() { [523, 659, 784, 1047].forEach((f, k) => this.note(f, k * 0.07, 0.18)); },
+            perd() { this.note(311, 0, 0.3, 'sawtooth', 0.05); this.note(262, 0.3, 0.45, 'sawtooth', 0.05); },
+            classement() { [392, 494, 587].forEach((f, k) => this.note(f, k * 0.06, 0.15, 'triangle', 0.08)); },
+            podium(place) { this.note([0, 784, 587, 494][place], 0, 0.35); },
+            fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, k) => this.note(f, k * 0.13, k === 5 ? 0.8 : 0.16)); }
+        };
+
+        function majBoutonSon() {
+            document.querySelectorAll('[data-action="son"]').forEach(b => { b.textContent = son.actif ? 'Son : activé' : 'Son : coupé'; });
+        }
+
+        majBoutonSon();
+
+        function erreurFatale(message) {
+            afficher('ecranChargement');
+            $('messageChargement').textContent = message;
+        }
+
+        // ---------- Démarrage ----------
+
+        async function demarrer() {
+            try {
+                uid = await connexion();
+            } catch {
+                erreurFatale('Connexion à Firebase impossible. Vérifie internet puis recharge la page.');
+                return;
+            }
+            const codeSoiree = new URLSearchParams(location.search).get('soiree');
+            if (codeSoiree) return ouvrirSoiree(codeSoiree.toUpperCase());
+            const enCours = lireStockage(CLE_HOTE);
+            if (enCours && await reprendre(enCours)) return;
+            ecrireStockage(CLE_HOTE, null);
+            preparerConfig();
+        }
+
+        async function lireSecret(c) {
+            secret = (await get(ref(db, `parties/${c}/secret`))).val() || {};
+            cleBanque = secret.fichier || null;
+            banque = secret.banque || [];
+        }
+
+        async function reprendre(c) {
+            try {
+                const meta = (await get(ref(db, `parties/${c}/meta`))).val();
+                if (!meta || meta.hote !== uid || meta.soiree) return false;
+                await lireSecret(c);
+                code = c;
+                ecouter();
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        async function ouvrirSoiree(c) {
+            try {
+                const meta = (await get(ref(db, `parties/${c}/meta`))).val();
+                if (!meta || meta.hote !== uid || !meta.soiree) throw new Error();
+                const etatSoiree = (await get(ref(db, `parties/${c}/etat`))).val();
+                code = c;
+                enSoiree = true;
+                const dossier = dossierAttendu(etatSoiree);
+                if (dossier === MON_JEU) {
+                    await lireSecret(c);
+                    ecouter();
+                } else if (dossier === 'soiree') {
+                    $('retourConfig').href = urlPage('soiree', 'tv', c);
+                    $('retourConfig').lastChild.textContent = ' Salon';
+                    $('btnCreer').textContent = 'Lancer la partie';
+                    $('badgeSoiree').textContent = `Soirée ${c}`;
+                    $('badgeSoiree').hidden = false;
+                    preparerConfig();
+                } else {
+                    location.replace(urlPage(dossier, 'tv', c));
+                }
+            } catch {
+                erreurFatale('Cette soirée est introuvable. Relance-la depuis le hub.');
+            }
+        }
+
+        // ---------- Réglages ----------
+
+        let paquets = [];
+        let paquetChoisi = null;
+        let cleBanque = null;
+
+        async function preparerConfig() {
+            afficher('ecranConfig');
+            rendreVariantes();
+            try {
+                const liste = await (await fetch('mots/index.json')).json();
+                const aCharger = liste.flatMap(e => e.sujets
+                    ? e.sujets.map(s => ({ ...s, groupe: e.theme }))
+                    : [{ ...e, groupe: 'Autres' }]);
+                paquets = await Promise.all(aCharger.map(async s => {
+                    const url = new URL('mots/' + s.fichier, location.href);
+                    const paquet = { groupe: s.groupe, titre: s.titre, cle: 'liste:' + s.fichier, banque: [] };
+                    try {
+                        paquet.banque = validerPaires(await (await fetch(url)).json());
+                    } catch (e) {
+                        paquet.erreur = e instanceof SyntaxError || !e.message ? 'Fichier illisible.' : e.message;
+                    }
+                    return paquet;
+                }));
+                choisirPaquet(paquets.find(s => !s.erreur) || null);
+            } catch {
+                $('etatFichier').textContent = 'Impossible de lire la liste des mots (mots/index.json).';
+            }
+        }
+
+        function rendreVariantes() {
+            document.querySelectorAll('[data-variante]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.variante === varianteChoisie)));
+        }
+
+        function choisirPaquet(paquet) {
+            paquetChoisi = paquet;
+            banque = paquet && !paquet.erreur ? paquet.banque : [];
+            cleBanque = paquet ? paquet.cle : null;
+            if (banque.length) {
+                $('nbManches').max = banque.length;
+                $('nbManches').value = Math.min(banque.length, Number($('nbManches').value) || 6);
+            }
+            rendrePaquets();
+            $('btnCreer').disabled = banque.length === 0;
+        }
+
+        // Paires déjà jouées sur cette TV : on les garde pour la fin
+        const clePosees = cle => `imposteur.posees.${cle}`;
+        const idPaire = p => p.mots.map(m => m.trim().toLowerCase()).sort().join('|');
+
+        function lirePosees(cle) {
+            try { return new Set(JSON.parse(lireStockage(clePosees(cle)) || '[]')); } catch { return new Set(); }
+        }
+
+        function ecrirePosees(cle, posees) {
+            ecrireStockage(clePosees(cle), posees.size ? JSON.stringify([...posees]) : null);
+        }
+
+        const neufsDe = s => { const p = lirePosees(s.cle); return s.banque.filter(e => !p.has(idPaire(e))); };
+        const SEUIL_ALERTE = 10;
+        const aCompleter = s => !s.erreur && neufsDe(s).length < SEUIL_ALERTE;
+
+        function rendrePaquets() {
+            const groupes = [...new Set(paquets.map(s => s.groupe))];
+            $('listeThemes').innerHTML = groupes.map(groupe => {
+                const siens = paquets.filter(s => s.groupe === groupe);
+                return `<li>
+                    <div class="titre-theme">${echapper(groupe)}</div>
+                    <ul class="sujets">${siens.map(s => boutonPaquet(s, paquets.indexOf(s))).join('')}</ul>
+                </li>`;
+            }).join('');
+            majEtatFichier();
+        }
+
+        function boutonPaquet(s, i) {
+            if (s.erreur) {
+                return `<li><button type="button" class="theme" disabled>
+                    <span class="theme-titre">${echapper(s.titre)}</span><span class="theme-compte">${echapper(s.erreur)}</span>
+                </button></li>`;
+            }
+            const choisi = s === paquetChoisi;
+            return `<li><button type="button" class="theme ${choisi ? 'choisi' : ''}" data-paquet="${i}" aria-pressed="${choisi}">
+                <span class="theme-titre">${echapper(s.titre)}</span>
+                ${aCompleter(s) ? '<span class="a-completer">À compléter</span>' : ''}
+                <span class="theme-compte">${neufsDe(s).length} / ${s.banque.length}</span>
+            </button></li>`;
+        }
+
+        function majEtatFichier() {
+            $('btnRemiseAZero').hidden = true;
+            $('alerteFichier').hidden = true;
+            if (!paquetChoisi) return;
+            if (paquetChoisi.erreur) {
+                $('etatFichier').textContent = paquetChoisi.erreur;
+                return;
+            }
+            const neufs = neufsDe(paquetChoisi).length;
+            $('etatFichier').textContent = neufs === banque.length
+                ? `${banque.length} paires de mots dans ce paquet, aucune encore jouée.`
+                : `${banque.length} paires de mots dans ce paquet, dont ${neufs} jamais jouées.`;
+            $('btnRemiseAZero').hidden = neufs === banque.length;
+            if (neufs < SEUIL_ALERTE) {
+                $('alerteFichier').textContent = neufs === 0
+                    ? `Toutes les paires « ${paquetChoisi.titre} » ont été jouées : la prochaine partie les remettra en jeu. Pense à en ajouter.`
+                    : `Plus que ${neufs} ${neufs > 1 ? 'paires neuves' : 'paire neuve'} en « ${paquetChoisi.titre} » : pense à en ajouter.`;
+                $('alerteFichier').hidden = false;
+            }
+        }
+
+        function marquerPosee(paire) {
+            if (!cleBanque || !paire) return;
+            const posees = lirePosees(cleBanque);
+            posees.add(idPaire(paire));
+            ecrirePosees(cleBanque, posees);
+        }
+
+        function choisirPaires(nb) {
+            const neufs = melanger(neufsDe({ cle: cleBanque, banque }));
+            let liste = neufs.slice(0, nb);
+            if (liste.length < nb) {
+                if (cleBanque) ecrirePosees(cleBanque, new Set());
+                const pris = new Set(liste.map(idPaire));
+                liste = liste.concat(melanger(banque.filter(p => !pris.has(idPaire(p)))));
+                while (liste.length < nb) liste = liste.concat(melanger(banque.slice()));
+            }
+            return liste.slice(0, nb);
+        }
+
+        // Un paquet : une liste de paires de mots proches, avec leur catégorie
+        function validerPaires(donnees) {
+            if (!Array.isArray(donnees) || !donnees.length) throw new Error('Le fichier doit contenir une liste de paires de mots.');
+            const vus = new Set();
+            return donnees.map((p, i) => {
+                const mots = p?.mots;
+                if (!Array.isArray(mots) || mots.length !== 2 || mots.some(m => typeof m !== 'string' || !m.trim()) || typeof p.categorie !== 'string' || !p.categorie.trim()) {
+                    throw new Error(`Paire ${i + 1} mal formée : il faut { "categorie": "…", "mots": ["…", "…"] }.`);
+                }
+                return { categorie: p.categorie.trim(), mots: [mots[0].trim(), mots[1].trim()] };
+            }).filter(p => !vus.has(idPaire(p)) && vus.add(idPaire(p)));
+        }
+
+        async function creerPartie() {
+            $('btnCreer').disabled = true;
+            $('erreurConfig').hidden = true;
+            const total = Math.max(1, Number($('nbManches').value) || 6);
+            const nouveauSecret = cleBanque ? { banque, fichier: cleBanque } : { banque };
+            const etatInitial = {
+                jeu: MON_JEU, sujet: paquetChoisi?.titre || '', phase: 'salle', variante: varianteChoisie, total,
+                tours: Number($('tours').value), dureeIndice: Number($('dureeIndice').value), dureeVote: Number($('dureeVote').value)
+            };
+            if (enSoiree) {
+                try {
+                    await update(ref(db, `parties/${code}`), { secret: nouveauSecret, prive: null, scores: null, resultats: null, reponses: null, etat: etatInitial });
+                    secret = nouveauSecret;
+                    ecouter();
+                } catch {
+                    $('erreurConfig').textContent = 'Impossible de lancer la partie. As-tu bien publié les règles de sécurité ?';
+                    $('erreurConfig').hidden = false;
+                    $('btnCreer').disabled = false;
+                }
+                return;
+            }
+            nettoyerVieillesParties();
+            for (let essai = 0; essai < 10; essai++) {
+                const c = genererCode();
+                try {
+                    await set(ref(db, `parties/${c}`), {
+                        meta: { hote: uid, creeLe: serverTimestamp(), nbQuestions: total },
+                        secret: nouveauSecret,
+                        etat: etatInitial
+                    });
+                    code = c;
+                    secret = nouveauSecret;
+                    ecouter();
+                    return;
+                } catch { /* code occupé, on en tire un autre */ }
+            }
+            $('erreurConfig').textContent = 'Impossible de créer la partie. As-tu bien publié les règles de sécurité ?';
+            $('erreurConfig').hidden = false;
+            $('btnCreer').disabled = false;
+        }
+
+        async function nettoyerVieillesParties() {
+            try {
+                const limite = heureServeur() - 86400000 - 120000;
+                const vieilles = await get(query(ref(db, 'parties'), orderByChild('meta/creeLe'), endAt(limite)));
+                const suppressions = {};
+                vieilles.forEach(p => { suppressions[p.key] = null; });
+                if (Object.keys(suppressions).length) await update(ref(db, 'parties'), suppressions);
+            } catch { /* on réessaiera */ }
+        }
+
+        // ---------- Écoute de la partie ----------
+
+        function ecouter() {
+            if (!enSoiree) ecrireStockage(CLE_HOTE, code);
+            const base = `parties/${code}`;
+            onValue(ref(db, `${base}/etat`), s => {
+                etat = s.val();
+                if (!etat) { ecrireStockage(CLE_HOTE, null); location.reload(); return; }
+                if (dossierAttendu(etat) !== MON_JEU) { location.replace(urlPage(dossierAttendu(etat), 'tv', code)); return; }
+                suivreReponses();
+                rendre();
+            });
+            onValue(ref(db, `${base}/joueurs`), s => {
+                joueurs = s.val() || {};
+                Object.entries(joueurs).forEach(([id, j]) => {
+                    if (j.enLigne !== false) delete horsLigneDepuis[id];
+                    else if (!horsLigneDepuis[id]) horsLigneDepuis[id] = Date.now();
+                });
+                rendre();
+            });
+            onValue(ref(db, `${base}/scores`), s => { scores = s.val() || {}; rendre(); });
+            onValue(ref(db, `${base}/resultats`), s => { resultats = s.val() || {}; rendre(); });
+            if (enSoiree) {
+                onValue(ref(db, `${base}/soiree`), s => { soiree = s.val() || {}; rendre(); });
+                $('btnAbandonSalle').textContent = 'Retour au salon';
+            }
+        }
+
+        function suivreReponses() {
+            const q = etat.phase === 'question' ? etat.q : null;
+            if (q === qEcoutee) return;
+            if (arreterReponses) arreterReponses();
+            arreterReponses = null;
+            reponses = {};
+            qEcoutee = q;
+            if (q !== null) {
+                arreterReponses = onValue(ref(db, `parties/${code}/reponses/${q}`), s => {
+                    const avant = Object.keys(reponses).length;
+                    reponses = s.val() || {};
+                    if (etat?.etape === 'vote' && Object.keys(reponses).length > avant) son.reponse();
+                    rendre();
+                });
+            }
+        }
+
+        function rendre() {
+            if (!etat) return;
+            if (etat.phase === 'salle') rendreSalle();
+            else if (etat.phase === 'question') rendreManche();
+            else if (etat.phase === 'revelation') rendreRevelation();
+            else if (etat.phase === 'classement') rendreClassement();
+            else if (etat.phase === 'fin') rendreFin();
+            rendrePause();
+        }
+
+        function pastille(couleur) {
+            return `<span class="pastille" style="background:${echapper(couleur)}"></span>`;
+        }
+
+        const joueur = id => joueurs[id] || { pseudo: '?', couleur: '#CDBB94' };
+        const parArrivee = ids => ids.slice().sort((a, b) => (joueurs[a]?.arrive || 0) - (joueurs[b]?.arrive || 0));
+        const present = id => !!joueurs[id] && (!horsLigneDepuis[id] || Date.now() - horsLigneDepuis[id] < 10000);
+        const absentDepuis = (id, ms) => !joueurs[id] || (!!horsLigneDepuis[id] && Date.now() - horsLigneDepuis[id] >= ms);
+        const pts = n => `${n} ${n > 1 ? 'pts' : 'pt'}`;
+        const numero = () => `Manche ${etat.m + 1} / ${etat.total}`;
+
+        function rendreSalle() {
+            afficher('ecranSalle');
+            $('code').textContent = code;
+            const url = enSoiree ? urlPage('soiree', 'joueur', code) : new URL(`joueur.html?code=${code}`, location.href).href;
+            if (qrAffiche !== url) {
+                $('qr').innerHTML = '';
+                new QRCode($('qr'), { text: url, width: 512, height: 512, colorDark: '#221C15', colorLight: '#F1E7D0', correctLevel: QRCode.CorrectLevel.M });
+                $('lienJoueur').textContent = url.replace(/^https?:\/\//, '').replace(/\?.*$/, '');
+                qrAffiche = url;
+            }
+            $('annonceMode').textContent = `${VARIANTES[etat.variante]?.nom || ''} · ${etat.total} ${etat.total > 1 ? 'manches' : 'manche'} · ${etat.tours} ${etat.tours > 1 ? 'tours' : 'tour'} d'indices`;
+            const liste = Object.entries(joueurs).sort(([, a], [, b]) => (a.arrive || 0) - (b.arrive || 0));
+            const n = liste.length;
+            const premiers = joueursVus === null;
+            if (premiers) joueursVus = new Set();
+            let nouveaux = 0;
+            $('listeJoueurs').innerHTML = liste.map(([id, j], k) => {
+                const nouveau = !joueursVus.has(id);
+                if (nouveau && !premiers) nouveaux++;
+                joueursVus.add(id);
+                const classes = [j.enLigne === false ? 'hors-ligne' : '', nouveau && !premiers ? 'nouveau' : ''].join(' ');
+                return `<li class="${classes}" style="--penche:${[-2, 1.5, -1, 2, 0.5][k % 5]}deg">${pastille(j.couleur)}${echapper(j.pseudo)}</li>`;
+            }).join('');
+            if (nouveaux) son.arrivee();
+            $('nbJoueurs').textContent = n === 0 ? "Personne pour l'instant"
+                : n === 1 ? '1 joueur dans la place' : `${n} joueurs dans la place`;
+            $('btnLancer').disabled = n < 3;
+            $('btnLancer').textContent = n < 3 ? 'Il faut au moins 3 joueurs' : n === 3 ? 'Lancer (meilleur dès 4)' : 'Lancer la partie';
+        }
+
+        function nouvelleEtape(cle) {
+            if (cle === cleEcran) return false;
+            cleEcran = cle;
+            return true;
+        }
+
+        // ---------- Une manche : indices, vote, dernière chance ----------
+
+        // Tableau des indices : une ligne par joueur (ordre de parole), une colonne par tour
+        function htmlIndices() {
+            const ordre = etat.ordre || [];
+            const vote = etat.etape !== 'indice';
+            const entetes = Array.from({ length: etat.tours }, (_, t) => `<th>Tour ${t + 1}</th>`).join('') + (etat.etape === 'vote' ? '<th>Vote</th>' : '');
+            const lignes = ordre.map((id, k) => {
+                const courant = etat.etape === 'indice' && etat.parle === id;
+                const cases = Array.from({ length: etat.tours }, (_, t) => {
+                    const ind = etat.indices?.[id]?.[t];
+                    if (ind !== undefined && ind !== null) {
+                        const cle = `${etat.m}:${id}:${t}`;
+                        const nouveau = !indicesVus.has(cle);
+                        indicesVus.add(cle);
+                        return ind === '' ? '<td><span class="rien">pas d\'indice</span></td>'
+                            : `<td><span class="indice ${nouveau ? 'nouveau' : ''}">${echapper(ind)}</span></td>`;
+                    }
+                    if (courant && t === etat.tour) return '<td><span class="ecrit"></span></td>';
+                    return '<td><span class="vide">·</span></td>';
+                }).join('');
+                const voteCase = etat.etape === 'vote'
+                    ? `<td><span class="etat-vote ${reponses[id] ? 'fait' : ''}">${reponses[id] ? 'a voté' : '…'}</span></td>` : '';
+                return `<tr class="${courant ? 'courant' : ''}"><th>${pastille(joueur(id).couleur)}${echapper(joueur(id).pseudo)}</th>${cases}${voteCase}</tr>`;
+            }).join('');
+            return `<table class="indices ${ordre.length > 6 ? 'serre' : ''}"><thead><tr><th></th>${entetes}</tr></thead><tbody>${lignes}</tbody></table>`;
+        }
+
+        function rendreManche() {
+            afficher('ecranManche');
+            const premiere = nouvelleEtape(`${etat.etape}:${etat.q}`);
+            if (premiere) {
+                // Pas d'enchaînement automatique en pleine manche (un décompte du classement a pu rester armé)
+                programmerSuite(null);
+                $('numManche').textContent = numero();
+                $('tagVariante').textContent = VARIANTES[etat.variante]?.court || '';
+                $('btnPasserTour').hidden = etat.etape !== 'indice';
+                $('btnDepouiller').hidden = etat.etape !== 'vote';
+                let annonce = '';
+                if (etat.etape === 'indice') {
+                    const id = etat.parle;
+                    annonce = `<p class="surtitre">Tour ${etat.tour + 1} / ${etat.tours}</p>
+                        <p class="a-qui">${pastille(joueur(id).couleur)}<span>À ${echapper(joueur(id).pseudo)}</span></p>
+                        <p class="consigne-tv">Un indice d'un ou deux mots sur son téléphone. Assez clair pour les innocents, assez flou pour l'imposteur.</p>`;
+                    if (etat.k === 0 && etat.tour === 0) son.manche(); else son.indice();
+                } else if (etat.etape === 'vote') {
+                    annonce = `<p class="surtitre">Le vote</p><p class="a-qui"><span>Qui est l'imposteur ?</span></p>
+                        <p class="consigne-tv">Débattez à voix haute, puis votez sur vos téléphones. En cas d'égalité, l'imposteur s'en sort.</p>`;
+                    son.vote();
+                } else if (etat.etape === 'devine') {
+                    annonce = `<p class="surtitre">Démasqué !</p>
+                        <p class="demasque">Les votes désignent <strong>${echapper(joueur(etat.accuse).pseudo)}</strong>… et c'est bien l'imposteur.</p>
+                        <p class="consigne-tv">Dernière chance : trouver le mot des innocents. S'il est trouvé, l'imposteur vole la manche.</p>`;
+                    son.suspense();
+                }
+                $('annonce').innerHTML = annonce;
+                dernierTic = null;
+            }
+            const html = htmlIndices();
+            if ($('zoneIndices').dataset.html !== html) {
+                $('zoneIndices').innerHTML = html;
+                $('zoneIndices').dataset.html = html;
+            }
+            const ordre = etat.ordre || [];
+            if (etat.etape === 'indice') $('compteur').textContent = `Tour ${etat.tour + 1} / ${etat.tours}`;
+            else if (etat.etape === 'vote') {
+                const nb = ordre.filter(id => reponses[id]).length;
+                $('compteur').textContent = `${nb} / ${ordre.length} ${nb > 1 ? 'votes' : 'vote'}`;
+            } else $('compteur').textContent = '';
+            tic();
+        }
+
+        // ---------- Révélation ----------
+
+        function rendreRevelation() {
+            afficher('ecranRevelation');
+            const res = resultats[etat.m];
+            if (!res) return;
+            if (!Object.values(scores).some(s => s.dernier?.m === etat.m)) return;
+            if (!nouvelleEtape(`r:${etat.m}`)) return;
+            $('numRevelation').textContent = numero();
+            $('tagVarianteR').textContent = VARIANTES[res.variante]?.court || '';
+            const imp = res.imposteur;
+            $('nomImposteur').innerHTML = `${pastille(joueur(imp).couleur)}<span>${echapper(joueur(imp).pseudo)}</span>`;
+            $('motsReveles').innerHTML = `<span>Mot des innocents : <span class="mot">${echapper(res.motCivil)}</span></span>`
+                + (res.variante === 'proche'
+                    ? `<span>Mot de l'imposteur : <span class="mot">${echapper(res.motImposteur)}</span></span>`
+                    : `<span>L'imposteur n'avait que la catégorie : <span class="mot">${echapper(res.categorie)}</span></span>`);
+            let issue;
+            if (!res.demasque) {
+                issue = res.accuse
+                    ? `Les votes ont accusé ${echapper(joueur(res.accuse).pseudo)}, un innocent : l'imposteur s'en sort et marque ${POINTS.imposteurCache} points.`
+                    : `Égalité au vote : personne n'est démasqué, l'imposteur s'en sort et marque ${POINTS.imposteurCache} points.`;
+            } else if (res.trouve) {
+                issue = `Démasqué… mais l'imposteur a trouvé le mot (« ${echapper(res.propose)} ») et vole la manche !`;
+            } else {
+                issue = res.propose
+                    ? `Démasqué ! L'imposteur a proposé « ${echapper(res.propose)} » : raté, les innocents marquent.`
+                    : 'Démasqué, et aucun mot proposé : les innocents marquent.';
+            }
+            $('issue').innerHTML = issue;
+            const ordre = res.ordre || [];
+            const votes = res.votes || {};
+            const lignes = ordre.slice().sort((a, b) => (a === imp ? -1 : b === imp ? 1 : 0)).map((id, k) => {
+                const votants = ordre.filter(v => votes[v] === id);
+                const p = res.points?.[id] || 0;
+                return `<li class="ligne-vote ${id === imp ? 'imposteur' : ''}" style="--i:${k}">${pastille(joueur(id).couleur)}
+                    <span class="nom">${echapper(joueur(id).pseudo)}${id === imp ? '<span class="badge">Imposteur</span>' : ''}</span>
+                    <span class="votants">${votants.length ? `${votants.length} ${votants.length > 1 ? 'votes' : 'vote'} ${votants.map(v => pastille(joueur(v).couleur)).join('')}` : ''}</span>
+                    <span class="pts ${p ? '' : 'zero'}">${p ? `+${p}` : '0'}</span></li>`;
+            }).join('');
+            $('listeVotes').innerHTML = lignes;
+            $('listeVotes').classList.toggle('serre', ordre.length > 6);
+            const bloc = $('blocRevelation');
+            bloc.classList.remove('revele');
+            bloc.offsetWidth;
+            bloc.classList.add('revele');
+            relancerDecompte($('btnResultat'), DELAI_CLASSEMENT);
+            son.suspense();
+            setTimeout(() => { if (!res.demasque || res.trouve) son.perd(); else son.gagne(); }, 1000);
+        }
+
+        function relancerDecompte(bouton, delai) {
+            bouton.classList.remove('decompte');
+            bouton.offsetWidth;
+            bouton.classList.add('decompte');
+            programmerSuite(delai);
+        }
+
+        // ---------- Enchaînements automatiques ----------
+
+        const DELAI_CLASSEMENT = 10000;
+        const DELAI_SUIVANT = 5000;
+        const DELAI_SALON = 20000;
+        let echeanceSuite = null;
+        let dernierTicSuite = Date.now();
+
+        function programmerSuite(delai) {
+            echeanceSuite = delai ? Date.now() + delai : null;
+            document.querySelectorAll('.decompte').forEach(b => b.style.setProperty('--delai', `${delai}ms`));
+        }
+
+        function ticSuite() {
+            const maintenant = Date.now();
+            if (etat && etat.pauseDepuis && echeanceSuite) echeanceSuite += maintenant - dernierTicSuite;
+            dernierTicSuite = maintenant;
+            if (echeanceSuite && maintenant >= echeanceSuite && etat && !etat.pauseDepuis) {
+                echeanceSuite = null;
+                suivant();
+            }
+        }
+
+        setInterval(ticSuite, 200);
+
+        // ---------- Classement et podium ----------
+
+        function gainSoiree(id) {
+            if (!enSoiree || etat.phase !== 'fin') return null;
+            return soiree.parties?.[etat.partieSoiree]?.gains?.[id] ?? null;
+        }
+
+        function lignesScore(liste) {
+            return liste.map((s, k) => {
+                const j = joueur(s.id);
+                const soir = gainSoiree(s.id);
+                let gain = '';
+                if (soir !== null) gain = `+${soir} soirée`;
+                else if (etat.phase !== 'fin' && s.dernier?.points) gain = `+${s.dernier.points}`;
+                return `<li class="ligne-score ${s.rang === 1 ? 'premier' : ''}" style="--i:${k}">
+                    <span class="rang">${s.rang}</span>${pastille(j.couleur)}<span>${echapper(j.pseudo)}</span><span class="gain">${gain}</span><span>${s.total}</span>
+                </li>`;
+            }).join('');
+        }
+
+        function rendreClassement() {
+            afficher('ecranClassement');
+            if (!nouvelleEtape(`classement:${etat.m}`)) return;
+            const liste = classementAvecRangs(scores);
+            $('listeClassement').innerHTML = lignesScore(liste.slice(0, 6));
+            const autres = liste.length - 6;
+            $('autresClassement').textContent = autres > 0 ? `et ${autres} ${autres > 1 ? 'autres joueurs' : 'autre joueur'} en embuscade` : '';
+            $('btnClassement').textContent = etat.m + 1 >= etat.total ? 'Voir le podium' : 'Manche suivante';
+            relancerDecompte($('btnClassement'), DELAI_SUIVANT);
+            son.classement();
+        }
+
+        function rendreFin() {
+            afficher('ecranFin');
+            if (enSoiree && !soiree.parties?.[etat.partieSoiree]) return;
+            if (!nouvelleEtape('fin')) return;
+            const btnFin = $('btnFin');
+            btnFin.textContent = enSoiree ? 'Retour au salon' : 'Nouvelle partie';
+            btnFin.classList.remove('decompte');
+            if (enSoiree) { btnFin.offsetWidth; btnFin.classList.add('decompte'); }
+            programmerSuite(enSoiree ? DELAI_SALON : null);
+            const liste = classementAvecRangs(scores);
+            const delais = { 3: 0, 2: 0.5, 1: 1 };
+            const marche = (s, place) => {
+                if (!s) return '';
+                const j = joueur(s.id);
+                const soir = gainSoiree(s.id);
+                return `<div class="marche marche-${place}" style="--delai:${delais[place]}s">
+                    <div class="nom">${place === 1 ? '<span class="tampon vainqueur">Victoire</span>' : ''}${pastille(j.couleur)}<span>${echapper(j.pseudo)}</span><span>${pts(s.total)}</span>${soir !== null ? `<span class="gain-soiree">+${soir} soirée</span>` : ''}</div>
+                    <div class="socle">${s.rang}</div>
+                </div>`;
+            };
+            $('podium').innerHTML = marche(liste[1], 2) + marche(liste[0], 1) + marche(liste[2], 3);
+            $('autresFin').innerHTML = lignesScore(liste.slice(3));
+            [3, 2].forEach(p => { if (liste[p - 1]) setTimeout(() => son.podium(p), (delais[p] + 0.4) * 1000); });
+            setTimeout(() => { son.fanfare(); lancerConfettis(); }, (delais[1] + 0.4) * 1000);
+        }
+
+        function lancerConfettis() {
+            const couleurs = ['#C8401F', '#E3A21A', '#2A4A7A', '#7E3A58', '#1F6A5C', '#8FC0CF'];
+            $('confettis').innerHTML = Array.from({ length: 70 }, () => {
+                const duree = 2.5 + Math.random() * 2.5;
+                return `<i style="left:${Math.random() * 100}%;background:${couleurs[Math.floor(Math.random() * couleurs.length)]};
+                    animation-duration:${duree}s;animation-delay:${Math.random() * 1.5}s;--tour:${Math.round(Math.random() * 1440 - 720)}deg"></i>`;
+            }).join('');
+        }
+
+        // ---------- Déroulé ----------
+
+        async function lancerPartie() {
+            const paires = choisirPaires(etat.total);
+            await update(ref(db, `parties/${code}`), { 'secret/paires': paires, 'secret/compte': null, 'secret/manches': null });
+            secret = { ...secret, paires, compte: {}, manches: {} };
+            await lancerManche(0);
+        }
+
+        function lancerManche(m) {
+            const ids = parArrivee(Object.keys(joueurs).filter(present));
+            const paire = secret.paires[m];
+            // Tirage pondéré : moins de chances pour qui l'a souvent été, ou à la manche d'avant, mais jamais zéro
+            const imposteur = tirerImposteur(ids, secret.compte || {}, secret.manches?.[m - 1]?.imposteur || null);
+            const c = Math.random() < 0.5 ? 0 : 1;
+            const motCivil = paire.mots[c], motImposteur = paire.mots[1 - c];
+            const variante = etat.variante;
+            const ordre = melanger(ids.slice());
+            // Chacun ne lit que sa fiche : son mot, ou son rôle d'imposteur
+            const prive = {};
+            ids.forEach(id => {
+                if (id !== imposteur) prive[id] = variante === 'categorie' ? { m, mot: motCivil, categorie: paire.categorie } : { m, mot: motCivil };
+                else prive[id] = variante === 'categorie' ? { m, imposteur: true, categorie: paire.categorie } : { m, mot: motImposteur };
+            });
+            const manche = { imposteur, motCivil, motImposteur, categorie: paire.categorie, ordre };
+            secret.manches = { ...(secret.manches || {}), [m]: manche };
+            secret.compte = { ...(secret.compte || {}), [imposteur]: ((secret.compte || {})[imposteur] || 0) + 1 };
+            marquerPosee(paire);
+            return update(ref(db, `parties/${code}`), {
+                etat: {
+                    jeu: MON_JEU, sujet: etat.sujet || '', variante, total: etat.total, tours: etat.tours,
+                    dureeIndice: etat.dureeIndice, dureeVote: etat.dureeVote,
+                    phase: 'question', etape: 'indice', m, ordre, tour: 0, k: 0, parle: ordre[0],
+                    q: `i${m}_0_0`, debut: serverTimestamp(), duree: etat.dureeIndice
+                },
+                [`secret/manches/${m}`]: manche,
+                [`secret/compte/${imposteur}`]: secret.compte[imposteur],
+                prive
+            });
+        }
+
+        async function mancheEnCours() {
+            if (!secret.manches?.[etat.m]) await lireSecret(code);
+            const manche = secret.manches?.[etat.m];
+            if (!manche) throw new Error('Manche introuvable');
+            return manche;
+        }
+
+        // L'indice du joueur qui parle est arrivé (ou son temps est écoulé) : on passe au suivant
+        async function avancerIndice(mot) {
+            const manche = await mancheEnCours();
+            const id = etat.parle;
+            let texte = mot ? String(mot).trim().slice(0, 30) : '';
+            // Garde-fou si un téléphone a contourné son filtre : un indice qui donne le mot est effacé
+            const sonMot = id === manche.imposteur ? (etat.variante === 'proche' ? manche.motImposteur : null) : manche.motCivil;
+            if (texte && verifierIndice(texte, sonMot)) texte = '';
+            const ordre = etat.ordre;
+            let tour = etat.tour, k = etat.k;
+            do {
+                k++;
+                if (k >= ordre.length) { k = 0; tour++; }
+            } while (tour < etat.tours && !joueurs[ordre[k]]);
+            const maj = { [`etat/indices/${id}/${etat.tour}`]: texte };
+            if (tour < etat.tours) {
+                Object.assign(maj, {
+                    'etat/tour': tour, 'etat/k': k, 'etat/parle': ordre[k],
+                    'etat/q': `i${etat.m}_${tour}_${k}`, 'etat/debut': serverTimestamp(), 'etat/duree': etat.dureeIndice
+                });
+            } else {
+                Object.assign(maj, {
+                    'etat/etape': 'vote', 'etat/parle': null,
+                    'etat/q': `v${etat.m}`, 'etat/debut': serverTimestamp(), 'etat/duree': etat.dureeVote
+                });
+            }
+            await update(ref(db, `parties/${code}`), maj);
+        }
+
+        // Fin du vote : si l'accusé est l'imposteur, il tente sa dernière chance ; sinon, il s'en sort
+        async function finirVote() {
+            const manche = await mancheEnCours();
+            const ordre = etat.ordre || [];
+            const reps = (await get(ref(db, `parties/${code}/reponses/v${etat.m}`))).val() || {};
+            const votes = {};
+            ordre.forEach(id => {
+                const r = reps[id];
+                if (!joueurs[id] || !r || !Number.isInteger(r.valeur)) return;
+                const cible = ordre[r.valeur];
+                if (cible && cible !== id) votes[id] = cible;
+            });
+            const { accuse } = depouiller(votes);
+            secret.manches[etat.m] = { ...manche, votes, accuse };
+            if (accuse && accuse === manche.imposteur) {
+                await update(ref(db, `parties/${code}`), {
+                    [`secret/manches/${etat.m}/votes`]: votes,
+                    'etat/etape': 'devine', 'etat/accuse': accuse,
+                    'etat/q': `d${etat.m}`, 'etat/debut': serverTimestamp(), 'etat/duree': DUREE_DEVINE
+                });
+            } else {
+                await terminerManche(manche, votes, accuse, null);
+            }
+        }
+
+        // Dernière chance de l'imposteur : son mot proposé (ou rien)
+        async function finirDevine() {
+            const manche = await mancheEnCours();
+            const r = reponses[manche.imposteur];
+            const votes = manche.votes || (await get(ref(db, `parties/${code}/secret/manches/${etat.m}/votes`))).val() || {};
+            await terminerManche(manche, votes, etat.accuse, r?.mot ? String(r.mot).trim().slice(0, 30) : '');
+        }
+
+        // Points et résultats en une seule écriture : si la TV recharge, rien n'est compté deux fois
+        async function terminerManche(manche, votes, accuse, propose) {
+            const ordre = (etat.ordre || []).filter(id => joueurs[id]);
+            const demasque = !!accuse && accuse === manche.imposteur;
+            const trouve = demasque && !!propose && motTrouve(propose, manche.motCivil);
+            const gains = compter({ ids: ordre, imposteur: manche.imposteur, votes, demasque, trouve });
+            const maj = {};
+            ordre.forEach(id => {
+                maj[`scores/${id}`] = {
+                    total: (scores[id]?.total || 0) + gains[id],
+                    dernier: { m: etat.m, points: gains[id], imposteur: id === manche.imposteur }
+                };
+            });
+            maj[`resultats/${etat.m}`] = {
+                imposteur: manche.imposteur, motCivil: manche.motCivil, motImposteur: manche.motImposteur, categorie: manche.categorie,
+                variante: etat.variante, ordre: etat.ordre, votes, accuse: accuse || null, demasque, propose: propose || null, trouve, points: gains
+            };
+            maj['etat/phase'] = 'revelation';
+            maj.prive = null;
+            await update(ref(db, `parties/${code}`), maj);
+        }
+
+        // Une action par étape : la clé empêche de la lancer deux fois (clic + enchaînement automatique)
+        async function agir(cle, action) {
+            if (derniereAction === cle) return;
+            derniereAction = cle;
+            try {
+                await action();
+            } catch (err) {
+                console.error("L'Imposteur : action impossible", err);
+                derniereAction = null;
+                if (etat?.phase === 'salle') $('erreurSalle').hidden = false;
+            }
+        }
+
+        function suivant() {
+            if (!etat || etat.pauseDepuis) return;
+            if (etat.phase === 'salle') {
+                if (Object.keys(joueurs).filter(present).length < 3) return;
+                return agir('salle', lancerPartie);
+            }
+            if (etat.phase === 'question') {
+                if (etat.etape === 'vote') return agir(`vote:${etat.q}`, finirVote);
+                return;
+            }
+            if (etat.phase === 'revelation') return agir(`revelation:${etat.m}`, () => update(ref(db, `parties/${code}/etat`), { phase: 'classement' }));
+            if (etat.phase === 'classement') {
+                return agir(`classement:${etat.m}`, async () => {
+                    if (etat.m + 1 < etat.total) await lancerManche(etat.m + 1);
+                    else {
+                        const maj = enSoiree ? await gainsDeSoiree(code, scores, MON_JEU, etat.sujet) : {};
+                        maj['etat/phase'] = 'fin';
+                        await update(ref(db, `parties/${code}`), maj);
+                    }
+                });
+            }
+            if (etat.phase === 'fin' && enSoiree) return agir('fin', () => retourAuSalon(code));
+        }
+
+        async function abandonner() {
+            if (enSoiree) {
+                if (etat.phase === 'fin') return suivant();
+                if (etat.phase !== 'salle' && !confirm('Abandonner la partie et revenir au salon ? Personne ne marquera de points de soirée.')) return;
+                try { await retourAuSalon(code); } catch { /* réessayer */ }
+                return;
+            }
+            if (etat.phase !== 'fin' && !confirm('Abandonner la partie en cours ?')) return;
+            ecrireStockage(CLE_HOTE, null);
+            try { await remove(ref(db, `parties/${code}`)); } catch { /* elle sera supprimée au bout de 24 h */ }
+            location.reload();
+        }
+
+        // Chrono de chaque étape. Un joueur déconnecté n'est pas attendu (15 s pour son indice, 10 s pour le vote).
+        function tic() {
+            if (!etat || etat.phase !== 'question') return;
+            const reste = etat.debut + etat.duree * 1000 - (etat.pauseDepuis || heureServeur());
+            const secondes = Math.max(0, Math.ceil(reste / 1000));
+            const urgent = secondes <= 5;
+            $('chrono').textContent = secondes;
+            $('chrono').classList.toggle('urgent', urgent);
+            $('barreTemps').classList.toggle('urgent', urgent);
+            $('barreTemps').style.transform = `scaleX(${Math.min(Math.max(reste / (etat.duree * 1000), 0), 1)})`;
+            if (urgent && secondes > 0 && secondes !== dernierTic) son.tic(secondes === 1);
+            dernierTic = secondes;
+            if (etat.pauseDepuis) return;
+            if (etat.etape === 'indice') {
+                const id = etat.parle;
+                if (reponses[id]) agir(`indice:${etat.q}`, () => avancerIndice(reponses[id].mot));
+                else if (reste <= -1500 || absentDepuis(id, 15000)) agir(`indice:${etat.q}`, () => avancerIndice(null));
+            } else if (etat.etape === 'vote') {
+                const votants = (etat.ordre || []).filter(present);
+                if (reste <= -1500 || (votants.length && votants.every(id => reponses[id]))) suivant();
+            } else if (etat.etape === 'devine') {
+                const imp = etat.accuse;
+                if (reponses[imp] || reste <= -1500 || absentDepuis(imp, 20000)) agir(`devine:${etat.q}`, finirDevine);
+            }
+        }
+
+        setInterval(tic, 200);
+
+        // ---------- Pause ----------
+
+        const PHASES_PAUSABLES = ['question', 'revelation', 'classement'];
+
+        async function basculerPause() {
+            if (!etat || !PHASES_PAUSABLES.includes(etat.phase)) return;
+            const refEtat = ref(db, `parties/${code}/etat`);
+            if (!etat.pauseDepuis) {
+                await update(refEtat, { pauseDepuis: serverTimestamp() });
+                return;
+            }
+            const duree = Math.max(0, heureServeur() - etat.pauseDepuis);
+            const maj = { pauseDepuis: null };
+            if (etat.phase === 'question') maj.debut = etat.debut + duree;
+            await update(refEtat, maj);
+        }
+
+        function rendrePause() {
+            const enPause = !!(etat && etat.pauseDepuis && PHASES_PAUSABLES.includes(etat.phase));
+            document.body.classList.toggle('en-pause', enPause);
+            $('voilePause').hidden = !enPause;
+            $('btnPause').hidden = !etat || !PHASES_PAUSABLES.includes(etat.phase);
+        }
+
+        // ---------- Commandes ----------
+
+        document.addEventListener('click', e => {
+            const action = e.target.closest('[data-action]')?.dataset.action;
+            if (action === 'suivant') suivant();
+            if (action === 'abandonner') abandonner();
+            if (action === 'pause') basculerPause();
+            if (action === 'passerTour' && etat?.etape === 'indice') agir(`indice:${etat.q}`, () => avancerIndice(null));
+            if (action === 'son') {
+                son.actif = !son.actif;
+                ecrireStockage('carreDAs.son', son.actif ? null : 'non');
+                majBoutonSon();
+            }
+        });
+
+        document.addEventListener('pointerdown', () => son.debloquer());
+
+        document.addEventListener('keydown', e => {
+            son.debloquer();
+            if (!etat || e.target.closest('input, select')) return;
+            if (e.key === 'p' || e.key === 'P') {
+                e.preventDefault();
+                basculerPause();
+                return;
+            }
+            if (e.target.closest('button')) return;
+            if (etat.pauseDepuis && e.key === 'Enter') {
+                e.preventDefault();
+                basculerPause();
+            } else if (['Enter', ' ', 'ArrowRight'].includes(e.key)) {
+                e.preventDefault();
+                suivant();
+            }
+        });
+
+        $('modes').addEventListener('click', e => {
+            const bouton = e.target.closest('[data-variante]');
+            if (!bouton) return;
+            varianteChoisie = bouton.dataset.variante;
+            ecrireStockage('imposteur.variante', varianteChoisie);
+            rendreVariantes();
+        });
+        $('listeThemes').addEventListener('click', e => {
+            const bouton = e.target.closest('[data-paquet]');
+            if (bouton) choisirPaquet(paquets[Number(bouton.dataset.paquet)]);
+        });
+        $('fichierLocal').addEventListener('change', async e => {
+            const fichier = e.target.files[0];
+            if (!fichier) return;
+            const paquet = { groupe: "Fichiers de l'ordinateur", titre: fichier.name.replace(/\.json$/i, ''), cle: 'local:' + fichier.name, banque: [] };
+            try {
+                paquet.banque = validerPaires(JSON.parse(await fichier.text()));
+            } catch (err) {
+                paquet.erreur = err instanceof SyntaxError ? `« ${fichier.name} » n'est pas un fichier JSON valide.` : err.message;
+            }
+            paquets = paquets.filter(s => s.cle !== paquet.cle).concat(paquet);
+            choisirPaquet(paquet);
+        });
+        $('btnCreer').addEventListener('click', creerPartie);
+        $('btnRemiseAZero').addEventListener('click', () => {
+            if (!confirm(`Remettre toutes les paires « ${paquetChoisi.titre} » en jeu ?`)) return;
+            ecrirePosees(cleBanque, new Set());
+            rendrePaquets();
+        });
+
+        demarrer();
+    </script>
+</body>
+</html>

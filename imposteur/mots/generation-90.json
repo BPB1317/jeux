@@ -1,0 +1,23 @@
+[
+    { "categorie": "Un jeu ou un jouet", "mots": ["Tamagotchi", "Game Boy"] },
+    { "categorie": "Un jeu ou un jouet", "mots": ["Pokémon", "Digimon"] },
+    { "categorie": "Un personnage", "mots": ["Mario", "Sonic"] },
+    { "categorie": "Un jeu ou un jouet", "mots": ["Nintendo 64", "PlayStation"] },
+    { "categorie": "Un truc d'Internet", "mots": ["MSN", "Skype"] },
+    { "categorie": "Un objet", "mots": ["Walkman", "Discman"] },
+    { "categorie": "Un objet", "mots": ["VHS", "DVD"] },
+    { "categorie": "Un jeu ou un jouet", "mots": ["Polly Pocket", "Barbie"] },
+    { "categorie": "À manger", "mots": ["Carambar", "Malabar"] },
+    { "categorie": "Un film, une série ou un livre", "mots": ["Dragon Ball", "Naruto"] },
+    { "categorie": "Un film, une série ou un livre", "mots": ["Harry Potter", "Le Seigneur des anneaux"] },
+    { "categorie": "De la musique", "mots": ["Backstreet Boys", "2Be3"] },
+    { "categorie": "Un film, une série ou un livre", "mots": ["Titanic", "Pearl Harbor"] },
+    { "categorie": "Un film, une série ou un livre", "mots": ["Friends", "How I Met Your Mother"] },
+    { "categorie": "Un film, une série ou un livre", "mots": ["Le Roi lion", "Tarzan"] },
+    { "categorie": "Un objet", "mots": ["Nokia 3310", "Motorola Razr"] },
+    { "categorie": "Un truc d'Internet", "mots": ["Skyblog", "MySpace"] },
+    { "categorie": "Un jeu ou un jouet", "mots": ["Les Sims", "SimCity"] },
+    { "categorie": "Un jeu ou un jouet", "mots": ["Billes", "Osselets"] },
+    { "categorie": "Un jeu ou un jouet", "mots": ["Yo-yo", "Toupie"] },
+    { "categorie": "Un truc d'Internet", "mots": ["Minitel", "Modem"] }
+]

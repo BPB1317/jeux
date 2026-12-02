@@ -23,5 +23,17 @@
     ["Pire appli", "Meilleure appli"],
     ["Red flag", "Green flag"],
     ["Facile à avouer", "Impossible à avouer"],
-    ["Pire job d'été", "Meilleur job d'été"]
+    ["Pire job d'été", "Meilleur job d'été"],
+    ["Message qu'on laisse en vu", "Message auquel on répond tout de suite"],
+    ["Pire photo de profil", "Meilleure photo de profil"],
+    ["Pire spot pour l'apéro", "Meilleur spot pour l'apéro"],
+    ["Pire invité", "Invité idéal"],
+    ["Secret bien gardé", "Secret de polichinelle"],
+    ["Soirée tranquille", "Soirée qui part en vrille"],
+    ["Pire plat à apporter à un dîner", "Meilleur plat à apporter à un dîner"],
+    ["Normal", "Bizarre"],
+    ["Ça passe en public", "Ça ne passe qu'entre amis"],
+    ["Trouillard", "Téméraire"],
+    ["Pire surnom", "Meilleur surnom"],
+    ["Pire idée à 3 h du matin", "Meilleure idée à 3 h du matin"]
 ]

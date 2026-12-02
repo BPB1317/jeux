@@ -42,5 +42,17 @@
     ["Ça sent mauvais", "Ça sent bon"],
     ["Inconnu", "Célèbre"],
     ["Fragile", "Solide"],
-    ["Argent jeté par les fenêtres", "Argent bien dépensé"]
+    ["Argent jeté par les fenêtres", "Argent bien dépensé"],
+    ["Sec", "Mouillé"],
+    ["Bas de gamme", "Luxueux"],
+    ["Mauvais goût", "Bon goût"],
+    ["Léger à digérer", "Bourratif"],
+    ["Lisse", "Rugueux"],
+    ["Pire sport", "Meilleur sport"],
+    ["Pire fromage", "Meilleur fromage"],
+    ["Pire ville de France", "Meilleure ville de France"],
+    ["Pire fête de l'année", "Meilleure fête de l'année"],
+    ["Facile à dessiner", "Impossible à dessiner"],
+    ["Pas romantique", "Très romantique"],
+    ["Pire film de Noël", "Meilleur film de Noël"]
 ]

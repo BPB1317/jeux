@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#D8C7A3">
+    <title>L'Imposteur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="../commun.css">
+    <link rel="stylesheet" href="../telephone.css">
+    <style>
+        :root {
+            --jeu: var(--ciel);
+            --jeu-texte: var(--encre);
+            --papier: #FFFDF7;
+        }
+
+        .rejoindre h1.tampon { color: var(--encre); background: var(--jeu); }
+
+        .chrono-tel {
+            font-family: var(--police-titre);
+            font-size: 1.4rem;
+            line-height: 1;
+            color: var(--carton);
+            background: var(--encre);
+            padding: 0.2em 0.4em;
+            min-width: 2em;
+            text-align: center;
+        }
+
+        .chrono-tel.urgent { background: var(--tomate); }
+
+        #ecranIndice.actif,
+        #ecranVote.actif,
+        #ecranDevine.actif { gap: 1rem; }
+
+        /* ---------- La carte secrète ---------- */
+
+        .carte-secrete {
+            position: relative;
+            text-align: center;
+            background: var(--papier);
+            border: var(--trait) solid var(--encre);
+            box-shadow: var(--ombre);
+            padding: 1rem 1rem 0.8rem;
+            transform: rotate(-1deg);
+        }
+
+        .carte-secrete .surtitre { display: block; }
+
+        .carte-secrete .mot {
+            display: block;
+            font-family: var(--police-titre);
+            font-size: clamp(1.8rem, 10vw, 2.8rem);
+            line-height: 1.1;
+            overflow-wrap: anywhere;
+            margin: 0.2rem 0;
+        }
+
+        .carte-secrete.imposteur {
+            color: var(--carton);
+            background: var(--encre);
+            box-shadow: 6px 6px 0 var(--tomate);
+        }
+
+        .carte-secrete.imposteur .mot { color: var(--tomate); }
+        .carte-secrete .categorie { display: block; font-weight: 900; font-size: 0.95rem; }
+        .carte-secrete .conseil { display: block; font-weight: 700; font-size: 0.85rem; margin-top: 0.4rem; opacity: 0.85; }
+
+        .carte-secrete.cachee .contenu { filter: blur(14px); user-select: none; }
+
+        .bouton-cacher {
+            margin-top: 0.4rem;
+            font-family: var(--police-texte);
+            font-weight: 900;
+            font-size: 0.8rem;
+            color: inherit;
+            background: none;
+            border: 2px solid currentColor;
+            padding: 0.35em 0.8em;
+            min-height: 36px;
+            cursor: pointer;
+        }
+
+        /* ---------- Indice ---------- */
+
+        .a-ton-tour {
+            font-family: var(--police-titre);
+            font-size: 1.6rem;
+            line-height: 1.15;
+        }
+
+        .attente-tour {
+            text-align: center;
+            font-weight: 900;
+            font-size: 1.15rem;
+            line-height: 1.35;
+            padding: 1rem 0;
+        }
+
+        .attente-tour .pastille { width: 0.9em; height: 0.9em; vertical-align: -0.1em; margin-right: 0.3em; }
+
+        #formIndice, #formDevine {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .champ-mot {
+            width: 100%;
+            font-family: var(--police-titre);
+            font-size: clamp(1.4rem, 7vw, 2rem);
+            color: var(--encre);
+            background: var(--papier);
+            border: var(--trait) solid var(--encre);
+            border-radius: 0;
+            padding: 0.4em 0.5em;
+            user-select: text;
+        }
+
+        .champ-mot::placeholder { color: var(--filet); }
+        .champ-mot:focus { outline: none; box-shadow: 0 0 0 4px var(--jeu); }
+
+        .refus {
+            font-weight: 900;
+            font-size: 0.95rem;
+            color: var(--carton);
+            background: var(--tomate);
+            padding: 0.6em 0.8em;
+        }
+
+        .astuce { font-weight: 700; font-size: 0.9rem; color: var(--encre-douce); }
+        .btn-jeu { color: var(--encre); background: var(--jeu); }
+        .btn-jeu:disabled { background: #8A7F6C; color: var(--carton); }
+
+        /* ---------- Vote ---------- */
+
+        .titre-etape { font-family: var(--police-titre); font-size: 1.6rem; line-height: 1.15; }
+
+        #choixVote {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .suspect {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            font-family: var(--police-texte);
+            text-align: left;
+            color: var(--encre);
+            background: var(--carton);
+            border: var(--trait-fin) solid var(--encre);
+            padding: 0.6rem 0.8rem;
+            cursor: pointer;
+        }
+
+        .suspect .nom { display: flex; align-items: center; gap: 0.45em; font-weight: 900; font-size: 1.1rem; }
+        .suspect .nom .pastille { width: 0.9em; height: 0.9em; }
+        .suspect .ses-indices { font-weight: 700; font-size: 0.9rem; color: var(--encre-douce); overflow-wrap: anywhere; }
+        .suspect[aria-pressed="true"] { background: var(--jeu); box-shadow: 4px 4px 0 var(--encre); }
+
+        /* ---------- Écrans d'information ---------- */
+
+        .rappel {
+            font-weight: 900;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--encre-douce);
+        }
+
+        #ecranInfo[data-ton="juste"] .rappel,
+        #ecranInfo[data-ton="rate"] .rappel,
+        #ecranInfo[data-ton="sombre"] .rappel { color: var(--carton); }
+
+        #ecranInfo[data-ton="sombre"] { background: var(--encre); color: var(--carton); }
+
+        .papier-mot {
+            font-family: var(--police-titre);
+            font-size: clamp(1.8rem, 10vw, 2.6rem);
+            line-height: 1.1;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            color: var(--encre);
+            background: var(--papier);
+            border: var(--trait) solid var(--encre);
+            box-shadow: var(--ombre-forte);
+            padding: 0.5em 0.8em;
+            transform: rotate(-3deg);
+            animation: envoi 0.5s cubic-bezier(.3, 1.6, .5, 1) both;
+        }
+
+        .encart {
+            align-self: stretch;
+            font-weight: 900;
+            line-height: 1.4;
+            color: var(--encre);
+            background: var(--carton);
+            border: var(--trait) solid var(--encre);
+            padding: 0.8rem 1rem;
+        }
+
+        .carte-joueur { margin-bottom: 1.2rem; }
+    </style>
+</head>
+<body>
+    <section id="ecranChargement" class="ecran actif">
+        <div class="centre">
+            <p id="messageChargement" class="surtitre">Connexion…</p>
+        </div>
+    </section>
+
+    <section id="ecranRejoindre" class="ecran">
+        <form class="rejoindre" id="formRejoindre" autocomplete="off">
+            <h1 class="tampon">L'Imposteur</h1>
+            <div class="champ">
+                <label for="champCode">Code affiché sur la TV</label>
+                <input type="text" id="champCode" maxlength="4" inputmode="text" autocapitalize="characters" spellcheck="false">
+            </div>
+            <div class="champ">
+                <label for="champPseudo">Ton pseudo</label>
+                <input type="text" id="champPseudo" maxlength="16" spellcheck="false">
+            </div>
+            <div class="champ">
+                <span class="etiquette-champ">Ta couleur</span>
+                <div class="palette" id="palette"></div>
+            </div>
+            <p id="erreurRejoindre" class="erreur" hidden></p>
+            <button type="submit" class="btn btn-geant" id="btnRejoindre">Rejoindre</button>
+        </form>
+    </section>
+
+    <section id="ecranAttente" class="ecran">
+        <div class="centre">
+            <div class="carte-joueur" id="carteJoueur"></div>
+            <p class="grand-message">L'Imposteur</p>
+            <p class="detail" id="detailAttente">Garde l'œil sur la TV, ça va commencer.</p>
+        </div>
+        <button class="btn-lien" id="btnQuitter">Quitter la partie</button>
+    </section>
+
+    <!-- Les indices : ma carte secrète, et mon indice quand c'est mon tour -->
+    <section id="ecranIndice" class="ecran">
+        <div class="bandeau"><span class="qui"></span><span class="droite" id="numIndice"></span><span class="chrono-tel" id="chronoIndice"></span></div>
+        <div class="carte-secrete" id="carteIndice"></div>
+        <div id="monTour" hidden>
+            <p class="a-ton-tour">À toi de donner un indice</p>
+            <form id="formIndice" autocomplete="off">
+                <label class="etiquette-champ" for="champIndice">Ton indice</label>
+                <input type="text" id="champIndice" class="champ-mot" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="Un ou deux mots">
+                <p class="refus" id="refusIndice" role="alert" hidden></p>
+                <p class="astuce" id="aideIndice">Assez clair pour les autres, assez flou pour que l'imposteur ne devine pas le mot.</p>
+                <button type="submit" class="btn btn-geant btn-jeu" id="btnIndice" disabled>Envoyer</button>
+            </form>
+        </div>
+        <p class="attente-tour" id="attenteTour" hidden></p>
+    </section>
+
+    <!-- Le vote -->
+    <section id="ecranVote" class="ecran">
+        <div class="bandeau"><span class="qui"></span><span class="droite" id="numVote"></span><span class="chrono-tel" id="chronoVote"></span></div>
+        <div class="carte-secrete" id="carteVote"></div>
+        <h1 class="titre-etape">Qui est l'imposteur ?</h1>
+        <div id="choixVote"></div>
+        <button type="button" class="btn btn-geant btn-jeu" id="btnVoter" disabled>Choisis un suspect</button>
+    </section>
+
+    <!-- La dernière chance de l'imposteur -->
+    <section id="ecranDevine" class="ecran">
+        <div class="bandeau"><span class="qui"></span><span class="droite">Dernière chance</span><span class="chrono-tel" id="chronoDevine"></span></div>
+        <div class="carte-secrete imposteur"><span class="surtitre">Démasqué</span><span class="mot">Tu es l'imposteur</span><span class="categorie" id="texteDevine"></span></div>
+        <form id="formDevine" autocomplete="off">
+            <label class="etiquette-champ" for="champDevine">Le mot des innocents</label>
+            <input type="text" id="champDevine" class="champ-mot" maxlength="30" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="Ton unique essai">
+            <p class="astuce">Un seul essai. Trouvé : tu marques 2 points et les innocents rien.</p>
+            <button type="submit" class="btn btn-geant btn-jeu" id="btnDevine" disabled>C'est mon dernier mot</button>
+        </form>
+    </section>
+
+    <section id="ecranInfo" class="ecran">
+        <div class="bandeau qui"></div>
+        <div class="centre" id="info"></div>
+    </section>
+
+    <script type="module">
+        import { db, connexion, heureServeur, rangDe, ordinal, echapper, lireStockage, ecrireStockage, CLE_JOUEUR,
+            brancherRejoindre, signalerPresence, quitter, garderEcranAllume, dossierAttendu, urlPage } from '../hub.js';
+        import { ref, set, get, onValue, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+        import { verifierIndice, VARIANTES, LONGUEUR_MAX } from './regles.js';
+
+        const $ = id => document.getElementById(id);
+        const MON_JEU = 'imposteur';
+
+        let uid = null;
+        let code = null;
+        let etat = null;
+        let moi = null;
+        let joueurs = {};
+        let scores = {};
+        let resultats = {};
+        let monPrive = null;    // { m, mot } ou { m, imposteur: true, categorie }
+        let maReponse;          // undefined : pas encore lue ; null : pas de réponse
+        let qSuivie = null;
+        let arreterReponse = null;
+        let refusQ = null;
+        let enSoiree = false;
+        let afficherFormulaire = null;
+        let carteCachee = false;
+        let qIndice = null;
+        let qVote = null;
+        let choixVote = null;
+        let qDevine = null;
+
+        function afficher(id) {
+            document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('actif', e.id === id));
+        }
+
+        async function demarrer() {
+            try {
+                uid = await connexion();
+            } catch {
+                $('messageChargement').textContent = 'Pas de connexion. Vérifie le wifi puis recharge la page.';
+                return;
+            }
+            afficherFormulaire = brancherRejoindre(uid, entrer);
+            const codeUrl = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
+            for (const c of new Set([codeUrl, lireStockage(CLE_JOUEUR)])) {
+                if (c && await revenir(c)) return;
+            }
+            ecrireStockage(CLE_JOUEUR, null);
+            afficher('ecranRejoindre');
+            afficherFormulaire();
+        }
+
+        async function revenir(c) {
+            try {
+                const fiche = (await get(ref(db, `parties/${c}/joueurs/${uid}`))).val();
+                if (!fiche) return false;
+                entrer(c);
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        function entrer(c) {
+            code = c;
+            ecrireStockage(CLE_JOUEUR, c);
+            garderEcranAllume();
+            const base = `parties/${c}`;
+            get(ref(db, `${base}/meta`)).then(s => { enSoiree = !!s.val()?.soiree; rendre(); }).catch(() => {});
+            onValue(ref(db, `${base}/etat`), s => {
+                const avant = etat;
+                etat = s.val();
+                if (!etat) return partieTerminee(avant);
+                if (dossierAttendu(etat) !== MON_JEU) {
+                    location.replace(urlPage(dossierAttendu(etat), 'joueur', code));
+                    return;
+                }
+                suivreReponse();
+                rendre();
+            }, () => partieTerminee(etat));
+            onValue(ref(db, `${base}/joueurs`), s => { joueurs = s.val() || {}; moi = joueurs[uid] || null; rendre(); });
+            onValue(ref(db, `${base}/scores`), s => { scores = s.val() || {}; rendre(); });
+            onValue(ref(db, `${base}/resultats`), s => { resultats = s.val() || {}; rendre(); });
+            onValue(ref(db, `${base}/prive/${uid}`), s => { monPrive = s.val(); rendre(); }, () => { monPrive = null; });
+            signalerPresence(c, uid);
+        }
+
+        // Ma réponse de l'étape en cours : mon indice, mon vote ou mon dernier mot
+        function suivreReponse() {
+            const q = etat.phase === 'question' ? etat.q : null;
+            if (q === qSuivie) return;
+            if (arreterReponse) arreterReponse();
+            arreterReponse = null;
+            maReponse = undefined;
+            qSuivie = q;
+            if (q !== null) {
+                arreterReponse = onValue(ref(db, `parties/${code}/reponses/${q}/${uid}`), s => { maReponse = s.val(); rendre(); });
+            }
+        }
+
+        function partieTerminee(dernierEtat) {
+            ecrireStockage(CLE_JOUEUR, null);
+            if (dernierEtat && dernierEtat.phase === 'fin') return;
+            code = null;
+            afficher('ecranInfo');
+            $('ecranInfo').dataset.ton = '';
+            $('info').innerHTML = `<p class="grand-message">${enSoiree ? 'La soirée est terminée' : 'La partie est terminée'}</p>
+                <a class="btn btn-geant" href="joueur.html">Rejoindre une partie</a>`;
+        }
+
+        function rendreBandeaux() {
+            const html = `<span class="pastille" style="background:${echapper(moi.couleur)}"></span><span>${echapper(moi.pseudo)}</span>`;
+            document.querySelectorAll('.qui').forEach(q => { q.innerHTML = html; });
+            $('carteJoueur').innerHTML = `<span class="pastille" style="background:${echapper(moi.couleur)}"></span><span class="pseudo">${echapper(moi.pseudo)}</span>`;
+        }
+
+        let cleInfo = null;
+        function info(ton, html) {
+            afficher('ecranInfo');
+            if (cleInfo === ton + html) return false;
+            cleInfo = ton + html;
+            $('ecranInfo').dataset.ton = ton;
+            $('info').innerHTML = html;
+            return true;
+        }
+
+        function vibrer(motif) {
+            if (navigator.vibrate) navigator.vibrate(motif);
+        }
+
+        const pts = n => `${n} ${n > 1 ? 'pts' : 'pt'}`;
+        const nomDe = id => joueurs[id]?.pseudo || '?';
+        const pastille = id => `<span class="pastille" style="background:${echapper(joueurs[id]?.couleur || '#CDBB94')}"></span>`;
+        const numero = () => `Manche ${etat.m + 1} / ${etat.total}`;
+
+        // Ma carte : mon mot, ou mon rôle d'imposteur (variante « L'imposteur le sait »)
+        function htmlCarte() {
+            if (!monPrive) return '';
+            const bouton = `<button type="button" class="bouton-cacher" data-action="cacher">${carteCachee ? 'Montrer ma carte' : 'Cacher ma carte'}</button>`;
+            if (monPrive.imposteur) {
+                return `<div class="contenu"><span class="surtitre">Ton rôle</span><span class="mot">Tu es l'imposteur</span>
+                    <span class="categorie">Catégorie : ${echapper(monPrive.categorie)}</span>
+                    <span class="conseil">Fonds-toi dans la masse et devine le mot des autres.</span></div>${bouton}`;
+            }
+            return `<div class="contenu"><span class="surtitre">Ton mot secret</span><span class="mot">${echapper(monPrive.mot)}</span>
+                ${monPrive.categorie ? `<span class="categorie">Catégorie : ${echapper(monPrive.categorie)}</span>` : ''}</div>${bouton}`;
+        }
+
+        function majCarte(el) {
+            const html = htmlCarte();
+            if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+            el.classList.toggle('imposteur', !!monPrive?.imposteur);
+            el.classList.toggle('cachee', carteCachee);
+        }
+
+        document.addEventListener('click', e => {
+            if (e.target.closest('[data-action="cacher"]')) {
+                carteCachee = !carteCachee;
+                rendre();
+            }
+        });
+
+        function rendre() {
+            if (!etat || !moi || !code) return;
+            rendreBandeaux();
+            const total = scores[uid]?.total ?? 0;
+            if (etat.pauseDepuis && ['question', 'revelation', 'classement'].includes(etat.phase)) {
+                info('', `<p class="grand-message">Pause</p><p class="detail">La partie reprend dans un instant.</p>`);
+                return;
+            }
+            if (etat.phase === 'salle') {
+                afficher('ecranAttente');
+                $('detailAttente').textContent = etat.variante === 'proche'
+                    ? 'Variante « L\'imposteur l\'ignore » : l\'imposteur a un mot proche du vôtre, sans le savoir. Toi peut-être ! Garde l\'œil sur la TV.'
+                    : 'Variante « L\'imposteur le sait » : l\'imposteur ne connaît que la catégorie du mot. Garde l\'œil sur la TV.';
+            } else if (etat.phase === 'question') {
+                if (!(etat.ordre || []).includes(uid)) {
+                    info('', `<p class="grand-message">Manche en cours</p><p class="detail">Tu joueras à la prochaine manche. Regarde la TV !</p>`);
+                    return;
+                }
+                if (etat.etape === 'indice') rendreIndice();
+                else if (etat.etape === 'vote') rendreVote();
+                else if (etat.etape === 'devine') rendreDevine();
+            } else if (etat.phase === 'revelation') {
+                rendreResultat(total);
+            } else if (etat.phase === 'classement') {
+                info('', `<p class="surtitre">Classement</p><p class="tres-grand">${ordinal(rangDe(uid, scores))}</p><p class="detail">${pts(total)}</p>`);
+            } else if (etat.phase === 'fin') {
+                const rang = rangDe(uid, scores);
+                const nb = Object.keys(scores).length || 1;
+                info(rang === 1 ? 'juste' : '', `<p class="surtitre">Fin de la partie</p>
+                    ${rang === 1 ? '<span class="tampon">Victoire</span>' : ''}<p class="tres-grand">${ordinal(rang)}</p>
+                    <p class="detail">sur ${nb} ${nb > 1 ? 'joueurs' : 'joueur'}, avec ${pts(total)}</p>
+                    ${enSoiree ? '<p class="detail">Retour au salon dans un instant.</p>' : ''}`);
+            }
+        }
+
+        // ---------- Les indices ----------
+
+        function rendreIndice() {
+            if (!monPrive || monPrive.m !== etat.m) return;
+            afficher('ecranIndice');
+            cleInfo = null;
+            $('numIndice').textContent = etat.tours > 1 ? `Tour ${etat.tour + 1}/${etat.tours}` : numero();
+            majCarte($('carteIndice'));
+            const aMoi = etat.parle === uid;
+            if (aMoi && refusQ !== etat.q && maReponse === null) {
+                if (qIndice !== etat.q) {
+                    qIndice = etat.q;
+                    $('champIndice').value = '';
+                    $('btnIndice').disabled = true;
+                    $('refusIndice').hidden = true;
+                    $('aideIndice').hidden = false;
+                    vibrer([80, 60, 80]);
+                    setTimeout(() => $('champIndice').focus(), 50);
+                }
+                $('monTour').hidden = false;
+                $('attenteTour').hidden = true;
+            } else {
+                $('monTour').hidden = true;
+                $('attenteTour').hidden = false;
+                $('attenteTour').innerHTML = aMoi
+                    ? (refusQ === etat.q ? 'Trop tard pour cet indice.' : maReponse ? `Indice envoyé : « ${echapper(maReponse.mot)} »` : '')
+                    : `${pastille(etat.parle)}Au tour de ${echapper(nomDe(etat.parle))}.<br><span class="astuce">Prépare ton indice et écoute bien.</span>`;
+            }
+            ticJoueur();
+        }
+
+        $('champIndice').addEventListener('input', e => {
+            if (e.target.value.length > LONGUEUR_MAX) e.target.value = e.target.value.slice(0, LONGUEUR_MAX);
+            $('btnIndice').disabled = !e.target.value.trim();
+            $('refusIndice').hidden = true;
+            $('aideIndice').hidden = false;
+        });
+
+        $('formIndice').addEventListener('submit', async e => {
+            e.preventDefault();
+            const mot = $('champIndice').value.trim().replace(/\s+/g, ' ');
+            const refus = verifierIndice(mot, monPrive?.imposteur ? null : monPrive?.mot);
+            if (refus) {
+                $('refusIndice').textContent = refus;
+                $('refusIndice').hidden = false;
+                $('aideIndice').hidden = true;
+                vibrer([60, 40, 60]);
+                return;
+            }
+            if (!etat || etat.phase !== 'question' || etat.etape !== 'indice' || etat.parle !== uid || etat.pauseDepuis || maReponse) return;
+            const q = etat.q;
+            $('champIndice').blur();
+            vibrer(60);
+            maReponse = { mot };
+            rendre();
+            try {
+                await set(ref(db, `parties/${code}/reponses/${q}/${uid}`), { mot, a: serverTimestamp() });
+            } catch {
+                refusQ = q;
+                maReponse = null;
+                rendre();
+            }
+        });
+
+        // ---------- Le vote ----------
+
+        function rendreVote() {
+            if (refusQ === etat.q) {
+                info('rate', `<p class="grand-message">Trop tard</p><p class="detail">Ton vote est arrivé après la fin du chrono.</p>`);
+                return;
+            }
+            if (maReponse === undefined) return;
+            if (maReponse) {
+                const cible = (etat.ordre || [])[maReponse.valeur];
+                info('', `<p class="rappel">${numero()}</p><p class="grand-message">Vote enregistré</p>
+                    <p class="detail">Tu accuses ${pastille(cible)}<strong>${echapper(nomDe(cible))}</strong>. Résultat sur la TV.</p>`);
+                return;
+            }
+            if (qVote !== etat.q) {
+                qVote = etat.q;
+                choixVote = null;
+            }
+            afficher('ecranVote');
+            cleInfo = null;
+            $('numVote').textContent = numero();
+            majCarte($('carteVote'));
+            const html = (etat.ordre || []).map((id, k) => {
+                if (id === uid) return '';
+                const ind = Object.values(etat.indices?.[id] || {}).map(t => t || '—').join(' · ');
+                return `<button type="button" class="suspect" data-vote="${k}" aria-pressed="${choixVote === k}">
+                    <span class="nom">${pastille(id)}${echapper(nomDe(id))}</span><span class="ses-indices">${echapper(ind) || 'Aucun indice'}</span></button>`;
+            }).join('');
+            if ($('choixVote').innerHTML !== html) $('choixVote').innerHTML = html;
+            $('btnVoter').disabled = choixVote === null;
+            $('btnVoter').textContent = choixVote === null ? 'Choisis un suspect' : `J'accuse ${nomDe(etat.ordre[choixVote])}`;
+            ticJoueur();
+        }
+
+        $('choixVote').addEventListener('click', e => {
+            const bouton = e.target.closest('[data-vote]');
+            if (!bouton) return;
+            choixVote = Number(bouton.dataset.vote);
+            vibrer(30);
+            rendre();
+        });
+
+        $('btnVoter').addEventListener('click', async () => {
+            if (choixVote === null || !etat || etat.etape !== 'vote' || etat.pauseDepuis || maReponse) return;
+            const q = etat.q;
+            const valeur = choixVote;
+            vibrer(60);
+            maReponse = { valeur };
+            rendre();
+            try {
+                await set(ref(db, `parties/${code}/reponses/${q}/${uid}`), { valeur, a: serverTimestamp() });
+            } catch {
+                refusQ = q;
+                maReponse = null;
+                rendre();
+            }
+        });
+
+        // ---------- La dernière chance ----------
+
+        function rendreDevine() {
+            if (etat.accuse !== uid) {
+                info('sombre', `<p class="rappel">Démasqué</p><p class="grand-message">${echapper(nomDe(etat.accuse))} était bien l'imposteur</p>
+                    <p class="detail">Dernière chance : trouver votre mot. Croisez les doigts !</p>`);
+                return;
+            }
+            if (refusQ === etat.q) {
+                info('rate', `<p class="grand-message">Trop tard</p><p class="detail">Ton mot est arrivé après la fin du chrono.</p>`);
+                return;
+            }
+            if (maReponse === undefined) return;
+            if (maReponse) {
+                info('sombre', `<p class="rappel">Ton dernier mot</p><div class="papier-mot">${echapper(maReponse.mot)}</div><p class="detail">Verdict sur la TV…</p>`);
+                return;
+            }
+            if (qDevine !== etat.q) {
+                qDevine = etat.q;
+                $('champDevine').value = '';
+                $('btnDevine').disabled = true;
+                vibrer([200, 100, 200]);
+                setTimeout(() => $('champDevine').focus(), 50);
+            }
+            afficher('ecranDevine');
+            cleInfo = null;
+            $('texteDevine').textContent = etat.variante === 'proche' && monPrive?.mot
+                ? `Ton mot « ${monPrive.mot} » n'était pas celui des autres. Quel était le leur ?`
+                : 'Tu as écouté tous les indices : quel était le mot des innocents ?';
+            ticJoueur();
+        }
+
+        $('champDevine').addEventListener('input', e => { $('btnDevine').disabled = !e.target.value.trim(); });
+
+        $('formDevine').addEventListener('submit', async e => {
+            e.preventDefault();
+            const mot = $('champDevine').value.trim().replace(/\s+/g, ' ');
+            if (!mot || !etat || etat.etape !== 'devine' || etat.accuse !== uid || etat.pauseDepuis || maReponse) return;
+            const q = etat.q;
+            $('champDevine').blur();
+            vibrer(60);
+            maReponse = { mot };
+            rendre();
+            try {
+                await set(ref(db, `parties/${code}/reponses/${q}/${uid}`), { mot, a: serverTimestamp() });
+            } catch {
+                refusQ = q;
+                maReponse = null;
+                rendre();
+            }
+        });
+
+        // ---------- Résultat de la manche ----------
+
+        function rendreResultat(total) {
+            const res = resultats[etat.m];
+            const d = scores[uid]?.dernier;
+            if (!res) return;
+            if (!(res.ordre || []).includes(uid)) {
+                info('', `<p class="grand-message">Manche terminée</p><p class="detail">L'imposteur était ${echapper(nomDe(res.imposteur))}. Tu joues à la prochaine !</p>`);
+                return;
+            }
+            if (!d || d.m !== etat.m) return;
+            const imp = res.imposteur === uid;
+            const mots = `<p class="detail">Mot des innocents : <strong>${echapper(res.motCivil)}</strong>${res.variante === 'proche' ? ` · de l'imposteur : <strong>${echapper(res.motImposteur)}</strong>` : ''}</p>`;
+            const totalTxt = `<p class="detail">Total : ${pts(total)}</p>`;
+            let ton, html;
+            if (imp) {
+                if (!res.demasque) { ton = 'juste'; html = `<p class="rappel">Tu étais l'imposteur</p><p class="grand-message">Pas démasqué !</p><p class="tres-grand">+${d.points}</p>`; }
+                else if (res.trouve) { ton = 'juste'; html = `<p class="rappel">Démasqué, mais…</p><p class="grand-message">Tu as trouvé le mot !</p><p class="tres-grand">+${d.points}</p>`; }
+                else { ton = 'rate'; html = `<p class="rappel">Tu étais l'imposteur</p><p class="grand-message">Démasqué</p><p class="detail">${res.propose ? `« ${echapper(res.propose)} » : raté.` : 'Pas de mot proposé.'}</p>`; }
+            } else {
+                const nom = echapper(nomDe(res.imposteur));
+                if (!res.demasque) {
+                    ton = d.points ? '' : 'rate';
+                    html = `<p class="rappel">L'imposteur était ${nom}</p><p class="grand-message">Pas démasqué…</p>
+                        <p class="detail">${d.points ? `+${d.points} : toi, tu l'avais repéré !` : 'Rien marqué cette manche.'}</p>`;
+                } else if (res.trouve) {
+                    ton = 'rate';
+                    html = `<p class="rappel">${nom} était l'imposteur</p><p class="grand-message">Manche volée</p><p class="detail">Le mot a été trouvé : personne ne marque chez les innocents.</p>`;
+                } else {
+                    ton = 'juste';
+                    html = `<p class="rappel">${nom} était l'imposteur</p><p class="grand-message">Démasqué !</p><p class="tres-grand">+${d.points}</p>
+                        <p class="detail">${d.points > 1 ? 'Dont +1 pour l\'avoir accusé.' : 'Tu avais voté pour quelqu\'un d\'autre.'}</p>`;
+                }
+            }
+            const nouveau = info(ton, html + mots + totalTxt);
+            if (nouveau) vibrer(ton === 'juste' ? [40, 60, 40] : 80);
+        }
+
+        // ---------- Chrono ----------
+
+        function ticJoueur() {
+            if (!etat || etat.phase !== 'question') return;
+            const reste = etat.debut + etat.duree * 1000 - (etat.pauseDepuis || heureServeur());
+            const secondes = Math.max(0, Math.ceil(reste / 1000));
+            ['chronoIndice', 'chronoVote', 'chronoDevine'].forEach(id => {
+                $(id).textContent = secondes;
+                $(id).classList.toggle('urgent', secondes <= 5);
+            });
+        }
+
+        setInterval(ticJoueur, 250);
+
+        $('btnQuitter').addEventListener('click', async () => {
+            ecrireStockage(CLE_JOUEUR, null);
+            await quitter(code, uid, moi?.couleur);
+            location.href = 'joueur.html';
+        });
+
+        demarrer();
+    </script>
+</body>
+</html>

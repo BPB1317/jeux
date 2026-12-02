@@ -1494,6 +1494,8 @@
                 $('compteur').textContent = '';
             }
             if (!nouvelleEtape(`${etat.etape}:${etat.m}`)) return;
+            // Pas d'enchaînement automatique en pleine manche (un décompte du classement a pu rester armé)
+            programmerSuite(null);
             $('numManche').textContent = numero();
             $('tagAveugle').hidden = !etat.aveugle;
             $('quiDevine').innerHTML = `${pastille(joueur(ecl).couleur)}<span>${echapper(joueur(ecl).pseudo)} fait deviner</span>`;
