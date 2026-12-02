@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Une soirée super nickel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="../commun.css">
+    <style>
+        :root {
+            --jeu: var(--sapin);
+        }
+
+        body {
+            overflow-x: hidden;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .ecran {
+            display: none;
+            min-height: 100vh;
+            padding: clamp(1rem, 2.5vw, 2.5rem);
+        }
+
+        .ecran.actif {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .centre {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            text-align: center;
+        }
+
+        .erreur {
+            font-weight: 900;
+            color: var(--tomate);
+        }
+
+        .actions-tv {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        @keyframes apparait {
+            from { transform: translateY(0.4em); opacity: 0; }
+        }
+
+        @keyframes pose {
+            from { transform: translateY(-1.5em) rotate(-8deg) scale(1.3); opacity: 0; }
+        }
+
+        /* ---------- Réglages ---------- */
+
+        .config {
+            width: min(44rem, 100%);
+            margin: auto;
+            padding: 1.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .config h2 {
+            font-size: clamp(1.8rem, 3vw, 2.6rem);
+        }
+
+        .config p {
+            font-weight: 700;
+            color: var(--encre-douce);
+        }
+
+        .config ol {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            font-weight: 900;
+        }
+
+        .config ol li {
+            display: flex;
+            gap: 0.8rem;
+            align-items: baseline;
+        }
+
+        .config ol .lieu {
+            font-weight: 700;
+            color: var(--encre-douce);
+            font-size: 0.9em;
+        }
+
+        .config .num {
+            font-family: var(--police-titre);
+            font-weight: 400;
+            min-width: 1.5em;
+        }
+
+        /* ---------- Salle d'attente ---------- */
+
+        .logo {
+            align-self: flex-start;
+            font-size: clamp(1.6rem, 2.6vw, 2.8rem);
+            background: var(--jeu);
+        }
+
+        .salle {
+            flex: 1;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: clamp(1.5rem, 4vw, 5rem);
+            align-items: center;
+            padding: 1.5rem 0;
+        }
+
+        .invitation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.9rem;
+            text-align: center;
+            padding: clamp(1.2rem, 2vw, 2.2rem);
+            transform: rotate(-1deg);
+        }
+
+        #code {
+            font-family: var(--police-titre);
+            font-size: clamp(3.5rem, 8vw, 8.5rem);
+            letter-spacing: 0.1em;
+            line-height: 1;
+            color: var(--carton);
+            background: var(--jeu);
+            border: var(--trait) solid var(--encre);
+            box-shadow: var(--ombre);
+            padding: 0.05em 0.25em 0.1em 0.35em;
+        }
+
+        #qr {
+            padding: 0.6rem;
+            background: var(--carton);
+            border: var(--trait) solid var(--encre);
+        }
+
+        #qr img,
+        #qr canvas {
+            display: block;
+            width: clamp(9rem, 17vw, 17rem);
+            height: auto;
+        }
+
+        .adresse {
+            font-size: clamp(0.9rem, 1.2vw, 1.3rem);
+            line-height: 1.35;
+        }
+
+        #lienJoueur { word-break: break-all; }
+
+        .arrivees h2 {
+            font-size: clamp(2rem, 3.6vw, 3.8rem);
+            margin-bottom: 0.6rem;
+        }
+
+        .arrivees .annonce-salle {
+            font-weight: 900;
+            font-size: clamp(1rem, 1.5vw, 1.6rem);
+            color: var(--encre-douce);
+            margin-bottom: 1.5rem;
+        }
+
+        #listeJoueurs {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+            margin-bottom: 2.5rem;
+            min-height: 3rem;
+        }
+
+        #listeJoueurs li {
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            font-weight: 900;
+            font-size: clamp(1.3rem, 2.2vw, 2.4rem);
+            background: var(--carton);
+            border: var(--trait-fin) solid var(--encre);
+            box-shadow: 4px 4px 0 var(--encre);
+            padding: 0.3em 0.7em;
+            transform: rotate(var(--penche, 0deg));
+        }
+
+        #listeJoueurs li.nouveau { animation: pose 0.45s cubic-bezier(.3, 1.6, .5, 1) both; }
+        #listeJoueurs li.hors-ligne { opacity: 0.4; }
+        #listeJoueurs .pastille { width: 1em; height: 1em; }
+
+        /* ---------- Récit ---------- */
+
+        #ecranRecit.actif {
+            height: 100vh;
+            gap: clamp(1rem, 2.5vh, 2rem);
+        }
+
+        .chapitre {
+            font-size: clamp(1rem, 1.6vw, 1.7rem);
+        }
+
+        /* Le récit à gauche, le carnet de voyage (année et carte) à droite */
+        .recit {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+            gap: clamp(1.5rem, 3.5vw, 4rem);
+            align-items: center;
+        }
+
+        .recit-texte {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.8rem, 2vh, 1.6rem);
+        }
+
+        .recit .lieu {
+            align-self: flex-start;
+            font-size: clamp(1.6rem, 3.2vw, 3.6rem);
+            background: var(--jeu);
+            animation: pose 0.5s cubic-bezier(.3, 1.6, .5, 1) both;
+        }
+
+        .recit h2 {
+            font-size: clamp(1.3rem, 2.2vw, 2.4rem);
+            color: var(--encre-douce);
+            animation: apparait 0.5s 0.2s ease-out both;
+        }
+
+        .recit .texte {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8em;
+            font-size: clamp(1.3rem, 2.2vw, 2.6rem);
+            font-weight: 700;
+            line-height: 1.35;
+            text-wrap: pretty;
+            background: var(--carton);
+            border: var(--trait) solid var(--encre);
+            box-shadow: var(--ombre-forte);
+            padding: 0.9em 1.1em;
+            animation: apparait 0.6s 0.4s ease-out both;
+        }
+
+        .recit .texte.suite {
+            font-size: clamp(1.4rem, 2.4vw, 2.8rem);
+        }
+
+        .carnet {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .annee {
+            font-family: var(--police-titre);
+            font-size: clamp(3rem, 7vw, 8rem);
+            line-height: 1;
+            color: var(--tomate);
+            text-shadow: 5px 5px 0 var(--encre);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .annee.texte-annee {
+            font-size: clamp(2.2rem, 4.8vw, 5.4rem);
+        }
+
+        #carte {
+            width: 100%;
+        }
+
+        .carte-voyage {
+            display: block;
+            width: 100%;
+            max-height: 46vh;
+            height: auto;
+            overflow: visible;
+        }
+
+        .carte-voyage .terre { fill: var(--carton); stroke: var(--encre); stroke-width: 3; stroke-linejoin: round; }
+        .carte-voyage .fleuve { fill: none; stroke: var(--prusse); stroke-width: 4; stroke-linecap: round; }
+        .carte-voyage .vague { fill: none; stroke: var(--prusse); stroke-width: 2.5; stroke-linecap: round; opacity: 0.35; }
+        .carte-voyage .nom-terre { font: 900 15px var(--police-texte); letter-spacing: 0.2em; fill: var(--encre-douce); }
+        .carte-voyage .nom-ocean { font: italic 700 15px var(--police-texte); fill: var(--prusse); opacity: 0.7; }
+        .carte-voyage .trajet { fill: none; stroke: var(--tomate); stroke-width: 4; stroke-dasharray: 2 9; stroke-linecap: round; }
+        .carte-voyage .trajet.neuf { stroke-dasharray: 100; stroke-dashoffset: 100; animation: trace 2.2s 0.8s ease-in-out forwards; }
+        .carte-voyage .passe { fill: var(--tomate); stroke: var(--encre); stroke-width: 2.5; }
+        .carte-voyage .ici { fill: var(--jeu); stroke: var(--encre); stroke-width: 3.5; }
+        .carte-voyage .onde { fill: none; stroke: var(--jeu); stroke-width: 3; animation: onde 1.8s 3s ease-out infinite both; transform-box: fill-box; transform-origin: center; }
+        .carte-voyage .voyageur { fill: var(--ocre); stroke: var(--encre); stroke-width: 3; }
+        .carte-voyage .etiquette-ville { font: 400 20px var(--police-titre); fill: var(--encre); paint-order: stroke; stroke: var(--kraft); stroke-width: 6px; }
+        .carte-voyage .apparait { animation: apparait-svg 0.5s 2.9s ease-out both; }
+
+        @keyframes trace { to { stroke-dashoffset: 0; } }
+        @keyframes onde { from { transform: scale(0.6); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+        @keyframes apparait-svg { from { opacity: 0; } }
+
+        /* La frise des années, de 1954 à 2026 : elle se remplit à mesure qu'on avance */
+        .frise {
+            position: relative;
+            height: 5.6rem;
+            margin: 0 clamp(2rem, 5vw, 5rem);
+        }
+
+        .frise .axe,
+        .frise .rempli {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            height: 6px;
+            margin-top: -3px;
+            background: var(--filet);
+            border: 2px solid var(--encre);
+            right: 0;
+        }
+
+        .frise .rempli {
+            right: auto;
+            width: calc(var(--de) * 100%);
+            background: var(--tomate);
+            transition: width 2.2s 0.8s ease-in-out;
+        }
+
+        .frise .point {
+            position: absolute;
+            top: 50%;
+            left: calc(var(--x) * 100%);
+            width: 1.2rem;
+            height: 1.2rem;
+            margin: -0.6rem 0 0 -0.6rem;
+            border-radius: 50%;
+            background: var(--carton);
+            border: var(--trait-fin) solid var(--encre);
+            transition: background-color 0.4s 2.6s, transform 0.4s 2.6s;
+        }
+
+        .frise .point.passe { background: var(--tomate); }
+        .frise .point.ici { background: var(--jeu); transform: scale(1.5); box-shadow: 2px 2px 0 var(--encre); }
+
+        .frise .legende {
+            position: absolute;
+            left: calc(var(--x) * 100%);
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            white-space: nowrap;
+            font-weight: 900;
+            font-size: clamp(0.7rem, 0.95vw, 1rem);
+            line-height: 1.15;
+            color: var(--encre-douce);
+            opacity: 0.45;
+        }
+
+        .frise .legende.haut { bottom: calc(50% + 0.9rem); }
+        .frise .legende.bas { top: calc(50% + 0.9rem); }
+        .frise .legende b { font-family: var(--police-titre); font-weight: 400; font-size: 1.15em; color: var(--encre); }
+        .frise .legende.passe { opacity: 0.85; }
+        .frise .legende.ici { opacity: 1; color: var(--encre); }
+
+        #ecranHommage .frise { width: min(70rem, 90vw); margin: 0 auto; }
+        #ecranHommage .frise .legende,
+        #ecranHommage .frise .legende b { color: var(--carton); }
+        #ecranHommage .frise .axe { border-color: var(--carton); }
+
+        /* ---------- Question ---------- */
+
+        #ecranQuestion.actif,
+        #ecranRevelation.actif {
+            height: 100vh;
+            gap: clamp(0.8rem, 1.8vh, 1.5rem);
+        }
+
+        .entete-question {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: clamp(1rem, 1.6vw, 1.7rem);
+        }
+
+        .entete-question .mention { font-size: 1em; }
+        .entete-question .droite { margin-left: auto; font-weight: 900; }
+
+        .tag-type {
+            color: var(--carton);
+            background: var(--jeu);
+        }
+
+        #chrono {
+            font-family: var(--police-titre);
+            font-size: clamp(2.5rem, 5vw, 5rem);
+            line-height: 1;
+            min-width: 1.8em;
+            text-align: center;
+            color: var(--carton);
+            background: var(--encre);
+            border: var(--trait) solid var(--encre);
+            padding: 0.08em 0.15em 0.12em;
+        }
+
+        #chrono.urgent {
+            background: var(--tomate);
+            animation: battement 1s ease-out infinite;
+        }
+
+        @keyframes battement {
+            0% { transform: scale(1.18); }
+            40%, 100% { transform: scale(1); }
+        }
+
+        .jauge {
+            height: clamp(0.7rem, 1.1vw, 1.1rem);
+            background: var(--carton);
+            border: var(--trait-fin) solid var(--encre);
+        }
+
+        #jauge {
+            height: 100%;
+            background: var(--encre);
+            transform-origin: left;
+            transition: transform 0.2s linear, background-color 0.3s;
+        }
+
+        #jauge.urgent { background: var(--tomate); }
+
+        .texte-question {
+            font-size: clamp(1.8rem, 3.4vw, 4rem);
+            text-align: center;
+            text-wrap: balance;
+            animation: apparait 0.4s ease-out both;
+        }
+
+        #ecranRevelation .texte-question {
+            font-size: clamp(1.3rem, 2.2vw, 2.5rem);
+        }
+
+        .consigne {
+            align-self: center;
+            font-weight: 900;
+            font-size: clamp(1.1rem, 1.9vw, 2rem);
+            color: var(--carton);
+            background: var(--jeu);
+            border: var(--trait-fin) solid var(--encre);
+            box-shadow: 4px 4px 0 var(--encre);
+            padding: 0.3em 0.9em;
+            transform: rotate(-1.5deg);
+        }
+
+        /* Les quatre réponses d'un QCM : couleur et forme, comme Carré d'As */
+        .choix {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(0.6rem, 1.2vw, 1.2rem);
+            width: min(80rem, 100%);
+            margin: 0 auto;
+        }
+
+        .choix li {
+            display: flex;
+            align-items: center;
+            gap: 0.7em;
+            font-weight: 900;
+            font-size: clamp(1.1rem, 2vw, 2.2rem);
+            line-height: 1.2;
+            color: var(--coin-texte);
+            background: var(--coin);
+            border: var(--trait) solid var(--encre);
+            box-shadow: var(--ombre);
+            padding: 0.55em 0.8em;
+            animation: apparait 0.4s ease-out both;
+            animation-delay: calc(0.15s + var(--i) * 0.08s);
+            transition: opacity 0.4s, transform 0.4s;
+        }
+
+        .choix .forme {
+            width: 1.4em;
+            height: 1.4em;
+            flex-shrink: 0;
+        }
+
+        .choix .libelle { flex: 1; }
+
+        .choix .qui {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25em;
+            justify-content: flex-end;
+            max-width: 40%;
+        }
+
+        .choix .qui .pastille {
+            width: 0.85em;
+            height: 0.85em;
+            border-width: 2px;
+        }
+
+        .choix .nb {
+            font-family: var(--police-titre);
+            font-weight: 400;
+        }
+
+        .choix.revele li:not(.bonne) { opacity: 0.35; transform: scale(0.97); }
+        .choix.revele li.bonne { transform: scale(1.03); box-shadow: var(--ombre-forte); }
+
+        .zone-joueurs {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #joueursQuestion {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.9rem;
+            max-width: 70rem;
+        }
+
+        #joueursQuestion li {
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            font-weight: 900;
+            font-size: clamp(1rem, 1.7vw, 1.8rem);
+            background: var(--carton);
+            border: var(--trait-fin) dashed var(--encre-douce);
+            padding: 0.3em 0.7em;
+            opacity: 0.45;
+            transition: opacity 0.3s;
+        }
+
+        #joueursQuestion li.a-repondu {
+            opacity: 1;
+            border-style: solid;
+            border-color: var(--encre);
+            box-shadow: 4px 4px 0 var(--encre);
+            animation: pose 0.4s cubic-bezier(.3, 1.6, .5, 1) both;
+        }
+
+        #joueursQuestion .pastille { width: 1em; height: 1em; }
+
+        /* ---------- Révélation ---------- */
+
+        .corps-revelation {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: clamp(0.8rem, 2vh, 1.6rem);
+        }
+
+        .grande-reponse {
+            align-self: center;
+            font-size: clamp(2.4rem, 5vw, 5.5rem);
+            animation: pose 0.5s 0.4s cubic-bezier(.3, 1.6, .5, 1) both;
+        }
+
+        .explication {
+            text-align: center;
+            text-wrap: balance;
+            font-weight: 700;
+            font-size: clamp(1rem, 1.6vw, 1.7rem);
+            color: var(--encre-douce);
+            animation: apparait 0.5s 1s ease-out both;
+        }
+
+        /* Estimations : de la plus proche à la plus lointaine */
+        .estimations {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+            gap: 0.7rem;
+            width: min(80rem, 100%);
+            margin: 0 auto;
+        }
+
+        .estimations li {
+            display: grid;
+            grid-template-columns: 1.6em 1fr auto;
+            align-items: center;
+            gap: 0.1em 0.6em;
+            font-weight: 900;
+            font-size: clamp(1rem, 1.5vw, 1.6rem);
+            background: var(--carton);
+            border: var(--trait-fin) solid var(--encre);
+            padding: 0.35em 0.7em;
+            animation: apparait 0.4s ease-out both;
+            animation-delay: calc(0.8s + var(--i) * 0.1s);
+        }
+
+        .estimations li.premier { background: var(--ocre); box-shadow: 4px 4px 0 var(--encre); }
+        .estimations .rang, .estimations .gain { font-family: var(--police-titre); font-weight: 400; }
+        .estimations .detail { grid-column: 2 / -1; font-size: 0.75em; font-weight: 700; color: var(--encre-douce); }
+
+        /* Mots : les piles de papiers identiques */
+        .piles {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            gap: clamp(0.8rem, 1.5vw, 1.4rem);
+            width: min(84rem, 100%);
+            margin: 0 auto;
+        }
+
+        .piles li {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+            min-width: 9rem;
+            font-weight: 900;
+            background: var(--carton);
+            border: var(--trait-fin) solid var(--encre);
+            box-shadow: calc(var(--n) * 2px + 2px) calc(var(--n) * 2px + 2px) 0 var(--encre);
+            padding: 0.6em 1em;
+            transform: rotate(var(--penche));
+            animation: pose 0.45s cubic-bezier(.3, 1.6, .5, 1) both;
+            animation-delay: calc(0.3s + var(--i) * 0.12s);
+        }
+
+        .piles li.seule { opacity: 0.7; }
+        .piles .mot { font-family: var(--police-titre); font-weight: 400; font-size: calc(clamp(1.3rem, 2vw, 2.1rem) + var(--n) * 0.25rem); }
+        .piles .qui { display: flex; flex-wrap: wrap; gap: 0.3em; justify-content: center; }
+        .piles .qui .pastille { width: 1em; height: 1em; }
+        .piles .gain { font-size: clamp(0.9rem, 1.3vw, 1.4rem); color: var(--sapin); }
+
+        /* Les points de la manche, du meilleur au moins bon */
+        #gains {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        #gains li {
+            display: flex;
+            align-items: center;
+            gap: 0.4em;
+            font-weight: 900;
+            font-size: clamp(0.9rem, 1.35vw, 1.45rem);
+            background: var(--carton);
+            border: var(--trait-fin) solid var(--encre);
+            padding: 0.25em 0.6em;
+            animation: apparait 0.4s ease-out both;
+            animation-delay: calc(1.2s + var(--i) * 0.06s);
+        }
+
+        #gains li.zero { opacity: 0.5; }
+        #gains .pastille { width: 0.9em; height: 0.9em; }
+        #gains .gain { font-family: var(--police-titre); font-weight: 400; }
+
+        .btn.decompte {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn.decompte::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 0.3em;
+            background: var(--encre);
+            transform-origin: left;
+            animation: decompte var(--delai, 3s) linear both;
+        }
+
+        @keyframes decompte {
+            from { transform: scaleX(0); }
+        }
+
+        /* ---------- Hommage ---------- */
+
+        #ecranHommage {
+            background: var(--encre);
+            color: var(--carton);
+        }
+
+        #ecranHommage .centre {
+            gap: clamp(1.2rem, 3vh, 2.5rem);
+        }
+
+        #ecranHommage .tampon {
+            font-size: clamp(3rem, 7vw, 7.5rem);
+            background: var(--jeu);
+            border-color: var(--carton);
+            box-shadow: 8px 8px 0 var(--tomate);
+            animation: pose 0.7s 0.3s cubic-bezier(.3, 1.6, .5, 1) both;
+        }
+
+        #texteHommage {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7em;
+            width: min(62rem, 100%);
+            font-size: clamp(1.3rem, 2.3vw, 2.6rem);
+            font-weight: 700;
+            line-height: 1.35;
+            text-wrap: balance;
+        }
+
+        #texteHommage p {
+            animation: apparait 0.8s ease-out both;
+            animation-delay: calc(1.2s + var(--i) * 1.6s);
+        }
+
+        #texteHommage p:last-child {
+            font-family: var(--police-titre);
+            font-weight: 400;
+            color: var(--ocre);
+        }
+
+        #ecranHommage .btn-geant {
+            border-color: var(--carton);
+            box-shadow: 6px 6px 0 var(--tomate);
+            animation: apparait 0.6s 6s ease-out both;
+        }
+
+        .apres-clip {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(1.2rem, 3vh, 2.5rem);
+        }
+
+        /* Pendant le salut en vidéo, le texte attend */
+        #ecranHommage.en-clip .apres-clip { display: none; }
+        #ecranHommage.en-clip .tampon { font-size: clamp(2rem, 4vw, 4rem); }
+        #ecranHommage .clip video { height: min(64vh, 46rem); }
+
+        /* ---------- Extraits vidéo : un écran de téléphone posé sur la table ---------- */
+
+        .clip {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.8rem;
+            animation: pose 0.5s 0.2s cubic-bezier(.3, 1.6, .5, 1) both;
+        }
+
+        #clipRecit .legende-clip { display: none; }
+
+        .clip video {
+            display: block;
+            height: min(52vh, 36rem);
+            aspect-ratio: 540 / 962;
+            background: var(--encre);
+            border: var(--trait) solid var(--encre);
+            border-radius: 18px;
+            box-shadow: var(--ombre-forte);
+            transform: rotate(1.5deg);
+        }
+
+        .clip .legende-clip {
+            font-weight: 900;
+            font-size: clamp(0.8rem, 1.1vw, 1.15rem);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--encre-douce);
+        }
+
+        #ecranHommage .clip .legende-clip { color: var(--filet); }
+
+        .clip .activer-son {
+            position: absolute;
+            top: 40%;
+            font-size: clamp(1rem, 1.6vw, 1.6rem);
+        }
+
+        /* ---------- Pause ---------- */
+
+        .bouton-pause {
+            position: fixed;
+            left: clamp(1rem, 2.5vw, 2.5rem);
+            bottom: clamp(1rem, 2.5vw, 2rem);
+            z-index: 50;
+            font-family: var(--police-texte);
+            font-weight: 900;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--encre-douce);
+            background: transparent;
+            border: var(--trait-fin) solid currentColor;
+            padding: 0.45em 0.9em;
+            opacity: 0.55;
+            cursor: pointer;
+        }
+
+        .bouton-pause:hover { opacity: 1; }
+
+        .voile-pause {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            background: rgba(34, 28, 21, 0.88);
+        }
+
+        .voile-pause .tampon { font-size: clamp(3rem, 8vw, 7rem); }
+        .voile-pause .surtitre { color: var(--carton); }
+
+        body.en-pause *,
+        body.en-pause *::after {
+            animation-play-state: paused !important;
+        }
+
+        /* ---------- Classement et podium ---------- */
+
+        .ecran h2.grand {
+            font-size: clamp(2.2rem, 4.5vw, 4.5rem);
+            text-align: center;
+            margin-bottom: 0.4rem;
+        }
+
+        .sous-titre {
+            text-align: center;
+            font-weight: 900;
+            font-size: clamp(1rem, 1.6vw, 1.7rem);
+            color: var(--encre-douce);
+            margin-bottom: 1.5rem;
+        }
+
+        #listeClassement,
+        #autresFin {
+            list-style: none;
+            width: min(52rem, 100%);
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+
+        #ecranClassement .actions-tv { margin-top: auto; padding-top: 1.5rem; }
+
+        .ligne-score {
+            animation: glisse 0.4s cubic-bezier(.3, 1.3, .5, 1) both;
+            animation-delay: calc(var(--i, 0) * 0.1s);
+            display: grid;
+            grid-template-columns: 2.5em 1.1em 1fr auto auto;
+            align-items: center;
+            gap: 0.7em;
+            font-weight: 900;
+            font-size: clamp(1.2rem, 2vw, 2.2rem);
+            background: var(--carton);
+            border: var(--trait-fin) solid var(--encre);
+            padding: 0.35em 0.7em;
+        }
+
+        .ligne-score .pastille { width: 1em; height: 1em; }
+        .ligne-score .gain { font-size: 0.75em; color: var(--sapin); }
+        .ligne-score .rang { font-family: var(--police-titre); font-weight: 400; }
+        .ligne-score.premier { background: var(--ocre); box-shadow: var(--ombre); }
+
+        @keyframes glisse {
+            from { transform: translateX(-3em); opacity: 0; }
+        }
+
+        .autres {
+            text-align: center;
+            font-weight: 700;
+            font-size: clamp(1rem, 1.6vw, 1.6rem);
+            margin-top: 1rem;
+            color: var(--encre-douce);
+        }
+
+        .podium {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: clamp(1rem, 2vw, 2rem);
+            margin-bottom: 2rem;
+        }
+
+        .marche {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+            width: clamp(9rem, 18vw, 18rem);
+            font-weight: 900;
+            font-size: clamp(1.2rem, 2vw, 2.2rem);
+            text-align: center;
+        }
+
+        .marche .socle {
+            width: 100%;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            font-family: var(--police-titre);
+            font-weight: 400;
+            font-size: 1.8em;
+            padding-top: 0.2em;
+            background: var(--carton);
+            border: var(--trait) solid var(--encre);
+            box-shadow: var(--ombre);
+            transform-origin: bottom;
+            animation: monte 0.5s cubic-bezier(.3, 1.3, .5, 1) both;
+            animation-delay: var(--delai);
+        }
+
+        .marche-1 .socle { height: 14rem; background: var(--ocre); }
+        .marche-2 .socle { height: 10rem; }
+        .marche-3 .socle { height: 7rem; background: var(--kraft-fonce); }
+
+        .marche .nom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            animation: tombe 0.5s cubic-bezier(.3, 1.6, .5, 1) both;
+            animation-delay: calc(var(--delai) + 0.4s);
+        }
+
+        .marche .nom .pastille { width: 1.6em; height: 1.6em; }
+        .marche-1 .nom { font-size: 1.35em; }
+        .marche .vainqueur { font-size: 0.6em; margin-bottom: 0.4rem; }
+        .marche .gain-soiree { font-size: 0.7em; color: var(--sapin); }
+
+        @keyframes monte { from { transform: scaleY(0); } }
+        @keyframes tombe { from { transform: translateY(-2em); opacity: 0; } }
+
+        #autresFin { animation: apparait 0.5s 1.8s both; }
+
+        .confettis {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .confettis i {
+            position: absolute;
+            top: -2rem;
+            width: 0.8rem;
+            height: 1.2rem;
+            border: 2px solid var(--encre);
+            animation: confetti linear both;
+        }
+
+        @keyframes confetti {
+            to { transform: translateY(110vh) rotate(var(--tour)); }
+        }
+
+        @media (max-width: 800px) {
+            .salle { grid-template-columns: 1fr; }
+            .choix { grid-template-columns: 1fr; }
+            .recit { grid-template-columns: 1fr; }
+            .frise .legende span { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <section id="ecranChargement" class="ecran actif">
+        <div class="centre">
+            <p id="messageChargement" class="surtitre">Connexion…</p>
+        </div>
+    </section>
+
+    <section id="ecranConfig" class="ecran">
+        <header class="barre-jeu">
+            <a class="retour-hub" id="retourConfig" href="../index.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>
+                Hub
+            </a>
+            <h1 class="titre-jeu">Une soirée super nickel</h1>
+            <span class="mention" id="badgeSoiree" hidden></span>
+        </header>
+        <div class="config carte">
+            <h2>L'histoire du chef Michel Dumas</h2>
+            <p>Six chapitres, de Poitiers à Montréal. Chaque chapitre s'ouvre sur un bout de son histoire, puis quelques manches : quiz à 4 réponses, estimations, et mots à écrire comme les autres. Pas besoin d'avoir vu ses vidéos : tout ce qu'il faut savoir s'affiche à l'écran.</p>
+            <ol id="sommaire"></ol>
+            <p id="duree"></p>
+            <button id="btnCreer" class="btn btn-geant">Créer la partie</button>
+            <p id="erreurConfig" class="erreur" hidden></p>
+        </div>
+    </section>
+
+    <section id="ecranSalle" class="ecran">
+        <h1 class="tampon logo">Une soirée super nickel</h1>
+        <div class="salle">
+            <div class="invitation carte">
+                <p class="surtitre">Scanne pour jouer</p>
+                <div id="qr"></div>
+                <p class="adresse">ou va sur <strong id="lienJoueur"></strong><br>et entre le code</p>
+                <div id="code"></div>
+            </div>
+            <div class="arrivees">
+                <h2 id="nbJoueurs">Personne pour l'instant</h2>
+                <p class="annonce-salle" id="annonceSalle"></p>
+                <ul id="listeJoueurs"></ul>
+                <button class="btn btn-geant" data-action="suivant" id="btnLancer" disabled>Ouvrir le livre</button>
+            </div>
+        </div>
+        <div class="actions-tv">
+            <button class="btn-lien" data-action="son"></button>
+            <button class="btn-lien" data-action="abandonner" id="btnAbandonSalle">Abandonner la partie</button>
+        </div>
+    </section>
+
+    <section id="ecranRecit" class="ecran">
+        <div class="entete-question">
+            <span class="mention chapitre" id="numChapitre"></span>
+        </div>
+        <div class="recit">
+            <div class="recit-texte" id="recitTexte"></div>
+            <div class="carnet" id="carnet">
+                <div class="annee" id="annee"></div>
+                <div id="carte"></div>
+            </div>
+            <div class="clip" id="clipRecit" hidden></div>
+        </div>
+        <div class="frise" id="frise"></div>
+        <div class="actions-tv">
+            <button class="btn btn-geant decompte" data-action="suivant" id="btnRecit">On y va</button>
+        </div>
+    </section>
+
+    <section id="ecranQuestion" class="ecran">
+        <div class="entete-question">
+            <span class="mention" id="numQuestion"></span>
+            <span class="surtitre" id="chapitreQuestion"></span>
+            <span class="droite" id="compteur"></span>
+            <span id="chrono"></span>
+        </div>
+        <div class="jauge"><div id="jauge"></div></div>
+        <h2 class="texte-question" id="texteQuestion"></h2>
+        <ul class="choix" id="choixQuestion" hidden></ul>
+        <p class="consigne" id="consigne" hidden></p>
+        <div class="zone-joueurs"><ul id="joueursQuestion"></ul></div>
+        <div class="actions-tv">
+            <button class="btn btn-small" data-action="suivant">Révéler maintenant</button>
+        </div>
+    </section>
+
+    <section id="ecranRevelation" class="ecran">
+        <div class="entete-question">
+            <span class="mention" id="numRevelation"></span>
+            <span class="surtitre" id="chapitreRevelation"></span>
+            <span class="droite"><span class="mention tag-type" id="tagType"></span></span>
+        </div>
+        <h2 class="texte-question" id="texteRevelation"></h2>
+        <div class="corps-revelation" id="corpsRevelation"></div>
+        <ul id="gains"></ul>
+        <div class="actions-tv">
+            <button class="btn btn-geant decompte" data-action="suivant" id="btnRevelation">Suite</button>
+        </div>
+    </section>
+
+    <section id="ecranClassement" class="ecran">
+        <h2 class="grand">Classement</h2>
+        <p class="sous-titre" id="sousTitreClassement"></p>
+        <ol id="listeClassement"></ol>
+        <p id="autresClassement" class="autres"></p>
+        <div class="actions-tv">
+            <button class="btn-lien" data-action="abandonner">Abandonner la partie</button>
+            <button class="btn btn-geant decompte" data-action="suivant" id="btnClassement">Chapitre suivant</button>
+        </div>
+    </section>
+
+    <section id="ecranHommage" class="ecran">
+        <div class="centre">
+            <span class="tampon" id="titreHommage"></span>
+            <div class="clip" id="clipHommage" hidden></div>
+            <div class="apres-clip" id="apresClip">
+                <div id="texteHommage"></div>
+                <div class="frise" id="friseHommage"></div>
+                <button class="btn btn-geant" data-action="suivant">Voir le podium</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="ecranFin" class="ecran">
+        <div class="confettis" id="confettis" aria-hidden="true"></div>
+        <h2 class="grand">Le podium</h2>
+        <div class="podium" id="podium"></div>
+        <ol id="autresFin"></ol>
+        <div class="actions-tv">
+            <button class="btn btn-geant" data-action="abandonner" id="btnFin">Nouvelle partie</button>
+        </div>
+    </section>
+
+    <button id="btnPause" class="bouton-pause" data-action="pause" hidden>Pause</button>
+    <div id="voilePause" class="voile-pause" hidden>
+        <span class="tampon">Pause</span>
+        <button class="btn btn-geant" data-action="pause">Reprendre</button>
+        <p class="surtitre">ou touche P</p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script type="module">
+        import { db, connexion, heureServeur, genererCode, classementAvecRangs, echapper, lireStockage, ecrireStockage,
+            dossierAttendu, urlPage, gainsDeSoiree, retourAuSalon } from '../hub.js';
+        import { ref, set, update, get, remove, onValue, serverTimestamp, query, orderByChild, endAt } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+        import { COINS, formeSVG } from '../carre-d-as/commun.js';
+        import { CHAPITRES, ARRETS, HOMMAGE, DUREES, etapes, arretA, NB_MANCHES } from './histoire.js';
+        import { pointsQcm, pointsEstimation, pointsMot, piles, formaterNombre } from './regles.js';
+
+        const $ = id => document.getElementById(id);
+        const MON_JEU = 'super-nickel';
+        const CLE_HOTE = 'superNickel.hote';
+        const ETAPES = etapes();
+        const NOMS_TYPES = { qcm: 'Quiz', estimation: 'Estimation', mot: 'Le mot commun' };
+
+        let uid = null;
+        let code = null;
+        let enSoiree = false;
+        let soiree = {};
+        let etat = null;
+        let joueurs = {};
+        let scores = {};
+        let resultats = {};
+        let reponses = {};
+        let horsLigneDepuis = {};
+        let qEcoutee = null;
+        let arreterReponses = null;
+        let revelationEnCours = false;
+        let derniereAction = null;
+        let qrAffiche = null;
+        let cleEcran = null;
+        let joueursVus = null;
+        let dernierTic = null;
+
+        function afficher(id) {
+            document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('actif', e.id === id));
+            // Un extrait ne joue que sur sa carte
+            if (id !== 'ecranRecit' && id !== 'ecranHommage') arreterClip();
+        }
+
+        // ---------- Sons : synthétisés avec WebAudio ----------
+
+        const son = {
+            actif: lireStockage('carreDAs.son') !== 'non',
+            ctx: null,
+            debloquer() {
+                if (!this.ctx) {
+                    try { this.ctx = new AudioContext(); } catch { return; }
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            note(freq, debut, duree, type = 'triangle', volume = 0.12) {
+                if (!this.actif || !this.ctx) return;
+                const t = this.ctx.currentTime + debut;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(volume, t);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+                osc.connect(gain).connect(this.ctx.destination);
+                osc.start(t);
+                osc.stop(t + duree);
+            },
+            arrivee() { this.note(660, 0, 0.12); this.note(990, 0.08, 0.18); },
+            page() { [392, 523].forEach((f, k) => this.note(f, k * 0.12, 0.35, 'sine', 0.1)); },
+            question() { [523, 659, 784].forEach((f, k) => this.note(f, k * 0.08, 0.2)); },
+            reponse() { this.note(880, 0, 0.08, 'square', 0.04); },
+            tic(dernier) { this.note(dernier ? 880 : 1320, 0, 0.06, 'square', 0.05); },
+            revelation() { this.note(392, 0.3, 0.1, 'square', 0.06); this.note(523, 0.4, 0.1, 'square', 0.06); this.note(784, 0.5, 0.5); },
+            classement() { [392, 494, 587].forEach((f, k) => this.note(f, k * 0.06, 0.15, 'triangle', 0.08)); },
+            hommage() { [392, 494, 587, 784].forEach((f, k) => this.note(f, 0.3 + k * 0.4, 1.2, 'sine', 0.08)); },
+            podium(place) { this.note([0, 784, 587, 494][place], 0, 0.35); },
+            fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, k) => this.note(f, k * 0.13, k === 5 ? 0.8 : 0.16)); }
+        };
+
+        function majBoutonSon() {
+            document.querySelectorAll('[data-action="son"]').forEach(b => { b.textContent = son.actif ? 'Son : activé' : 'Son : coupé'; });
+        }
+
+        majBoutonSon();
+
+        function erreurFatale(message) {
+            afficher('ecranChargement');
+            $('messageChargement').textContent = message;
+        }
+
+        // ---------- Démarrage ----------
+
+        async function demarrer() {
+            try {
+                uid = await connexion();
+            } catch {
+                erreurFatale('Connexion à Firebase impossible. Vérifie internet puis recharge la page.');
+                return;
+            }
+            const codeSoiree = new URLSearchParams(location.search).get('soiree');
+            if (codeSoiree) return ouvrirSoiree(codeSoiree.toUpperCase());
+            const enCours = lireStockage(CLE_HOTE);
+            if (enCours && await reprendre(enCours)) return;
+            ecrireStockage(CLE_HOTE, null);
+            preparerConfig();
+        }
+
+        async function reprendre(c) {
+            try {
+                const meta = (await get(ref(db, `parties/${c}/meta`))).val();
+                if (!meta || meta.hote !== uid || meta.soiree) return false;
+                code = c;
+                ecouter();
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        async function ouvrirSoiree(c) {
+            try {
+                const meta = (await get(ref(db, `parties/${c}/meta`))).val();
+                if (!meta || meta.hote !== uid || !meta.soiree) throw new Error();
+                const etatSoiree = (await get(ref(db, `parties/${c}/etat`))).val();
+                code = c;
+                enSoiree = true;
+                const dossier = dossierAttendu(etatSoiree);
+                if (dossier === MON_JEU) {
+                    ecouter();
+                } else if (dossier === 'soiree') {
+                    $('retourConfig').href = urlPage('soiree', 'tv', c);
+                    $('retourConfig').lastChild.textContent = ' Salon';
+                    $('btnCreer').textContent = 'Lancer la partie';
+                    $('badgeSoiree').textContent = `Soirée ${c}`;
+                    $('badgeSoiree').hidden = false;
+                    preparerConfig();
+                } else {
+                    location.replace(urlPage(dossier, 'tv', c));
+                }
+            } catch {
+                erreurFatale('Cette soirée est introuvable. Relance-la depuis le hub.');
+            }
+        }
+
+        // ---------- Réglages ----------
+
+        function preparerConfig() {
+            afficher('ecranConfig');
+            $('sommaire').innerHTML = CHAPITRES.map((ch, c) => c === 0 ? '' : `<li><span class="num">${c}</span><span>${echapper(ch.titre)}</span><span class="lieu">${echapper(nomArret(ch.deroule[0].arret))}</span></li>`).join('');
+            $('duree').textContent = `${NB_MANCHES} manches, environ 30 minutes.`;
+        }
+
+        async function creerPartie() {
+            $('btnCreer').disabled = true;
+            $('erreurConfig').hidden = true;
+            const etatInitial = { jeu: MON_JEU, phase: 'salle', total: NB_MANCHES };
+            if (enSoiree) {
+                try {
+                    await update(ref(db, `parties/${code}`), { secret: null, prive: null, scores: null, resultats: null, reponses: null, etat: etatInitial });
+                    ecouter();
+                } catch {
+                    $('erreurConfig').textContent = 'Impossible de lancer la partie. Vérifie la connexion puis réessaie.';
+                    $('erreurConfig').hidden = false;
+                    $('btnCreer').disabled = false;
+                }
+                return;
+            }
+            nettoyerVieillesParties();
+            for (let essai = 0; essai < 10; essai++) {
+                const c = genererCode();
+                try {
+                    await set(ref(db, `parties/${c}`), {
+                        meta: { hote: uid, creeLe: serverTimestamp() },
+                        etat: etatInitial
+                    });
+                    code = c;
+                    ecouter();
+                    return;
+                } catch { /* code occupé, on en tire un autre */ }
+            }
+            $('erreurConfig').textContent = 'Impossible de créer la partie. As-tu bien publié les règles de sécurité ?';
+            $('erreurConfig').hidden = false;
+            $('btnCreer').disabled = false;
+        }
+
+        async function nettoyerVieillesParties() {
+            try {
+                const limite = heureServeur() - 86400000 - 120000;
+                const vieilles = await get(query(ref(db, 'parties'), orderByChild('meta/creeLe'), endAt(limite)));
+                const suppressions = {};
+                vieilles.forEach(p => { suppressions[p.key] = null; });
+                if (Object.keys(suppressions).length) await update(ref(db, 'parties'), suppressions);
+            } catch { /* on réessaiera */ }
+        }
+
+        // ---------- Écoute de la partie ----------
+
+        function ecouter() {
+            if (!enSoiree) ecrireStockage(CLE_HOTE, code);
+            const base = `parties/${code}`;
+            onValue(ref(db, `${base}/etat`), s => {
+                etat = s.val();
+                if (!etat) { ecrireStockage(CLE_HOTE, null); location.reload(); return; }
+                if (dossierAttendu(etat) !== MON_JEU) { location.replace(urlPage(dossierAttendu(etat), 'tv', code)); return; }
+                suivreReponses();
+                rendre();
+            });
+            onValue(ref(db, `${base}/joueurs`), s => {
+                joueurs = s.val() || {};
+                Object.entries(joueurs).forEach(([id, j]) => {
+                    if (j.enLigne !== false) delete horsLigneDepuis[id];
+                    else if (!horsLigneDepuis[id]) horsLigneDepuis[id] = Date.now();
+                });
+                rendre();
+            });
+            onValue(ref(db, `${base}/scores`), s => { scores = s.val() || {}; rendre(); });
+            onValue(ref(db, `${base}/resultats`), s => { resultats = s.val() || {}; rendre(); });
+            if (enSoiree) {
+                onValue(ref(db, `${base}/soiree`), s => { soiree = s.val() || {}; rendre(); });
+                $('btnAbandonSalle').textContent = 'Retour au salon';
+            }
+        }
+
+        function suivreReponses() {
+            const q = etat.phase === 'question' || etat.phase === 'revelation' ? etat.q : null;
+            if (q === qEcoutee) return;
+            if (arreterReponses) arreterReponses();
+            arreterReponses = null;
+            reponses = {};
+            qEcoutee = q;
+            if (q !== null) {
+                arreterReponses = onValue(ref(db, `parties/${code}/reponses/${q}`), s => {
+                    const avant = Object.keys(reponses).length;
+                    reponses = s.val() || {};
+                    if (etat?.phase === 'question' && Object.keys(reponses).length > avant) son.reponse();
+                    rendre();
+                });
+            }
+        }
+
+        function rendre() {
+            if (!etat) return;
+            if (etat.phase === 'salle') rendreSalle();
+            else if (etat.phase === 'recit') rendreRecit();
+            else if (etat.phase === 'question') rendreQuestion();
+            else if (etat.phase === 'revelation') rendreRevelation();
+            else if (etat.phase === 'classement') rendreClassement();
+            else if (etat.phase === 'hommage') rendreHommage();
+            else if (etat.phase === 'fin') rendreFin();
+            rendrePause();
+        }
+
+        function pastille(couleur) {
+            return `<span class="pastille" style="background:${echapper(couleur)}"></span>`;
+        }
+
+        const joueur = id => joueurs[id] || { pseudo: '?', couleur: '#CDBB94' };
+        const parArrivee = ids => ids.sort((a, b) => (joueur(a).arrive || 0) - (joueur(b).arrive || 0));
+
+        function nouvelleEtape(cle) {
+            if (cle === cleEcran) return false;
+            cleEcran = cle;
+            return true;
+        }
+
+        function relancerDecompte(bouton, delai) {
+            bouton.classList.remove('decompte');
+            if (!delai) return;
+            bouton.offsetWidth;
+            bouton.classList.add('decompte');
+            programmerSuite(delai);
+        }
+
+        function rendreSalle() {
+            afficher('ecranSalle');
+            $('code').textContent = code;
+            const url = enSoiree ? urlPage('soiree', 'joueur', code) : new URL(`joueur.html?code=${code}`, location.href).href;
+            if (qrAffiche !== url) {
+                $('qr').innerHTML = '';
+                new QRCode($('qr'), { text: url, width: 512, height: 512, colorDark: '#221C15', colorLight: '#F1E7D0', correctLevel: QRCode.CorrectLevel.M });
+                $('lienJoueur').textContent = url.replace(/^https?:\/\//, '').replace(/\?.*$/, '');
+                qrAffiche = url;
+            }
+            $('annonceSalle').textContent = `L'histoire du chef Michel Dumas · ${CHAPITRES.length - 1} chapitres · ${NB_MANCHES} manches`;
+            const liste = Object.entries(joueurs).sort(([, a], [, b]) => (a.arrive || 0) - (b.arrive || 0));
+            const premiers = joueursVus === null;
+            if (premiers) joueursVus = new Set();
+            let nouveaux = 0;
+            $('listeJoueurs').innerHTML = liste.map(([id, j], k) => {
+                const nouveau = !joueursVus.has(id);
+                if (nouveau && !premiers) nouveaux++;
+                joueursVus.add(id);
+                const classes = [j.enLigne === false ? 'hors-ligne' : '', nouveau && !premiers ? 'nouveau' : ''].join(' ');
+                return `<li class="${classes}" style="--penche:${[-2, 1.5, -1, 2, 0.5][k % 5]}deg">${pastille(j.couleur)}${echapper(j.pseudo)}</li>`;
+            }).join('');
+            if (nouveaux) son.arrivee();
+            $('nbJoueurs').textContent = liste.length === 0 ? "Personne pour l'instant"
+                : liste.length === 1 ? '1 joueur dans la place' : `${liste.length} joueurs dans la place`;
+            $('btnLancer').disabled = liste.length === 0;
+        }
+
+        // ---------- Récit ----------
+
+        // ---------- Le fil rouge : la carte du voyage et la frise des années ----------
+
+        const nomArret = a => `${ARRETS[a].date} · ${ARRETS[a].ville}`;
+
+        // Trajet d'un arrêt à l'autre : une ligne en France, un arc au-dessus de l'Atlantique
+        function trajet(a, b) {
+            const p = ARRETS[a], q = ARRETS[b];
+            if (p.x === q.x && p.y === q.y) return null;
+            return Math.abs(p.x - q.x) > 100 ? `M${p.x},${p.y} Q${(p.x + q.x) / 2},10 ${q.x},${q.y}` : `M${p.x},${p.y} L${q.x},${q.y}`;
+        }
+
+        // La carte : Québec à gauche, France à droite. Les arrêts déjà visités sont marqués ; le dernier trajet se dessine.
+        function svgCarte(ici, avant) {
+            let traces = '';
+            let points = '';
+            if (ici !== null) {
+                for (let a = 1; a <= ici; a++) {
+                    const d = trajet(a - 1, a);
+                    if (!d) continue;
+                    const neuf = a === ici && avant !== ici;
+                    traces += `<path class="trajet ${neuf ? 'neuf' : ''}" ${neuf ? 'pathLength="100" id="trajetNeuf"' : ''} d="${d}"/>`;
+                }
+                const vus = new Set();
+                for (let a = 0; a < ici; a++) {
+                    const cle = `${ARRETS[a].x},${ARRETS[a].y}`;
+                    if (vus.has(cle) || cle === `${ARRETS[ici].x},${ARRETS[ici].y}`) continue;
+                    vus.add(cle);
+                    points += `<circle class="passe" cx="${ARRETS[a].x}" cy="${ARRETS[a].y}" r="7"/>`;
+                }
+                const p = ARRETS[ici];
+                const arrive = avant !== null && avant !== ici && trajet(avant, ici);
+                const gauche = p.x < 300;
+                points += `<g class="${arrive ? 'apparait' : ''}">
+                    <circle class="onde" cx="${p.x}" cy="${p.y}" r="10"/>
+                    <circle class="ici" cx="${p.x}" cy="${p.y}" r="11"/>
+                    <text class="etiquette-ville" x="${gauche ? p.x + 20 : p.x - 20}" y="${p.y + 7}" text-anchor="${gauche ? 'start' : 'end'}">${echapper(p.ville)}</text>
+                </g>`;
+                if (arrive) {
+                    points += `<circle class="voyageur" r="9" cx="0" cy="0" style="opacity:0"><animateMotion id="mouvement" dur="2.2s" begin="indefinite" fill="freeze" path="${trajet(avant, ici)}" calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.55 1"/></circle>`;
+                }
+            }
+            const vagues = [[230, 90], [330, 70], [270, 215], [380, 240], [215, 150], [395, 160]]
+                .map(([x, y]) => `<path class="vague" d="M${x},${y} q10,-8 20,0 t20,0"/>`).join('');
+            return `<svg class="carte-voyage" viewBox="0 0 600 300" role="img" aria-label="Carte du voyage">
+                ${vagues}
+                <text class="nom-ocean" x="300" y="128" text-anchor="middle">Océan Atlantique</text>
+                <path class="terre" d="M0,30 L70,22 L120,40 L150,30 L190,70 L200,118 L176,140 L196,176 L182,214 L150,262 L60,280 L0,276 Z"/>
+                <path class="fleuve" d="M130,184 Q160,165 170,150 T198,120"/>
+                <text class="nom-terre" x="30" y="100">QUÉBEC</text>
+                <path class="terre" d="M500,68 L548,92 L578,112 L568,170 L580,208 L560,240 L516,246 L486,240 L444,232 L452,178 L430,150 L398,128 L440,112 L470,96 Z"/>
+                <text class="nom-terre" x="545" y="285" text-anchor="middle">FRANCE</text>
+                ${traces}${points}
+            </svg>`;
+        }
+
+        const AN_DEBUT = 1948, AN_FIN = 2030;
+        const position = annee => (annee - AN_DEBUT) / (AN_FIN - AN_DEBUT);
+
+        // La frise : un point par arrêt, une barre remplie jusqu'à l'arrêt en cours (elle part de l'arrêt précédent)
+        function rendreFrise(el, ici, avant) {
+            const classe = a => ici === null ? '' : a < ici ? 'passe' : a === ici ? 'ici' : '';
+            const depart = avant === null ? 0 : position(ARRETS[avant].annee);
+            el.innerHTML = `<div class="axe"></div><div class="rempli" style="--de:${depart}"></div>
+                ${ARRETS.map((p, a) => `<i class="point ${classe(a)}" style="--x:${position(p.annee)}"></i>
+                    <span class="legende ${a % 2 ? 'haut' : 'bas'} ${classe(a)}" style="--x:${position(p.annee)}"><b>${echapper(p.date)}</b><span>${echapper(p.quoi)}</span></span>`).join('')}`;
+            const cible = ici === null ? 0 : position(ARRETS[ici].annee);
+            requestAnimationFrame(() => requestAnimationFrame(() => el.querySelector('.rempli').style.setProperty('--de', cible)));
+        }
+
+        // L'année défile de l'arrêt précédent jusqu'au nouveau
+        let animationAnnee = null;
+        function rendreAnnee(ici, avant) {
+            const el = $('annee');
+            cancelAnimationFrame(animationAnnee);
+            if (ici === null) {
+                el.className = 'annee texte-annee';
+                el.textContent = '1954 – 2026';
+                return;
+            }
+            const fin = ARRETS[ici];
+            const debut = avant === null ? fin.annee : ARRETS[avant].annee;
+            const ecrireFin = () => {
+                el.className = fin.date.length > 4 ? 'annee texte-annee' : 'annee';
+                el.textContent = fin.date;
+            };
+            if (debut === fin.annee) return ecrireFin();
+            el.className = 'annee';
+            const t0 = performance.now() + 800;
+            const pas = t => {
+                const p = Math.min(Math.max((t - t0) / 2200, 0), 1);
+                const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+                el.textContent = Math.round(debut + (fin.annee - debut) * e);
+                if (p < 1) animationAnnee = requestAnimationFrame(pas);
+                else ecrireFin();
+            };
+            animationAnnee = requestAnimationFrame(pas);
+        }
+
+        // ---------- Extraits vidéo ----------
+
+        let clipEnCours = null;
+
+        // Joue un extrait dans son cadre. Le son demande un clic préalable sur la page : sans lui, l'extrait part
+        // en muet avec un bouton pour activer le son. Si le fichier manque, « absent » est appelé.
+        function jouerClip(cadre, video, { fin, absent, legende = 'Le chef en personne' } = {}) {
+            arreterClip();
+            cadre.hidden = false;
+            cadre.innerHTML = `<video playsinline preload="auto" src="${echapper(video.src)}"></video>
+                <span class="legende-clip">${echapper(legende)}</span>`;
+            const v = cadre.querySelector('video');
+            clipEnCours = v;
+            v.addEventListener('ended', () => { if (clipEnCours === v) fin?.(); });
+            v.addEventListener('error', () => {
+                if (clipEnCours !== v) return;
+                cadre.hidden = true;
+                clipEnCours = null;
+                absent?.();
+            });
+            if (etat?.pauseDepuis) return;
+            v.play().catch(() => {
+                v.muted = true;
+                v.play().catch(() => {});
+                cadre.insertAdjacentHTML('beforeend', '<button class="btn activer-son">Activer le son</button>');
+                cadre.querySelector('.activer-son').addEventListener('click', e => {
+                    v.muted = false;
+                    e.currentTarget.remove();
+                });
+            });
+        }
+
+        function arreterClip() {
+            if (clipEnCours) clipEnCours.pause();
+            clipEnCours = null;
+        }
+
+        // Le temps de lire à voix haute : environ 15 caractères par seconde, jamais moins de 9 s
+        const tempsDeLecture = textes => Math.min(40000, Math.max(9000, textes.join(' ').length * 65 + 4000));
+
+        function rendreRecit() {
+            afficher('ecranRecit');
+            const etape = ETAPES[etat.i];
+            if (!etape || !nouvelleEtape(`recit:${etat.i}`)) return;
+            const ch = CHAPITRES[etape.c];
+            const r = etape.recit;
+            const ici = r.arret;
+            const avant = arretA(ETAPES, etat.i - 1);
+            $('numChapitre').textContent = etape.c === 0 ? 'Il était une fois' : `Chapitre ${etape.c} / ${CHAPITRES.length - 1} · ${ch.titre}`;
+            $('recitTexte').innerHTML = `<span class="tampon lieu">${ici === null ? 'Ce soir' : echapper(nomArret(ici))}</span>
+                ${etape.premier && etape.c > 0 ? `<h2>${echapper(ch.titre)}</h2>` : ''}
+                <div class="texte ${etape.premier ? '' : 'suite'}">${r.texte.map(p => `<p>${echapper(p)}</p>`).join('')}</div>`;
+            const montrerCarte = () => {
+                $('carnet').hidden = false;
+                $('carte').innerHTML = svgCarte(ici, avant);
+                // Le voyageur part avec le tracé du trajet, puis s'efface quand l'arrivée s'allume
+                const mouvement = $('mouvement');
+                if (mouvement) {
+                    const voyageur = mouvement.parentNode;
+                    setTimeout(() => { voyageur.style.opacity = 1; mouvement.beginElement(); }, 800);
+                    setTimeout(() => { voyageur.style.opacity = 0; }, 3100);
+                }
+                rendreAnnee(ici, avant);
+            };
+            rendreFrise($('frise'), ici, avant);
+            const suivante = ETAPES[etat.i + 1];
+            $('btnRecit').textContent = suivante?.type === 'manche' ? 'À vos téléphones' : suivante?.type === 'hommage' ? 'Suite' : 'Chapitre suivant';
+            const lecture = tempsDeLecture(r.texte);
+            if (r.video) {
+                // L'extrait remplace la carte ; la carte attend sa fin (et le temps de lire le texte) avant de passer
+                $('carnet').hidden = true;
+                jouerClip($('clipRecit'), r.video, {
+                    absent: () => { montrerCarte(); relancerDecompte($('btnRecit'), lecture); }
+                });
+                relancerDecompte($('btnRecit'), Math.max(lecture, r.video.duree * 1000 + 2500));
+            } else {
+                arreterClip();
+                $('clipRecit').hidden = true;
+                montrerCarte();
+                relancerDecompte($('btnRecit'), lecture);
+            }
+            son.page();
+        }
+
+        // ---------- Question ----------
+
+        function htmlChoix(m, revele) {
+            return m.choix.map((texte, k) => {
+                const qui = revele ? parArrivee(Object.keys(reponses).filter(id => reponses[id].choix === k && joueurs[id])) : [];
+                return `<li class="${revele && k === m.bonne ? 'bonne' : ''}" style="--i:${k};--coin:${COINS[k].couleur};--coin-texte:${COINS[k].texte}">
+                    ${formeSVG(k)}<span class="libelle">${echapper(texte)}</span>
+                    ${revele ? `<span class="qui">${qui.map(id => pastille(joueur(id).couleur)).join('')}</span>` : ''}
+                </li>`;
+            }).join('');
+        }
+
+        function consigneDe(m) {
+            if (m.type === 'mot') return 'Écris le mot que les autres vont écrire';
+            return m.unite ? `Réponse : un nombre de ${m.unite}` : 'Réponse : un nombre';
+        }
+
+        function rendreQuestion() {
+            afficher('ecranQuestion');
+            const etape = ETAPES[etat.i];
+            if (!etape) return;
+            const m = etape.manche;
+            const ids = parArrivee(Object.keys(joueurs));
+            const nbReponses = Object.keys(reponses).length;
+            $('compteur').textContent = `${nbReponses} / ${ids.length} ${nbReponses > 1 ? 'réponses' : 'réponse'}`;
+            $('joueursQuestion').innerHTML = ids
+                .map(id => `<li class="${reponses[id] ? 'a-repondu' : ''}">${pastille(joueurs[id].couleur)}${echapper(joueurs[id].pseudo)}</li>`).join('');
+            if (!nouvelleEtape(`q:${etat.q}`)) return;
+            $('numQuestion').textContent = `Manche ${etape.n} / ${NB_MANCHES}`;
+            const arret = arretA(ETAPES, etat.i);
+            $('chapitreQuestion').textContent = `${NOMS_TYPES[m.type]} · ${arret === null ? CHAPITRES[etape.c].titre : nomArret(arret)}`;
+            $('texteQuestion').textContent = m.question;
+            $('texteQuestion').style.animation = 'none';
+            $('texteQuestion').offsetWidth;
+            $('texteQuestion').style.animation = '';
+            $('choixQuestion').hidden = m.type !== 'qcm';
+            $('choixQuestion').classList.remove('revele');
+            if (m.type === 'qcm') $('choixQuestion').innerHTML = htmlChoix(m, false);
+            $('consigne').hidden = m.type === 'qcm';
+            $('consigne').textContent = consigneDe(m);
+            programmerSuite(null);
+            son.question();
+            dernierTic = null;
+            tic();
+        }
+
+        // ---------- Révélation ----------
+
+        const DELAIS_REVELATION = { qcm: 8000, estimation: 10000, mot: 10000 };
+
+        function rendreRevelation() {
+            afficher('ecranRevelation');
+            const etape = ETAPES[etat.i];
+            const res = resultats[etat.q];
+            if (!etape || !res) return;
+            // Scores et résultats sont écrits ensemble, mais peuvent arriver l'un après l'autre : on attend les deux
+            if (Object.keys(joueurs).length && !Object.values(scores).some(s => s.dernier?.q === etat.q)) return;
+            if (!nouvelleEtape(`r:${etat.q}`)) return;
+            const m = etape.manche;
+            $('numRevelation').textContent = `Manche ${etape.n} / ${NB_MANCHES}`;
+            $('chapitreRevelation').textContent = CHAPITRES[etape.c].titre;
+            $('tagType').textContent = NOMS_TYPES[m.type];
+            $('texteRevelation').textContent = m.question;
+
+            const derniers = Object.entries(scores)
+                .filter(([id, s]) => s.dernier?.q === etat.q && joueurs[id])
+                .map(([id, s]) => ({ id, ...s.dernier }));
+            let corps = '';
+            if (m.type === 'qcm') {
+                corps = `<ul class="choix revele">${htmlChoix(m, true)}</ul>`;
+            } else if (m.type === 'estimation') {
+                const liste = derniers.filter(d => d.repondu).sort((a, b) => a.ecart - b.ecart);
+                liste.forEach((p, k) => { p.rang = k > 0 && p.ecart === liste[k - 1].ecart ? liste[k - 1].rang : k + 1; });
+                corps = `<span class="tampon grande-reponse">${echapper(formaterNombre(m.reponse, m.unite))}</span>
+                    <ul class="estimations">${liste.map((p, k) => `<li class="${p.rang === 1 ? 'premier' : ''}" style="--i:${k}">
+                        <span class="rang">${p.rang}</span><span>${pastille(joueur(p.id).couleur)} ${echapper(joueur(p.id).pseudo)}</span><span class="gain">+${p.points}</span>
+                        <span class="detail">${echapper(formaterNombre(p.valeur, m.unite))} · ${p.ecart === 0 ? 'pile !' : `${echapper(formaterNombre(p.ecart, m.unite))} d'écart`}</span>
+                    </li>`).join('')}</ul>`;
+            } else {
+                const lesPiles = res.piles || [];
+                corps = lesPiles.length ? `<ul class="piles">${lesPiles.map((p, k) => {
+                    const ids = parArrivee((p.joueurs || []).filter(id => joueurs[id]));
+                    const gain = derniers.find(d => d.id === ids[0])?.points ?? 0;
+                    return `<li class="${ids.length < 2 ? 'seule' : ''}" style="--i:${k};--n:${Math.min(ids.length, 6)};--penche:${[-2, 1.5, -1, 2, 0.5][k % 5]}deg">
+                        <span class="mot">${echapper(p.mot)}</span>
+                        <span class="qui">${ids.map(id => pastille(joueur(id).couleur)).join('')}</span>
+                        <span class="gain">${gain ? `+${gain} chacun` : 'personne d\'autre'}</span>
+                    </li>`;
+                }).join('')}</ul>` : '<p class="explication">Personne n\'a rien écrit.</p>';
+            }
+            if (m.explication) corps += `<p class="explication">${echapper(m.explication)}</p>`;
+            $('corpsRevelation').innerHTML = corps;
+            // L'estimation montre déjà les points de chacun dans sa liste
+            $('gains').hidden = m.type === 'estimation';
+            $('gains').innerHTML = derniers.sort((a, b) => b.points - a.points)
+                .map((d, k) => `<li class="${d.points ? '' : 'zero'}" style="--i:${k}">${pastille(joueur(d.id).couleur)}${echapper(joueur(d.id).pseudo)}<span class="gain">+${d.points}</span></li>`).join('');
+            const suivante = ETAPES[etat.i + 1];
+            $('btnRevelation').textContent = suivante?.type === 'classement' ? 'Classement' : suivante?.type === 'hommage' ? 'Suite' : 'Manche suivante';
+            relancerDecompte($('btnRevelation'), DELAIS_REVELATION[m.type]);
+            son.revelation();
+        }
+
+        // ---------- Enchaînements automatiques ----------
+
+        const DELAI_CLASSEMENT = 9000;
+        const DELAI_SALON = 20000;
+        let echeanceSuite = null;
+        let dernierTicSuite = Date.now();
+
+        function programmerSuite(delai) {
+            echeanceSuite = delai ? Date.now() + delai : null;
+            document.querySelectorAll('.decompte').forEach(b => b.style.setProperty('--delai', `${delai}ms`));
+        }
+
+        function ticSuite() {
+            const maintenant = Date.now();
+            if (etat && etat.pauseDepuis && echeanceSuite) echeanceSuite += maintenant - dernierTicSuite;
+            dernierTicSuite = maintenant;
+            if (echeanceSuite && maintenant >= echeanceSuite && etat && !etat.pauseDepuis) {
+                echeanceSuite = null;
+                suivant();
+            }
+        }
+
+        setInterval(ticSuite, 200);
+
+        // ---------- Classement, hommage et podium ----------
+
+        function gainSoiree(id) {
+            if (!enSoiree || etat.phase !== 'fin') return null;
+            return soiree.parties?.[etat.partieSoiree]?.gains?.[id] ?? null;
+        }
+
+        function lignesScore(liste) {
+            return liste.map((s, k) => {
+                const j = joueur(s.id);
+                const soir = gainSoiree(s.id);
+                const gain = soir !== null ? `+${soir} soirée` : '';
+                return `<li class="ligne-score ${s.rang === 1 ? 'premier' : ''}" style="--i:${k}">
+                    <span class="rang">${s.rang}</span>${pastille(j.couleur)}<span>${echapper(j.pseudo)}</span><span class="gain">${gain}</span><span>${s.total.toLocaleString('fr-FR')}</span>
+                </li>`;
+            }).join('');
+        }
+
+        function rendreClassement() {
+            afficher('ecranClassement');
+            const etape = ETAPES[etat.i];
+            if (!etape || !nouvelleEtape(`classement:${etat.i}`)) return;
+            $('sousTitreClassement').textContent = `Fin du chapitre ${etape.c} · ${CHAPITRES[etape.c].titre}`;
+            const liste = classementAvecRangs(scores);
+            $('listeClassement').innerHTML = lignesScore(liste.slice(0, 6));
+            const autres = liste.length - 6;
+            $('autresClassement').textContent = autres > 0 ? `et ${autres} ${autres > 1 ? 'autres joueurs' : 'autre joueur'} en embuscade` : '';
+            relancerDecompte($('btnClassement'), DELAI_CLASSEMENT);
+            son.classement();
+        }
+
+        function rendreHommage() {
+            afficher('ecranHommage');
+            if (!nouvelleEtape('hommage')) return;
+            programmerSuite(null);
+            $('titreHommage').textContent = HOMMAGE.titre;
+            $('texteHommage').innerHTML = HOMMAGE.recit.map((p, k) => `<p style="--i:${k}">${echapper(p)}</p>`).join('');
+            // D'abord son salut en vidéo, puis le texte et la frise remplie jusqu'en 2026
+            const apres = () => {
+                arreterClip();
+                $('clipHommage').hidden = true;
+                $('ecranHommage').classList.remove('en-clip');
+                rendreFrise($('friseHommage'), ARRETS.length - 1, 0);
+                son.hommage();
+            };
+            if (HOMMAGE.video) {
+                $('ecranHommage').classList.add('en-clip');
+                jouerClip($('clipHommage'), HOMMAGE.video, { fin: () => setTimeout(apres, 800), absent: apres, legende: 'Salut, bye' });
+            } else {
+                apres();
+            }
+        }
+
+        function rendreFin() {
+            afficher('ecranFin');
+            if (enSoiree && !soiree.parties?.[etat.partieSoiree]) return;
+            if (!nouvelleEtape('fin')) return;
+            const btnFin = $('btnFin');
+            btnFin.textContent = enSoiree ? 'Retour au salon' : 'Nouvelle partie';
+            btnFin.classList.remove('decompte');
+            if (enSoiree) { btnFin.offsetWidth; btnFin.classList.add('decompte'); }
+            programmerSuite(enSoiree ? DELAI_SALON : null);
+            const liste = classementAvecRangs(scores);
+            const delais = { 3: 0, 2: 0.5, 1: 1 };
+            const marche = (s, place) => {
+                if (!s) return '';
+                const j = joueur(s.id);
+                const soir = gainSoiree(s.id);
+                return `<div class="marche marche-${place}" style="--delai:${delais[place]}s">
+                    <div class="nom">${place === 1 ? '<span class="tampon vainqueur">Super nickel</span>' : ''}${pastille(j.couleur)}<span>${echapper(j.pseudo)}</span><span>${s.total.toLocaleString('fr-FR')} pts</span>${soir !== null ? `<span class="gain-soiree">+${soir} soirée</span>` : ''}</div>
+                    <div class="socle">${s.rang}</div>
+                </div>`;
+            };
+            $('podium').innerHTML = marche(liste[1], 2) + marche(liste[0], 1) + marche(liste[2], 3);
+            $('autresFin').innerHTML = lignesScore(liste.slice(3));
+            [3, 2].forEach(p => { if (liste[p - 1]) setTimeout(() => son.podium(p), (delais[p] + 0.4) * 1000); });
+            setTimeout(() => { son.fanfare(); lancerConfettis(); }, (delais[1] + 0.4) * 1000);
+        }
+
+        function lancerConfettis() {
+            const couleurs = ['#C8401F', '#E3A21A', '#2A4A7A', '#7E3A58', '#1F6A5C', '#F1E7D0'];
+            $('confettis').innerHTML = Array.from({ length: 70 }, () => {
+                const duree = 2.5 + Math.random() * 2.5;
+                return `<i style="left:${Math.random() * 100}%;background:${couleurs[Math.floor(Math.random() * couleurs.length)]};
+                    animation-duration:${duree}s;animation-delay:${Math.random() * 1.5}s;--tour:${Math.round(Math.random() * 1440 - 720)}deg"></i>`;
+            }).join('');
+        }
+
+        // ---------- Déroulé ----------
+
+        // Passe à l'étape i du déroulé (récit, manche, classement ou hommage)
+        function allerA(i) {
+            const etape = ETAPES[i];
+            const base = { jeu: MON_JEU, total: NB_MANCHES, i };
+            if (!etape) return update(ref(db, `parties/${code}/etat`), { phase: 'hommage', i: ETAPES.length - 1 });
+            if (etape.type === 'manche') {
+                return set(ref(db, `parties/${code}/etat`), {
+                    ...base, phase: 'question', q: `m${etape.n}`, n: etape.n, debut: serverTimestamp(), duree: DUREES[etape.manche.type]
+                });
+            }
+            return set(ref(db, `parties/${code}/etat`), { ...base, phase: etape.type });
+        }
+
+        // Calcule les points et révèle la réponse en une seule écriture : si la TV recharge, rien n'est compté deux fois
+        async function reveler() {
+            if (revelationEnCours || etat.phase !== 'question') return;
+            revelationEnCours = true;
+            try {
+                const m = ETAPES[etat.i].manche;
+                const lues = (await get(ref(db, `parties/${code}/reponses/${etat.q}`))).val() || {};
+                // Seuls les joueurs encore là comptent
+                const reps = {};
+                Object.entries(lues).forEach(([id, r]) => { if (joueurs[id]) reps[id] = r; });
+                const maj = {};
+                const res = { type: m.type };
+                const dernier = {};
+                if (m.type === 'qcm') {
+                    res.bonne = m.bonne;
+                    Object.entries(reps).forEach(([id, r]) => {
+                        const juste = r.choix === m.bonne;
+                        dernier[id] = { repondu: true, choix: r.choix, juste, points: pointsQcm(juste, (r.a || 0) - etat.debut, etat.duree * 1000) };
+                    });
+                } else if (m.type === 'estimation') {
+                    res.reponse = m.reponse;
+                    Object.entries(reps).forEach(([id, r]) => {
+                        if (!Number.isFinite(r.valeur)) return;
+                        const ecart = Math.abs(r.valeur - m.reponse);
+                        dernier[id] = { repondu: true, valeur: r.valeur, ecart, points: pointsEstimation(ecart, m.marge) };
+                    });
+                } else {
+                    const lesPiles = piles(reps);
+                    const nbMots = lesPiles.reduce((n, p) => n + p.joueurs.length, 0);
+                    res.piles = lesPiles.map(p => ({ mot: p.mot, joueurs: p.joueurs }));
+                    lesPiles.forEach(p => p.joueurs.forEach(id => {
+                        dernier[id] = { repondu: true, mot: p.mot, memes: p.joueurs.length - 1, points: pointsMot(p.joueurs.length - 1, nbMots - 1) };
+                    }));
+                }
+                Object.keys(joueurs).forEach(id => {
+                    const d = dernier[id] || { repondu: false, points: 0 };
+                    maj[`scores/${id}`] = { total: (scores[id]?.total || 0) + d.points, dernier: { q: etat.q, ...d } };
+                });
+                maj[`resultats/${etat.q}`] = res;
+                maj['etat/phase'] = 'revelation';
+                await update(ref(db, `parties/${code}`), maj);
+            } finally {
+                revelationEnCours = false;
+            }
+        }
+
+        async function suivant() {
+            if (!etat || etat.pauseDepuis || (etat.phase === 'salle' && !Object.keys(joueurs).length)) return;
+            const cle = `${etat.phase}:${etat.i}`;
+            if (derniereAction === cle) return;
+            derniereAction = cle;
+            try {
+                if (etat.phase === 'salle') await allerA(0);
+                else if (etat.phase === 'question') await reveler();
+                else if (['recit', 'revelation', 'classement'].includes(etat.phase)) await allerA(etat.i + 1);
+                else if (etat.phase === 'hommage') {
+                    if (enSoiree) {
+                        const maj = await gainsDeSoiree(code, scores, MON_JEU, '');
+                        maj['etat/phase'] = 'fin';
+                        await update(ref(db, `parties/${code}`), maj);
+                    } else {
+                        await update(ref(db, `parties/${code}/etat`), { phase: 'fin' });
+                    }
+                }
+                else if (etat.phase === 'fin' && enSoiree) await retourAuSalon(code);
+            } catch {
+                derniereAction = null;
+            }
+        }
+
+        async function abandonner() {
+            if (enSoiree) {
+                if (etat.phase === 'fin') return suivant();
+                if (etat.phase !== 'salle' && !confirm('Abandonner la partie et revenir au salon ? Personne ne marquera de points de soirée.')) return;
+                try { await retourAuSalon(code); } catch { /* réessayer */ }
+                return;
+            }
+            if (etat.phase !== 'fin' && !confirm('Abandonner la partie en cours ?')) return;
+            ecrireStockage(CLE_HOTE, null);
+            try { await remove(ref(db, `parties/${code}`)); } catch { /* elle sera supprimée au bout de 24 h */ }
+            location.reload();
+        }
+
+        // Chrono : fin du temps ou tout le monde a répondu (un joueur déconnecté depuis plus de 10 s n'est plus attendu)
+        function tic() {
+            if (!etat || etat.phase !== 'question') return;
+            const reste = etat.debut + etat.duree * 1000 - (etat.pauseDepuis || heureServeur());
+            const secondes = Math.max(0, Math.ceil(reste / 1000));
+            const urgent = secondes <= 5;
+            $('chrono').textContent = secondes;
+            $('chrono').classList.toggle('urgent', urgent);
+            $('jauge').classList.toggle('urgent', urgent);
+            $('jauge').style.transform = `scaleX(${Math.min(Math.max(reste / (etat.duree * 1000), 0), 1)})`;
+            if (urgent && secondes > 0 && secondes !== dernierTic) son.tic(secondes === 1);
+            dernierTic = secondes;
+            const presents = Object.keys(joueurs).filter(id => !horsLigneDepuis[id] || Date.now() - horsLigneDepuis[id] < 10000);
+            const tousOntRepondu = presents.length > 0 && presents.every(id => reponses[id]);
+            if (!etat.pauseDepuis && (reste <= 0 || tousOntRepondu)) reveler();
+        }
+
+        setInterval(tic, 200);
+
+        // ---------- Pause ----------
+
+        const PHASES_PAUSABLES = ['recit', 'question', 'revelation', 'classement'];
+
+        async function basculerPause() {
+            if (!etat || !PHASES_PAUSABLES.includes(etat.phase)) return;
+            const refEtat = ref(db, `parties/${code}/etat`);
+            if (!etat.pauseDepuis) {
+                await update(refEtat, { pauseDepuis: serverTimestamp() });
+                return;
+            }
+            const duree = Math.max(0, heureServeur() - etat.pauseDepuis);
+            const maj = { pauseDepuis: null };
+            // Le chrono et la règle Firebase (qui borne l'heure des réponses) repartent d'où ils en étaient
+            if (etat.phase === 'question') maj.debut = etat.debut + duree;
+            await update(refEtat, maj);
+        }
+
+        function rendrePause() {
+            const enPause = !!(etat && etat.pauseDepuis && PHASES_PAUSABLES.includes(etat.phase));
+            document.body.classList.toggle('en-pause', enPause);
+            if (clipEnCours) {
+                if (enPause && !clipEnCours.paused) clipEnCours.pause();
+                else if (!enPause && clipEnCours.paused && !clipEnCours.ended) clipEnCours.play().catch(() => {});
+            }
+            $('voilePause').hidden = !enPause;
+            $('btnPause').hidden = !etat || !PHASES_PAUSABLES.includes(etat.phase);
+        }
+
+        // ---------- Commandes ----------
+
+        document.addEventListener('click', e => {
+            const action = e.target.closest('[data-action]')?.dataset.action;
+            if (action === 'suivant') suivant();
+            if (action === 'abandonner') abandonner();
+            if (action === 'pause') basculerPause();
+            if (action === 'son') {
+                son.actif = !son.actif;
+                ecrireStockage('carreDAs.son', son.actif ? null : 'non');
+                majBoutonSon();
+            }
+        });
+
+        document.addEventListener('pointerdown', () => son.debloquer());
+
+        document.addEventListener('keydown', e => {
+            son.debloquer();
+            if (!etat || e.target.closest('input, select')) return;
+            if (e.key === 'p' || e.key === 'P') {
+                e.preventDefault();
+                basculerPause();
+                return;
+            }
+            if (e.target.closest('button')) return;
+            if (etat.pauseDepuis && e.key === 'Enter') {
+                e.preventDefault();
+                basculerPause();
+            } else if (['Enter', ' ', 'ArrowRight'].includes(e.key)) {
+                e.preventDefault();
+                suivant();
+            }
+        });
+
+        $('btnCreer').addEventListener('click', creerPartie);
+
+        demarrer();
+    </script>
+</body>
+</html>
