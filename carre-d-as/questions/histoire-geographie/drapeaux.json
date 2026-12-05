@@ -289,5 +289,112 @@
         "reponses": ["L'Arménie", "La Géorgie", "L'Azerbaïdjan", "La Moldavie"],
         "bonne": 1, "theme": "Drapeaux", "difficulte": 2,
         "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Georgia.svg?width=960"
+    },
+    {
+        "question": "Quel pays a un croissant de lune et une étoile blancs sur fond rouge ?",
+        "reponses": ["La Tunisie", "Le Pakistan", "La Turquie", "L'Algérie"],
+        "bonne": 2, "theme": "Drapeaux", "difficulte": 1,
+        "explication": "Sur le drapeau tunisien, le croissant et l'étoile sont rouges, dans un disque blanc.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Turkey.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Quel pays a un aigle noir à deux têtes sur fond rouge ?",
+        "reponses": ["L'Albanie", "Le Monténégro", "La Serbie", "L'Autriche"],
+        "bonne": 0, "theme": "Drapeaux", "difficulte": 2,
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Albania.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Quel pays de l'Union européenne a la silhouette de son île sur son drapeau ?",
+        "reponses": ["Malte", "Chypre", "L'Irlande", "La Grèce"],
+        "bonne": 1, "theme": "Drapeaux", "difficulte": 2,
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Cyprus.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Quel pays a eu, de 1977 à 2011, un drapeau entièrement vert, sans aucun motif ?",
+        "reponses": ["L'Arabie saoudite", "Le Pakistan", "La Mauritanie", "La Libye"],
+        "bonne": 3, "theme": "Drapeaux", "difficulte": 3,
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Libya_(1977-2011).svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Combien d'étoiles jaunes compte le drapeau de la Chine ?",
+        "reponses": ["1", "3", "5", "7"],
+        "bonne": 2, "theme": "Drapeaux", "difficulte": 1,
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_the_People's_Republic_of_China.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Quel symbole bleu figure au centre du drapeau d'Israël ?",
+        "reponses": ["Une menorah", "Un croissant", "Une colombe", "Une étoile de David"],
+        "bonne": 3, "theme": "Drapeaux", "difficulte": 1,
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Israel.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Quelles sont les couleurs du drapeau allemand, de haut en bas ?",
+        "reponses": ["Noir, rouge, or", "Rouge, noir, or", "Or, rouge, noir", "Noir, or, rouge"],
+        "bonne": 0, "theme": "Drapeaux", "difficulte": 1,
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Germany.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Quel pays a un disque rouge sur fond vert ?",
+        "reponses": ["Le Japon", "Le Bangladesh", "Le Laos", "Les Palaos"],
+        "bonne": 1, "theme": "Drapeaux", "difficulte": 2,
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Bangladesh.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Quel pays du Pacifique a un disque jaune, légèrement décentré, sur fond bleu ?",
+        "reponses": ["Les Palaos", "Les Fidji", "Tuvalu", "Nauru"],
+        "bonne": 0, "theme": "Drapeaux", "difficulte": 3,
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Palau.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Quelle croix figure sur le drapeau de l'Écosse ?",
+        "reponses": ["La croix de Saint-Georges", "La croix de Saint-Patrick", "La croix de Saint-André", "La croix de Lorraine"],
+        "bonne": 2, "theme": "Drapeaux", "difficulte": 2,
+        "explication": "Une croix blanche en diagonale sur fond bleu.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Scotland.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Quel pays nordique a un drapeau bleu à croix jaune ?",
+        "reponses": ["La Norvège", "La Finlande", "L'Islande", "La Suède"],
+        "bonne": 3, "theme": "Drapeaux", "difficulte": 1,
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Sweden.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Combien de bandes horizontales compte le drapeau de la Thaïlande ?",
+        "reponses": ["3", "4", "5", "7"],
+        "bonne": 2, "theme": "Drapeaux", "difficulte": 2,
+        "explication": "Rouge, blanc, bleu (deux fois plus large), blanc, rouge.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Thailand.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Quel animal figure sur le drapeau du pays de Galles ?",
+        "reponses": ["Un lion d'or", "Un dragon rouge", "Une licorne blanche", "Un aigle noir"],
+        "bonne": 1, "theme": "Drapeaux", "difficulte": 1,
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Wales.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Quel pays d'Afrique a une étoile noire au centre de son drapeau ?",
+        "reponses": ["Le Ghana", "Le Sénégal", "Le Cameroun", "Le Mali"],
+        "bonne": 0, "theme": "Drapeaux", "difficulte": 2,
+        "explication": "L'étoile du Sénégal et du Cameroun est verte ou jaune ; le drapeau malien n'en a pas.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Ghana.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Quel pays a un damier rouge et blanc au centre de son drapeau ?",
+        "reponses": ["La Slovénie", "La Serbie", "La Croatie", "La Slovaquie"],
+        "bonne": 2, "theme": "Drapeaux", "difficulte": 2,
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Croatia.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Que représentent les 12 étoiles du drapeau européen ?",
+        "reponses": ["Les 12 pays fondateurs", "Les 12 mois de l'année", "L'unité et la perfection, sans lien avec le nombre de pays", "Les 12 traités européens"],
+        "bonne": 2, "theme": "Drapeaux", "difficulte": 2,
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Europe.svg?width=960", "imageApres": true
+    },
+    {
+        "question": "Comment les Japonais appellent-ils leur drapeau au disque rouge ?",
+        "reponses": ["Le Hinomaru", "Le Kimigayo", "Le Sakura", "Le Mon"],
+        "bonne": 0, "theme": "Drapeaux", "difficulte": 3,
+        "explication": "« Le cercle du soleil ». Kimigayo est l'hymne national.",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Japan.svg?width=960", "imageApres": true
     }
 ]

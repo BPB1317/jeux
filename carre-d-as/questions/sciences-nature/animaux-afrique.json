@@ -252,5 +252,78 @@
         "question": "Quelle antilope du désert, très résistante à la soif, a des cornes droites en forme de lances pouvant dépasser un mètre ?",
         "reponses": ["L'Impala", "L'Oryx gazelle", "Le Topi", "Le Springbok"],
         "bonne": 1, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Quel est le plus grand animal terrestre du monde ?",
+        "reponses": ["Le Rhinocéros blanc", "L'Hippopotame commun", "L'Éléphant de savane d'Afrique", "La Girafe"],
+        "bonne": 2, "theme": "Animaux", "difficulte": 1
+    },
+    {
+        "question": "Quel est le plus grand serpent d'Afrique, qui peut dépasser 6 mètres ?",
+        "reponses": ["Le Mamba noir", "Le Python de Seba", "Le Cobra royal", "La Vipère du Gabon"],
+        "bonne": 1, "theme": "Animaux", "difficulte": 2,
+        "explication": "Le cobra royal vit en Asie, pas en Afrique."
+    },
+    {
+        "question": "Quelle est la plus grande antilope du monde ?",
+        "reponses": ["Le Gnou", "L'Impala", "Le Springbok", "L'Éland"],
+        "bonne": 3, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Quel petit oiseau du Kalahari construit des nids collectifs géants, qui abritent des centaines d'oiseaux ?",
+        "reponses": ["Le Républicain social", "Le Moineau domestique", "Le Tisserin gendarme", "Le Calao terrestre"],
+        "bonne": 0, "theme": "Animaux", "difficulte": 3
+    },
+    {
+        "question": "Quelle antilope, célèbre pour ses grands bonds sur place, a donné son nom à l'équipe sud-africaine de rugby ?",
+        "reponses": ["Le Koudou", "L'Impala", "Le Springbok", "Le Bubale"],
+        "bonne": 2, "theme": "Animaux", "difficulte": 1
+    },
+    {
+        "question": "Quel est l'animal le plus meurtrier d'Afrique, à cause des maladies qu'il transmet ?",
+        "reponses": ["Le Lion", "Le Crocodile du Nil", "Le Moustique", "Le Mamba noir"],
+        "bonne": 2, "theme": "Animaux", "difficulte": 1,
+        "explication": "Il transmet notamment le paludisme."
+    },
+    {
+        "question": "De quelle couleur est la peau d'un zèbre, sous son pelage rayé ?",
+        "reponses": ["Blanche", "Noire", "Rose", "Grise à pois"],
+        "bonne": 1, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Environ quelle part de son ADN le chimpanzé partage-t-il avec l'être humain ?",
+        "reponses": ["Environ 50 %", "Environ 75 %", "Environ 90 %", "Environ 98 %"],
+        "bonne": 3, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Quelle primatologue britannique a étudié les chimpanzés de Gombe, en Tanzanie, à partir de 1960 ?",
+        "reponses": ["Dian Fossey", "Jane Goodall", "Biruté Galdikas", "Marie Curie"],
+        "bonne": 1, "theme": "Animaux", "difficulte": 2,
+        "explication": "Dian Fossey, elle, a étudié les gorilles."
+    },
+    {
+        "question": "Combien de cornes porte un rhinocéros noir ?",
+        "reponses": ["Une", "Deux", "Trois", "Aucune"],
+        "bonne": 1, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Que fait la femelle de la plupart des calaos pendant la couvaison ?",
+        "reponses": ["Elle s'emmure dans un tronc creux et le mâle la nourrit par une fente", "Elle enterre ses œufs dans le sable chaud", "Elle confie ses œufs à une autre espèce", "Elle couve en volant"],
+        "bonne": 0, "theme": "Animaux", "difficulte": 3
+    },
+    {
+        "question": "Pourquoi les flamants roses sont-ils roses ?",
+        "reponses": ["À cause de pigments contenus dans leur nourriture", "À cause du soleil", "Parce que les mâles se teignent pour séduire", "À cause de l'eau salée"],
+        "bonne": 0, "theme": "Animaux", "difficulte": 1
+    },
+    {
+        "question": "Quel reptile africain change de couleur et bouge ses yeux indépendamment l'un de l'autre ?",
+        "reponses": ["Le Varan du Nil", "Le Caméléon", "L'Agame", "Le Gecko"],
+        "bonne": 1, "theme": "Animaux", "difficulte": 1
+    },
+    {
+        "question": "Quel est le seul félin qui vit vraiment en groupe ?",
+        "reponses": ["Le Léopard", "Le Guépard", "Le Lion", "Le Caracal"],
+        "bonne": 2, "theme": "Animaux", "difficulte": 1
     }
 ]

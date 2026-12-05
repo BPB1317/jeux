@@ -247,5 +247,112 @@
         "question": "Quel insecte social fabrique des nids en « carton » de bois mâché sous les toits ou dans les troncs ?",
         "reponses": ["Le Frelon européen", "L'Abeille domestique", "Le Bourdon terrestre", "Le Scarabée rhinocéros"],
         "bonne": 0, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Quel est le plus petit oiseau d'Europe, qui pèse à peine 5 à 6 grammes ?",
+        "reponses": ["Le Troglodyte mignon", "La Mésange bleue", "Le Roitelet huppé", "Le Rouge-gorge familier"],
+        "bonne": 2, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Pesant à peine 2 grammes, ce minuscule insectivore du pourtour méditerranéen est l'un des plus petits mammifères du monde :",
+        "reponses": ["La Pachyure étrusque", "Le Muscardin", "La Souris grise", "Le Mulot sylvestre"],
+        "bonne": 0, "theme": "Animaux", "difficulte": 3
+    },
+    {
+        "question": "Quel oiseau migrateur peut rester en vol jusqu'à 10 mois d'affilée, sans jamais se poser ?",
+        "reponses": ["L'Hirondelle rustique", "Le Martinet noir", "La Cigogne blanche", "Le Faucon pèlerin"],
+        "bonne": 1, "theme": "Animaux", "difficulte": 2,
+        "explication": "Il mange, boit et dort même en vol."
+    },
+    {
+        "question": "Chez quel amphibien européen le mâle porte-t-il les œufs enroulés autour de ses pattes arrière ?",
+        "reponses": ["Le Crapaud commun", "La Rainette verte", "Le Triton crêté", "L'Alyte accoucheur"],
+        "bonne": 3, "theme": "Animaux", "difficulte": 3
+    },
+    {
+        "question": "Avec près de 3 mètres d'envergure, quel est le plus grand et le plus lourd rapace d'Europe ?",
+        "reponses": ["L'Aigle royal", "Le Vautour moine", "Le Pygargue à queue blanche", "Le Hibou grand-duc"],
+        "bonne": 1, "theme": "Animaux", "difficulte": 3
+    },
+    {
+        "question": "Quel oiseau marin plonge en piqué depuis 30 mètres de haut et niche en France sur l'île Rouzic, aux Sept-Îles ?",
+        "reponses": ["Le Fou de Bassan", "Le Goéland argenté", "Le Cormoran huppé", "La Mouette rieuse"],
+        "bonne": 0, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Quel poisson naît dans la mer des Sargasses, puis traverse l'Atlantique pour grandir dans les rivières européennes ?",
+        "reponses": ["Le Saumon atlantique", "La Truite fario", "L'Anguille d'Europe", "L'Esturgeon"],
+        "bonne": 2, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Avec jusqu'à 15 cm d'envergure, quel est le plus grand papillon d'Europe ?",
+        "reponses": ["Le Machaon", "Le Grand Paon de nuit", "Le Paon du jour", "Le Flambé"],
+        "bonne": 1, "theme": "Animaux", "difficulte": 3,
+        "explication": "C'est un papillon de nuit."
+    },
+    {
+        "question": "Quel papillon de nuit porte un motif de crâne sur le dos et peut pousser un petit cri ?",
+        "reponses": ["Le Sphinx tête de mort", "La Phalène du bouleau", "Le Bombyx du mûrier", "La Noctuelle"],
+        "bonne": 0, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Comment appelle-t-on le petit du sanglier, reconnaissable à son pelage rayé ?",
+        "reponses": ["Le porcelet", "Le faon", "Le marcassin", "Le lardon"],
+        "bonne": 2, "theme": "Animaux", "difficulte": 1
+    },
+    {
+        "question": "Quel rapace nocturne au visage blanc en forme de cœur est surnommé la « dame blanche » ?",
+        "reponses": ["La Chouette effraie", "La Chouette hulotte", "Le Hibou moyen-duc", "La Chevêche d'Athéna"],
+        "bonne": 0, "theme": "Animaux", "difficulte": 1
+    },
+    {
+        "question": "Quel est le plus grand serpent de France, qui peut dépasser 2 mètres ?",
+        "reponses": ["La Vipère aspic", "La Couleuvre vipérine", "La Coronelle lisse", "La Couleuvre de Montpellier"],
+        "bonne": 3, "theme": "Animaux", "difficulte": 3
+    },
+    {
+        "question": "Quelle est la seule tortue terrestre sauvage de France continentale, présente notamment dans le massif des Maures ?",
+        "reponses": ["La Tortue d'Hermann", "La Tortue grecque", "La Cistude d'Europe", "La Tortue léopard"],
+        "bonne": 0, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Quel petit oiseau tisse un nid suspendu en forme de bourse au bout d'une branche, souvent au-dessus de l'eau ?",
+        "reponses": ["La Mésange charbonnière", "La Rémiz penduline", "Le Pinson des arbres", "Le Moineau domestique"],
+        "bonne": 1, "theme": "Animaux", "difficulte": 3
+    },
+    {
+        "question": "Quel gros rongeur aux longs piquants vit à l'état sauvage en Italie ?",
+        "reponses": ["Le Hérisson d'Europe", "Le Tenrec", "Le Porc-épic à crête", "Le Ragondin"],
+        "bonne": 2, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Quel est le plus grand poisson d'eau douce d'Europe, qui peut dépasser 2,5 mètres ?",
+        "reponses": ["Le Brochet", "Le Sandre", "La Carpe commune", "Le Silure glane"],
+        "bonne": 3, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Quel oiseau tambourine sur les troncs avec son bec pour marquer son territoire ?",
+        "reponses": ["Le Pic épeiche", "La Sittelle torchepot", "Le Grimpereau des jardins", "Le Geai des chênes"],
+        "bonne": 0, "theme": "Animaux", "difficulte": 1
+    },
+    {
+        "question": "Quel oiseau au long bec courbé déploie sur sa tête une crête orangée en éventail ?",
+        "reponses": ["Le Guêpier d'Europe", "La Huppe fasciée", "Le Loriot d'Europe", "Le Rollier d'Europe"],
+        "bonne": 1, "theme": "Animaux", "difficulte": 2
+    },
+    {
+        "question": "Quel prédateur, disparu de France, y est revenu naturellement depuis l'Italie en 1992, dans le Mercantour ?",
+        "reponses": ["L'Ours brun", "Le Lynx boréal", "Le Chacal doré", "Le Loup gris"],
+        "bonne": 3, "theme": "Animaux", "difficulte": 1
+    },
+    {
+        "question": "Quelle petite grenouille verte grimpe aux branches et même aux vitres grâce aux ventouses de ses doigts ?",
+        "reponses": ["La Grenouille rousse", "La Rainette verte", "Le Sonneur à ventre jaune", "Le Pélobate brun"],
+        "bonne": 1, "theme": "Animaux", "difficulte": 1
+    },
+    {
+        "question": "Quel oiseau européen empale ses proies (insectes, lézards) sur des épines pour en faire des réserves ?",
+        "reponses": ["La Pie bavarde", "Le Merle noir", "La Pie-grièche écorcheur", "L'Étourneau sansonnet"],
+        "bonne": 2, "theme": "Animaux", "difficulte": 2
     }
 ]

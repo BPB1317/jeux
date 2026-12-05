@@ -322,5 +322,80 @@
         "question": "Quel gagnant de The Voice, représentant de la France à l'Eurovision 2024 avec « Mon amour », forme aussi un duo avec Vitaa ?",
         "reponses": ["Kendji Girac", "Slimane", "Amir", "Keen'V"],
         "bonne": 1, "theme": "Chansons", "difficulte": 1
+    },
+    {
+        "question": "Quelle chanteuse belge a sorti « Balance ton quoi » en 2019 ?",
+        "reponses": ["Angèle", "Lous and the Yakuzas", "Pomme", "Clara Luciani"],
+        "bonne": 0, "theme": "Chansons", "difficulte": 1
+    },
+    {
+        "question": "Qui a chanté « Bella » en 2013 ?",
+        "reponses": ["Black M", "Gims", "Soprano", "Kendji Girac"],
+        "bonne": 1, "theme": "Chansons", "difficulte": 1
+    },
+    {
+        "question": "De quel collectif de rap Gims et Black M faisaient-ils partie ?",
+        "reponses": ["Sexion d'Assaut", "Psy 4 de la Rime", "1995", "Mafia K'1 Fry"],
+        "bonne": 0, "theme": "Chansons", "difficulte": 1
+    },
+    {
+        "question": "Quelle chanteuse bretonne a remporté la deuxième saison de la Star Academy, en 2002 ?",
+        "reponses": ["Jenifer", "Elodie Frégé", "Nolwenn Leroy", "Lucie Bernardoni"],
+        "bonne": 2, "theme": "Chansons", "difficulte": 2
+    },
+    {
+        "question": "Quel chanteur a sorti « Elle me dit » en 2011 ?",
+        "reponses": ["Mika", "Christophe Maé", "M. Pokora", "Calogero"],
+        "bonne": 0, "theme": "Chansons", "difficulte": 1
+    },
+    {
+        "question": "Quel rappeur belge a sorti en 2017 l'album « Ipséité », avec le titre « Macarena » ?",
+        "reponses": ["Roméo Elvis", "Hamza", "Damso", "Caballero"],
+        "bonne": 2, "theme": "Chansons", "difficulte": 2
+    },
+    {
+        "question": "Qui chante « Sur ma route » (2014) ?",
+        "reponses": ["Soprano", "Black M", "Kery James", "Lefa"],
+        "bonne": 1, "theme": "Chansons", "difficulte": 2
+    },
+    {
+        "question": "Quelle chanteuse a représenté la France à l'Eurovision 2009 avec « Et s'il fallait le faire » ?",
+        "reponses": ["Patricia Kaas", "Amandine Bourgeois", "Natasha St-Pier", "Sébastien Tellier"],
+        "bonne": 0, "theme": "Chansons", "difficulte": 3
+    },
+    {
+        "question": "Qui chante « Si seulement je pouvais lui manquer » (2004) ?",
+        "reponses": ["Pascal Obispo", "Florent Pagny", "Calogero", "Garou"],
+        "bonne": 2, "theme": "Chansons", "difficulte": 2
+    },
+    {
+        "question": "Quel rappeur a sorti l'album « Civilisation » en 2021 ?",
+        "reponses": ["Nekfeu", "Orelsan", "Vald", "Lomepal"],
+        "bonne": 1, "theme": "Chansons", "difficulte": 2
+    },
+    {
+        "question": "Quel DJ français a produit « When Love Takes Over » avec Kelly Rowland en 2009 ?",
+        "reponses": ["Bob Sinclar", "Martin Solveig", "DJ Snake", "David Guetta"],
+        "bonne": 3, "theme": "Chansons", "difficulte": 1
+    },
+    {
+        "question": "Quel rappeur marseillais a sorti « Tchikita » en 2016 ?",
+        "reponses": ["Jul", "SCH", "Naps", "Soprano"],
+        "bonne": 0, "theme": "Chansons", "difficulte": 2
+    },
+    {
+        "question": "Quel groupe de Versailles a remporté en 2010 le Grammy du meilleur album alternatif avec « Wolfgang Amadeus Phoenix » ?",
+        "reponses": ["Air", "Justice", "Phoenix", "M83"],
+        "bonne": 2, "theme": "Chansons", "difficulte": 2
+    },
+    {
+        "question": "Quelle chanteuse québécoise a sorti « Encore un soir » en 2016 ?",
+        "reponses": ["Isabelle Boulay", "Céline Dion", "Lynda Lemay", "Natasha St-Pier"],
+        "bonne": 1, "theme": "Chansons", "difficulte": 1
+    },
+    {
+        "question": "Quel slameur s'est fait connaître en 2006 avec « Saint-Denis » ?",
+        "reponses": ["Abd al Malik", "Oxmo Puccino", "Féfé", "Grand Corps Malade"],
+        "bonne": 3, "theme": "Chansons", "difficulte": 1
     }
 ]

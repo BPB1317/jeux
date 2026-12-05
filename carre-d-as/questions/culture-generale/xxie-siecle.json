@@ -251,5 +251,80 @@
         "question": "Quelle chanteuse américaine a marqué les années 2020 avec sa tournée géante « The Eras Tour » ?",
         "reponses": ["Beyoncé", "Taylor Swift", "Billie Eilish", "Dua Lipa"],
         "bonne": 1, "theme": "XXIe siècle", "difficulte": 1
+    },
+    {
+        "question": "Quel réseau social Mark Zuckerberg a-t-il fondé en 2004, alors qu'il était étudiant à Harvard ?",
+        "reponses": ["Twitter", "MySpace", "Facebook", "Snapchat"],
+        "bonne": 2, "theme": "XXIe siècle", "difficulte": 1
+    },
+    {
+        "question": "Quel pays a organisé en 2010 la première Coupe du monde de football en Afrique ?",
+        "reponses": ["L'Afrique du Sud", "Le Maroc", "L'Égypte", "Le Nigeria"],
+        "bonne": 0, "theme": "XXIe siècle", "difficulte": 1
+    },
+    {
+        "question": "Quelle centrale nucléaire japonaise a été frappée par un tsunami en mars 2011 ?",
+        "reponses": ["Tchernobyl", "Fukushima", "Three Mile Island", "Hiroshima"],
+        "bonne": 1, "theme": "XXIe siècle", "difficulte": 1
+    },
+    {
+        "question": "Quel pape argentin, le premier venu d'Amérique, a été élu en 2013 ?",
+        "reponses": ["Benoît XVI", "Jean-Paul II", "Léon XIV", "François"],
+        "bonne": 3, "theme": "XXIe siècle", "difficulte": 1
+    },
+    {
+        "question": "Quel nom a pris en mai 2025 le premier pape né aux États-Unis ?",
+        "reponses": ["Jean XXIV", "Léon XIV", "Pie XIII", "Benoît XVII"],
+        "bonne": 1, "theme": "XXIe siècle", "difficulte": 2
+    },
+    {
+        "question": "Quel robot de la NASA s'est posé sur Mars en février 2021, accompagné du petit hélicoptère Ingenuity ?",
+        "reponses": ["Curiosity", "Spirit", "Perseverance", "Opportunity"],
+        "bonne": 2, "theme": "XXIe siècle", "difficulte": 2
+    },
+    {
+        "question": "Quelle série de HBO, adaptée des romans de George R. R. Martin, s'est terminée en 2019 ?",
+        "reponses": ["Game of Thrones", "Westworld", "The Witcher", "Vikings"],
+        "bonne": 0, "theme": "XXIe siècle", "difficulte": 1
+    },
+    {
+        "question": "Quel mouvement a vu, fin 2018, des manifestants en gilet fluo occuper les ronds-points de France ?",
+        "reponses": ["Nuit debout", "Les Bonnets rouges", "Les Gilets jaunes", "Les Indignés"],
+        "bonne": 2, "theme": "XXIe siècle", "difficulte": 1
+    },
+    {
+        "question": "Quel prince britannique a épousé l'actrice Meghan Markle en 2018 ?",
+        "reponses": ["Le prince William", "Le prince Harry", "Le prince Andrew", "Le prince Edward"],
+        "bonne": 1, "theme": "XXIe siècle", "difficulte": 1
+    },
+    {
+        "question": "Quel pays a remporté la Coupe du monde de football 2018, en Russie ?",
+        "reponses": ["La Croatie", "L'Allemagne", "La Belgique", "La France"],
+        "bonne": 3, "theme": "XXIe siècle", "difficulte": 1
+    },
+    {
+        "question": "Quel nageur a remporté 8 médailles d'or aux Jeux olympiques de Pékin, en 2008 ?",
+        "reponses": ["Michael Phelps", "Ian Thorpe", "Ryan Lochte", "Florent Manaudou"],
+        "bonne": 0, "theme": "XXIe siècle", "difficulte": 1
+    },
+    {
+        "question": "Quel président américain a été élu en 2016, puis à nouveau en 2024 ?",
+        "reponses": ["Joe Biden", "Barack Obama", "Donald Trump", "George W. Bush"],
+        "bonne": 2, "theme": "XXIe siècle", "difficulte": 1
+    },
+    {
+        "question": "Quel joueur espagnol a remporté Roland-Garros à 14 reprises ?",
+        "reponses": ["Carlos Alcaraz", "Rafael Nadal", "David Ferrer", "Novak Djokovic"],
+        "bonne": 1, "theme": "XXIe siècle", "difficulte": 1
+    },
+    {
+        "question": "En 2012, quel parachutiste autrichien a sauté en chute libre depuis la stratosphère, à 39 km d'altitude ?",
+        "reponses": ["Felix Baumgartner", "Alan Eustace", "Joseph Kittinger", "Niki Lauda"],
+        "bonne": 0, "theme": "XXIe siècle", "difficulte": 2
+    },
+    {
+        "question": "Quelle ville a accueilli les Jeux olympiques d'été de 2024 ?",
+        "reponses": ["Los Angeles", "Tokyo", "Paris", "Londres"],
+        "bonne": 2, "theme": "XXIe siècle", "difficulte": 1
     }
 ]

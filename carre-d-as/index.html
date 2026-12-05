@@ -1216,7 +1216,7 @@
 
         function neuvesDe(sujet) {
             const posees = lirePosees(sujet.cle);
-            return sujet.banque.filter(q => !posees.has(idQuestion(q)));
+            return sujet.banque.filter(q => !estPosee(q, posees));
         }
 
         // Sous ce seuil de questions jamais posées, le sujet est signalé « À compléter »
@@ -1279,7 +1279,17 @@
 
         let cleBanque = null;   // identifie le fichier de questions de la partie
         const clePosees = cle => `carreDAs.posees.${cle}`;
-        const idQuestion = q => q.question.trim().toLowerCase();
+        // Une question se reconnaît à son texte et à son image : plusieurs questions peuvent partager le même texte
+        // (« Comment s'appelle cette position ? ») avec des images différentes
+        const texteQuestion = q => q.question.trim().toLowerCase();
+        const idQuestion = q => q.image ? `${texteQuestion(q)} | ${q.image}` : texteQuestion(q);
+
+        // Les historiques d'avant ne retenaient que le texte. Quand plusieurs questions partagent ce texte,
+        // on ne sait pas lesquelles sont sorties : par prudence, elles comptent toutes comme posées
+        // jusqu'à ce que le sujet soit épuisé et reparte de zéro
+        function estPosee(q, posees) {
+            return posees.has(idQuestion(q)) || posees.has(texteQuestion(q));
+        }
 
         function lirePosees(cle) {
             try { return new Set(JSON.parse(lireStockage(clePosees(cle)) || '[]')); } catch { return new Set(); }
@@ -1292,7 +1302,7 @@
         function questionsNeuves() {
             if (!cleBanque) return banque;
             const posees = lirePosees(cleBanque);
-            return banque.filter(q => !posees.has(idQuestion(q)));
+            return banque.filter(q => !estPosee(q, posees));
         }
 
         // Premier nombre d'une réponse, « millions » et « milliards » compris (« 1 milliard » > « 500 millions ») ; null si aucun
