@@ -1,0 +1,113 @@
+[
+    {
+        "question": "D'où vient le nom de l'école Vatel ?",
+        "reponses": ["D'un célèbre maître d'hôtel du XVIIe siècle", "D'une ville de Suisse", "D'un grand chef étoilé des années 1980", "D'un palace parisien"],
+        "bonne": 0, "theme": "Vatel", "difficulte": 1,
+        "explication": "François Vatel, maître d'hôtel de Nicolas Fouquet puis du prince de Condé."
+    },
+    {
+        "question": "Quel était le métier de François Vatel ?",
+        "reponses": ["Pâtissier du roi", "Maître d'hôtel, chargé d'organiser les fêtes et les repas", "Sommelier", "Aubergiste à Paris"],
+        "bonne": 1, "theme": "Vatel", "difficulte": 1
+    },
+    {
+        "question": "Dans quel château Vatel organisait-il les festins du prince de Condé ?",
+        "reponses": ["Versailles", "Chambord", "Chantilly", "Fontainebleau"],
+        "bonne": 2, "theme": "Vatel", "difficulte": 2
+    },
+    {
+        "question": "Avant Condé, Vatel servait Nicolas Fouquet. Dans quel château a-t-il orchestré la fête somptueuse de 1661, qui rendit Louis XIV jaloux ?",
+        "reponses": ["Vaux-le-Vicomte", "Chenonceau", "Le Louvre", "Saint-Germain-en-Laye"],
+        "bonne": 0, "theme": "Vatel", "difficulte": 2,
+        "explication": "Quelques semaines plus tard, Fouquet était arrêté."
+    },
+    {
+        "question": "La légende attribue à Vatel l'invention de quelle crème, qui porte le nom de son château ?",
+        "reponses": ["La crème pâtissière", "La crème anglaise", "La crème Chantilly", "La crème brûlée"],
+        "bonne": 2, "theme": "Vatel", "difficulte": 1,
+        "explication": "Ce n'est qu'une légende : la crème fouettée existait déjà avant lui."
+    },
+    {
+        "question": "En 1671, lors d'une fête pour Louis XIV, quel retard de livraison a tourné au drame pour Vatel ?",
+        "reponses": ["Le vin", "Le pain", "Le poisson", "Les fleurs"],
+        "bonne": 2, "theme": "Vatel", "difficulte": 2,
+        "explication": "Désespéré de ne pas voir arriver la marée, Vatel s'est donné la mort. Madame de Sévigné a raconté l'histoire dans ses lettres."
+    },
+    {
+        "question": "Quel acteur incarne Vatel dans le film « Vatel » de Roland Joffé (2000) ?",
+        "reponses": ["Jean Reno", "Gérard Depardieu", "Christian Clavier", "Daniel Auteuil"],
+        "bonne": 1, "theme": "Vatel", "difficulte": 2
+    },
+    {
+        "question": "Quelle distinction, au-dessus des 5 étoiles, récompense en France les hôtels les plus exceptionnels ?",
+        "reponses": ["Le label Palace", "La 6e étoile", "Le Diamant d'or", "Le label Prestige"],
+        "bonne": 0, "theme": "Hôtellerie", "difficulte": 2
+    },
+    {
+        "question": "Quel palace de la place Vendôme, à Paris, a été fondé en 1898 par un hôtelier suisse ?",
+        "reponses": ["Le Crillon", "Le Bristol", "Le Ritz", "Le George V"],
+        "bonne": 2, "theme": "Hôtellerie", "difficulte": 1,
+        "explication": "César Ritz, dont le nom a donné l'adjectif anglais « ritzy » (luxueux)."
+    },
+    {
+        "question": "Depuis 2024, que décerne le Guide Michelin aux meilleurs hôtels ?",
+        "reponses": ["Des étoiles", "Des clés", "Des couronnes", "Des fourchettes"],
+        "bonne": 1, "theme": "Hôtellerie", "difficulte": 3,
+        "explication": "Les étoiles restent réservées aux restaurants."
+    },
+    {
+        "question": "Quel insigne portent au revers de leur veste les concierges d'hôtel membres de l'association Les Clefs d'Or ?",
+        "reponses": ["Une cloche dorée", "Deux clés d'or croisées", "Une couronne", "Une étoile d'or"],
+        "bonne": 1, "theme": "Hôtellerie", "difficulte": 2
+    },
+    {
+        "question": "Comment appelle-t-on le fait de vendre plus de chambres que l'hôtel n'en a, en pariant sur les annulations ?",
+        "reponses": ["Le yield", "Le surclassement", "Le surbooking", "Le no-show"],
+        "bonne": 2, "theme": "Hôtellerie", "difficulte": 2,
+        "explication": "Le no-show, c'est le client qui réserve et ne vient pas."
+    },
+    {
+        "question": "Un client reçoit gratuitement une chambre de catégorie supérieure à celle qu'il a payée. Comment dit-on ?",
+        "reponses": ["Un upgrade (surclassement)", "Un check-out", "Un late check-in", "Un overbooking"],
+        "bonne": 0, "theme": "Hôtellerie", "difficulte": 1
+    },
+    {
+        "question": "Au restaurant, qui conseille les clients sur le choix des vins ?",
+        "reponses": ["Le maître d'hôtel", "Le chef de rang", "Le sommelier", "Le commis"],
+        "bonne": 2, "theme": "Restauration", "difficulte": 1
+    },
+    {
+        "question": "Comment appelle-t-on l'équipe de cuisine organisée par postes (chef, sous-chef, chefs de partie, commis) ?",
+        "reponses": ["La brigade", "La troupe", "L'escouade", "La section"],
+        "bonne": 0, "theme": "Restauration", "difficulte": 1,
+        "explication": "Une organisation popularisée par Auguste Escoffier."
+    },
+    {
+        "question": "À la réception, un client vous dit : « I'd like to check out, please. » Que veut-il ?",
+        "reponses": ["Visiter l'hôtel", "Vérifier sa réservation", "Régler sa note et quitter l'hôtel", "Changer de chambre"],
+        "bonne": 2, "theme": "Anglais", "difficulte": 1
+    },
+    {
+        "question": "Dans un hôtel, quel service s'appelle « Housekeeping » en anglais ?",
+        "reponses": ["La sécurité", "Le service des étages (entretien des chambres)", "La conciergerie", "La comptabilité"],
+        "bonne": 1, "theme": "Anglais", "difficulte": 2
+    },
+    {
+        "question": "Un client britannique demande l'addition. Que dit-il ?",
+        "reponses": ["« The note, please »", "« The addition, please »", "« The ticket, please »", "« The bill, please »"],
+        "bonne": 3, "theme": "Anglais", "difficulte": 1,
+        "explication": "Un client américain dira plutôt « The check, please »."
+    },
+    {
+        "question": "Dans un dressage de table classique, où place-t-on les fourchettes ?",
+        "reponses": ["À droite de l'assiette", "À gauche de l'assiette", "Au-dessus de l'assiette", "Dans l'assiette"],
+        "bonne": 1, "theme": "Service", "difficulte": 1,
+        "explication": "Couteaux et cuillère à soupe à droite. On les utilise de l'extérieur vers l'intérieur."
+    },
+    {
+        "question": "Au restaurant, de quel côté du client sert-on traditionnellement le vin ?",
+        "reponses": ["Par la gauche", "Par la droite", "Par derrière, au-dessus de l'épaule", "Peu importe"],
+        "bonne": 1, "theme": "Service", "difficulte": 2,
+        "explication": "Le verre est placé à droite de l'assiette."
+    }
+]
