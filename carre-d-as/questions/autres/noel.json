@@ -1,0 +1,105 @@
+[
+    {
+        "question": "Dans « Maman, j'ai raté l'avion ! », comment s'appelle le garçon oublié à la maison ?",
+        "reponses": ["Tommy", "Danny", "Kevin", "Charlie"],
+        "bonne": 2, "theme": "Noël", "difficulte": 1,
+        "explication": "Kevin McCallister, joué par Macaulay Culkin (1990)."
+    },
+    {
+        "question": "Quel renne du Père Noël a le nez rouge ?",
+        "reponses": ["Rudolph", "Tornade", "Comète", "Éclair"],
+        "bonne": 0, "theme": "Noël", "difficulte": 1
+    },
+    {
+        "question": "Dans quel pays se trouve Rovaniemi, le « village officiel » du Père Noël ?",
+        "reponses": ["Norvège", "Suède", "Islande", "Finlande"],
+        "bonne": 3, "theme": "Noël", "difficulte": 1,
+        "explication": "En Laponie finlandaise, sur le cercle polaire."
+    },
+    {
+        "question": "Qui chante « All I Want for Christmas Is You » ?",
+        "reponses": ["Céline Dion", "Whitney Houston", "Mariah Carey", "Britney Spears"],
+        "bonne": 2, "theme": "Noël", "difficulte": 1,
+        "explication": "Sortie en 1994, elle revient dans les classements chaque hiver."
+    },
+    {
+        "question": "Quel chanteur a rendu célèbre « Petit Papa Noël » ?",
+        "reponses": ["Tino Rossi", "Charles Aznavour", "Yves Montand", "Luis Mariano"],
+        "bonne": 0, "theme": "Noël", "difficulte": 1
+    },
+    {
+        "question": "Comment s'appelle la créature verte qui déteste Noël, inventée par le Dr Seuss ?",
+        "reponses": ["Shrek", "Le Grinch", "Gremlins", "Hulk"],
+        "bonne": 1, "theme": "Noël", "difficulte": 1
+    },
+    {
+        "question": "Quel saint fête-t-on le 6 décembre, notamment en Lorraine et en Alsace ?",
+        "reponses": ["Saint Martin", "Saint Sylvestre", "Saint Étienne", "Saint Nicolas"],
+        "bonne": 3, "theme": "Noël", "difficulte": 2,
+        "explication": "Il est souvent accompagné du Père Fouettard."
+    },
+    {
+        "question": "De quelle région viennent les « treize desserts » de Noël ?",
+        "reponses": ["La Provence", "L'Alsace", "La Bretagne", "La Savoie"],
+        "bonne": 0, "theme": "Noël", "difficulte": 2
+    },
+    {
+        "question": "Dans quel pays le chant « Douce nuit » (Stille Nacht) a-t-il été composé, en 1818 ?",
+        "reponses": ["Allemagne", "Suisse", "Autriche", "Pologne"],
+        "bonne": 2, "theme": "Noël", "difficulte": 2,
+        "explication": "À Oberndorf, près de Salzbourg, par Franz Xaver Gruber."
+    },
+    {
+        "question": "Dans « L'Étrange Noël de Monsieur Jack », de quelle ville Jack est-il le roi ?",
+        "reponses": ["Christmas Town", "Gotham", "Halloween Town", "Sleepy Hollow"],
+        "bonne": 2, "theme": "Noël", "difficulte": 2
+    },
+    {
+        "question": "Quelle troupe de comédiens a créé « Le père Noël est une ordure » ?",
+        "reponses": ["Les Nuls", "Le Splendid", "Les Inconnus", "Le Café de la Gare"],
+        "bonne": 1, "theme": "Noël", "difficulte": 2,
+        "explication": "Pièce en 1979, puis film de Jean-Marie Poiré en 1982."
+    },
+    {
+        "question": "Quelle ville a le marché de Noël présenté comme le plus ancien de France (1570) ?",
+        "reponses": ["Colmar", "Lyon", "Metz", "Strasbourg"],
+        "bonne": 3, "theme": "Noël", "difficulte": 2,
+        "explication": "Le Christkindelsmärik, « marché de l'Enfant Jésus »."
+    },
+    {
+        "question": "Dans quel pays est-ce une tradition de manger du poulet frit KFC à Noël ?",
+        "reponses": ["Japon", "Corée du Sud", "Brésil", "Australie"],
+        "bonne": 0, "theme": "Noël", "difficulte": 3,
+        "explication": "Une habitude née d'une campagne publicitaire dans les années 1970."
+    },
+    {
+        "question": "Quel pays offre chaque année à Londres le grand sapin de Trafalgar Square ?",
+        "reponses": ["Danemark", "Canada", "Norvège", "Écosse"],
+        "bonne": 2, "theme": "Noël", "difficulte": 3,
+        "explication": "Un merci d'Oslo pour l'aide britannique pendant la Seconde Guerre mondiale."
+    },
+    {
+        "question": "En Italie, qui apporte les cadeaux aux enfants dans la nuit du 5 au 6 janvier ?",
+        "reponses": ["La Befana", "Babbo Natale", "Santa Lucia", "Il Bambino"],
+        "bonne": 0, "theme": "Noël", "difficulte": 3,
+        "explication": "Une gentille sorcière sur un balai."
+    },
+    {
+        "question": "Sans compter Rudolph, combien de rennes tirent le traîneau du Père Noël ?",
+        "reponses": ["6", "7", "8", "12"],
+        "bonne": 2, "theme": "Noël", "difficulte": 3,
+        "explication": "Les huit du poème américain « La Nuit avant Noël » (1823)."
+    },
+    {
+        "question": "En Islande, combien de « garçons de Noël » farceurs descendent des montagnes avant Noël ?",
+        "reponses": ["3", "7", "12", "13"],
+        "bonne": 3, "theme": "Noël", "difficulte": 3,
+        "explication": "Les Jólasveinar arrivent un par un, du 12 au 24 décembre."
+    },
+    {
+        "question": "Quelle ville d'Alsace conserve la plus ancienne mention écrite connue d'un sapin de Noël (1521) ?",
+        "reponses": ["Sélestat", "Mulhouse", "Haguenau", "Obernai"],
+        "bonne": 0, "theme": "Noël", "difficulte": 3,
+        "explication": "Dans un livre de comptes de la ville, daté du 21 décembre 1521."
+    }
+]

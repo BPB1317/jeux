@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noël en famille</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="../commun.css">
+    <style>
+        :root { --jeu: #A61E2E; }
+
+        body { overflow-x: hidden; }
+        [hidden] { display: none !important; }
+
+        .ecran {
+            display: none;
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            padding: clamp(1rem, 2.5vw, 2.5rem);
+        }
+
+        .ecran.actif { display: flex; flex-direction: column; }
+
+        .centre {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            text-align: center;
+        }
+
+        .erreur { font-weight: 900; color: var(--tomate); }
+
+        .actions-tv { display: flex; justify-content: flex-end; align-items: center; gap: 1.5rem; }
+        /* Le gros bouton suit aussi la hauteur : il doit tenir sur un portable aux barres de navigateur épaisses */
+        .ecran .actions-tv .btn-geant { font-size: clamp(1.1rem, min(2.2vw, 3.6vh), 2.2rem); padding-block: 0.45em; }
+
+        @keyframes apparait { from { transform: translateY(0.4em); opacity: 0; } }
+        @keyframes pose { from { transform: translateY(-1.5em) rotate(-8deg) scale(1.3); opacity: 0; } }
+
+        /* ---------- Neige ---------- */
+
+        #neige { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+        #neige i { position: absolute; top: -3vh; border-radius: 50%; background: var(--carton); animation: neige linear infinite; }
+        @keyframes neige { to { transform: translate(var(--derive), 108vh); } }
+
+        /* ---------- Réglages ---------- */
+
+        .config { width: min(48rem, 100%); margin: auto; padding: 1.8rem; display: flex; flex-direction: column; gap: 1.2rem; }
+        .config h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+        .config p { font-weight: 700; color: var(--encre-douce); }
+        .config .equipes-config { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+        .config .equipes-config div { color: var(--eq-texte); background: var(--eq); border: var(--trait-fin) solid var(--encre); padding: 0.5em 0.7em; font-weight: 900; }
+        .config .equipes-config span { display: block; font-weight: 700; font-size: 0.9em; }
+
+        /* ---------- Salle d'attente ---------- */
+
+        .logo { align-self: flex-start; font-size: clamp(1.6rem, 2.6vw, 2.8rem); background: var(--jeu); }
+        .arrivees { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .arrivees h2 { font-size: clamp(2rem, 3.6vw, 3.8rem); margin-bottom: 0.6rem; }
+        .annonce-salle { font-weight: 900; font-size: clamp(1rem, 1.5vw, 1.6rem); color: var(--encre-douce); margin-bottom: 1.5rem; }
+
+        .etiquettes { list-style: none; display: flex; flex-wrap: wrap; gap: 0.9rem; }
+        .etiquettes li {
+            display: flex; align-items: center; gap: 0.5em;
+            font-weight: 900; font-size: clamp(1rem, 1.7vw, 1.8rem);
+            background: var(--carton); border: var(--trait-fin) solid var(--encre); box-shadow: 4px 4px 0 var(--encre);
+            padding: 0.3em 0.7em;
+        }
+        .etiquettes .pastille { width: 1em; height: 1em; }
+        #listeJoueurs { margin-bottom: 2.5rem; min-height: 3rem; }
+        #listeJoueurs li { font-size: clamp(1.3rem, 2.2vw, 2.4rem); }
+        #listeJoueurs li.hors-ligne { opacity: 0.4; }
+
+        /* ---------- Tirage au sort ---------- */
+
+        #ecranTirage.actif, #ecranGrille.actif, #ecranTour.actif { height: 100vh; gap: clamp(0.8rem, 1.8vh, 1.5rem); }
+
+        .roulette { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; min-height: 22vh; text-align: center; }
+        .roulette .nom-tire { font-family: var(--police-titre); font-size: clamp(2.6rem, min(6vw, 9vh), 6.5rem); line-height: 1; }
+        .roulette .nom-tire.neuf { animation: pose 0.35s cubic-bezier(.3, 1.6, .5, 1) both; }
+        .roulette .tampon { font-size: clamp(1.6rem, min(3.4vw, 5vh), 3.8rem); min-width: 8em; }
+        .roulette .tampon.choisie { animation: pose 0.35s cubic-bezier(.3, 1.6, .5, 1) both; }
+
+        .colonnes { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.5vw, 2.5rem); }
+        .colonne { display: flex; flex-direction: column; }
+        .colonne h3 { font-size: clamp(1.3rem, min(2.4vw, 3.8vh), 2.6rem); text-align: center; color: var(--eq-texte); background: var(--eq); border-bottom: var(--trait) solid var(--encre); padding: 0.3em; }
+        .colonne ul { flex-direction: column; padding: min(1rem, 2vh); gap: min(0.9rem, 1.6vh); }
+        .colonne li { font-size: clamp(1.2rem, min(2.2vw, 3.5vh), 2.3rem); animation: pose 0.45s cubic-bezier(.3, 1.6, .5, 1) both; }
+
+        /* ---------- Règles ---------- */
+
+        .regles { width: min(70rem, 100%); margin: auto; padding: clamp(1.2rem, 2.5vw, 2.4rem); display: flex; flex-direction: column; gap: clamp(0.6rem, 1.6vh, 1.2rem); }
+        .regles h2 { font-size: clamp(2rem, min(3.6vw, 6vh), 4rem); }
+        .regles ol { display: flex; flex-direction: column; gap: clamp(0.4rem, 1.2vh, 0.9rem); padding-left: 1.4em; }
+        .regles li { font-weight: 700; font-size: clamp(1.05rem, min(1.7vw, 2.9vh), 1.9rem); line-height: 1.3; }
+        .regles strong { font-weight: 900; }
+
+        /* ---------- Les thèmes : on devine à qui sont les passions, puis le prénom tombe ---------- */
+
+        #ecranThemes.actif { height: 100vh; gap: clamp(0.8rem, 1.8vh, 1.5rem); }
+        .scene-themes { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1rem, 3.5vh, 2.8rem); text-align: center; }
+        .qui-est-ce { font-family: var(--police-titre); font-size: clamp(1.5rem, min(3vw, 5vh), 3.2rem); line-height: 1.1; }
+        .passions-revel { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(1rem, 3vw, 3rem); perspective: 60em; }
+        .passion-carte {
+            font-family: var(--police-titre); font-size: clamp(1.6rem, min(3.4vw, 6vh), 4rem); line-height: 1.1;
+            background: var(--carton); border: var(--trait) solid var(--encre); box-shadow: var(--ombre);
+            padding: 0.45em 0.9em; max-width: 40vw;
+            animation: retourne 0.6s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: var(--d, 0s);
+        }
+        .passion-carte:nth-child(odd) { transform: rotate(-2deg); }
+        .passion-carte:nth-child(even) { transform: rotate(1.5deg); }
+        @keyframes retourne { from { transform: rotateY(90deg) scale(0.8); opacity: 0; } }
+        .nom-revele {
+            font-family: var(--police-titre); font-size: clamp(2.8rem, min(7vw, 12vh), 8.5rem); line-height: 1;
+            border: var(--trait) solid var(--encre); padding: 0.12em 0.5em 0.18em; color: var(--c-texte); background: var(--c); box-shadow: var(--ombre-forte); transform: rotate(-2deg); animation: tombeNom 0.55s cubic-bezier(.3, 1.6, .5, 1) both; }
+        @keyframes tombeNom { from { transform: translateY(-1.2em) rotate(-12deg) scale(1.6); opacity: 0; } }
+        .nom-et-equipe { display: flex; flex-direction: column; align-items: center; gap: clamp(0.6rem, 1.6vh, 1.2rem); }
+        .nom-et-equipe .equipe { font-weight: 900; font-size: clamp(1.1rem, min(1.8vw, 3vh), 2rem); color: var(--eq-texte); background: var(--eq); border: var(--trait-fin) solid var(--encre); padding: 0.15em 0.6em; animation: apparait 0.4s 0.5s both; }
+
+        .recap-themes { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: clamp(0.6rem, 1.6vh, 1.2rem); }
+        .recap-themes li {
+            list-style: none; display: flex; flex-direction: column; justify-content: center; gap: 0.25em; min-height: 0;
+            background: var(--carton); border: var(--trait-fin) solid var(--encre); border-left: 0.9em solid var(--c); box-shadow: 4px 4px 0 var(--encre);
+            padding: 0.4em 0.8em; font-size: clamp(0.95rem, min(1.6vw, 2.6vh), 1.8rem);
+            animation: pose 0.45s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--i) * 0.08s);
+        }
+        .recap-themes .nom { font-family: var(--police-titre); font-size: 1.25em; line-height: 1.05; }
+        .recap-themes .passions { font-weight: 700; color: var(--encre-douce); }
+        .recap-themes li.cg { grid-column: 1 / -1; background-image: repeating-linear-gradient(45deg, transparent 0 8px, rgba(34, 28, 21, 0.13) 8px 13px); }
+
+        /* ---------- La grille ---------- */
+
+        .entete { display: flex; align-items: center; gap: 1rem; font-size: clamp(1rem, min(1.6vw, 2.6vh), 1.7rem); }
+        .entete .mention { font-size: 1em; }
+        .entete .droite { margin-left: auto; }
+        .tag { color: var(--carton); background: var(--jeu); }
+        .au-tour { font-family: var(--police-titre); font-size: clamp(1.6rem, min(3vw, 5vh), 3.4rem); line-height: 1; }
+        .au-tour .equipe { font-family: var(--police-texte); font-weight: 900; font-size: 0.5em; vertical-align: middle; color: var(--eq-texte); background: var(--eq); border: var(--trait-fin) solid var(--encre); padding: 0.15em 0.5em; margin-left: 0.4em; }
+
+        .chrono {
+            font-family: var(--police-titre);
+            font-size: clamp(2.2rem, min(4.5vw, 7vh), 5rem);
+            line-height: 1; min-width: 1.8em; text-align: center;
+            color: var(--carton); background: var(--encre); border: var(--trait) solid var(--encre);
+            padding: 0.08em 0.15em 0.12em;
+        }
+        .chrono.urgent { background: var(--tomate); animation: battement 1s ease-out infinite; }
+        @keyframes battement { 0% { transform: scale(1.18); } 40%, 100% { transform: scale(1); } }
+
+        .plateau { flex: 1; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(1rem, 2.5vw, 2.5rem); align-items: center; }
+
+        .grille {
+            --cote: min(calc((100vw - 26rem) / 9.6), calc((100vh - 10rem) / 7.6));
+            display: grid;
+            grid-template-columns: repeat(9, var(--cote));
+            grid-auto-rows: var(--cote);
+            gap: calc(var(--cote) * 0.08);
+        }
+
+        .case {
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--police-titre);
+            font-size: calc(var(--cote) * 0.42);
+            color: var(--encre);
+            background: var(--carton);
+            border: var(--trait-fin) solid var(--encre);
+            box-shadow: 3px 3px 0 var(--encre);
+            cursor: default;
+            transition: background-color 0.5s;
+        }
+        .case.libre.cliquable { cursor: pointer; }
+        .case.libre.cliquable:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--encre); }
+        .case.coloree { background: var(--c); color: var(--c-texte); }
+        .case.cg { background-image: repeating-linear-gradient(45deg, transparent 0 8px, rgba(34, 28, 21, 0.13) 8px 13px); }
+        .case.faite { opacity: 0.55; box-shadow: none; font-size: calc(var(--cote) * 0.34); }
+        .case.choisie { outline: 0.25em solid var(--encre); outline-offset: 0.12em; animation: pose 0.4s cubic-bezier(.3, 1.6, .5, 1) both; }
+
+        .cote-droit { display: flex; flex-direction: column; gap: clamp(0.5rem, 1.4vh, 1rem); min-height: 0; }
+        .legende { list-style: none; display: flex; flex-direction: column; gap: clamp(0.2rem, 0.6vh, 0.45rem); }
+        .legende li { display: grid; grid-template-columns: 1.4em 1fr; gap: 0 0.6em; align-items: center; font-size: clamp(0.85rem, min(1.25vw, 2.1vh), 1.4rem); line-height: 1.15; }
+        .legende .carre { width: 1.4em; height: 1.4em; border: var(--trait-fin) solid var(--encre); grid-row: span 2; background: var(--c); }
+        .legende .carre.cg { background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgba(34, 28, 21, 0.18) 4px 7px); }
+        .legende .nom { font-weight: 900; }
+        .legende .passions { font-weight: 700; font-size: 0.78em; color: var(--encre-douce); }
+        .legende .reste { font-weight: 700; color: var(--encre-douce); font-size: 0.78em; }
+
+        .mini-equipes { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+        .mini-equipes li { display: flex; justify-content: space-between; gap: 1em; font-family: var(--police-titre); font-size: clamp(1rem, min(1.6vw, 2.6vh), 1.8rem); color: var(--eq-texte); background: var(--eq); border: var(--trait-fin) solid var(--encre); padding: 0.15em 0.6em; }
+
+        .memo-titre { font-family: var(--police-titre); font-size: clamp(1.8rem, min(3.4vw, 5.5vh), 3.8rem); line-height: 1; }
+
+        /* ---------- Un tour : question, vol, réponse ---------- */
+
+        .carte-tour { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(0.8rem, 2.2vh, 1.8rem); }
+        .theme-tour { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.8rem; font-size: clamp(1rem, min(1.7vw, 2.8vh), 1.9rem); }
+        .theme-tour .mention { font-size: 1em; }
+        .theme-tour .couleur { color: var(--c-texte); background: var(--c); }
+        .theme-tour .couleur.cg { background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(34, 28, 21, 0.15) 6px 10px); }
+        .theme-tour .points { color: var(--carton); background: var(--encre); }
+
+        .texte-question { font-size: clamp(1.8rem, min(3.3vw, 5.6vh), 4rem); text-align: center; text-wrap: balance; line-height: 1.2; }
+
+        .consigne {
+            align-self: center; font-weight: 900; font-size: clamp(1.1rem, min(1.9vw, 3.2vh), 2.1rem); text-align: center;
+            color: var(--carton); background: var(--jeu); border: var(--trait-fin) solid var(--encre); box-shadow: 4px 4px 0 var(--encre);
+            padding: 0.3em 0.9em; transform: rotate(-1.5deg);
+        }
+
+        .grande-reponse { align-self: center; max-width: 92%; text-align: center; font-size: clamp(2rem, min(4.2vw, 6.6vh), 5rem); background: var(--sapin); animation: pose 0.5s cubic-bezier(.3, 1.6, .5, 1) both; }
+
+        .verdicts { list-style: none; display: flex; flex-direction: column; gap: clamp(0.5rem, 1.3vh, 0.9rem); width: min(64rem, 100%); margin: 0 auto; }
+        .verdicts li {
+            display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1em;
+            font-weight: 900; font-size: clamp(1rem, min(1.7vw, 2.8vh), 1.9rem);
+            background: var(--carton); border: var(--trait-fin) solid var(--encre); border-left: 0.6em solid var(--eq, var(--encre));
+            padding: 0.4em 0.8em;
+        }
+        .verdicts .qui-repond { display: flex; flex-direction: column; gap: 0.15em; min-width: 0; }
+        .verdicts .role { font-size: 0.7em; color: var(--encre-douce); }
+        .verdicts .tapee { font-family: var(--police-titre); font-weight: 400; overflow-wrap: anywhere; }
+        .verdicts .tapee.vide { font-family: var(--police-texte); font-weight: 700; color: var(--encre-douce); }
+        .boutons-verdict { display: flex; gap: 0.5rem; }
+        .boutons-verdict button {
+            font-family: var(--police-texte); font-weight: 900; font-size: 0.85em;
+            background: var(--carton); border: var(--trait-fin) solid var(--encre); padding: 0.35em 0.8em; cursor: pointer;
+        }
+        .boutons-verdict button[aria-pressed="true"][data-juste="1"] { color: var(--carton); background: var(--sapin); box-shadow: 3px 3px 0 var(--encre); }
+        .boutons-verdict button[aria-pressed="true"][data-juste="0"] { color: var(--carton); background: var(--tomate); box-shadow: 3px 3px 0 var(--encre); }
+
+        .voleurs { list-style: none; display: flex; justify-content: center; gap: clamp(1rem, 3vw, 3rem); }
+        .voleurs li {
+            display: flex; align-items: center; gap: 0.5em;
+            font-weight: 900; font-size: clamp(1.1rem, min(2vw, 3.3vh), 2.2rem);
+            background: var(--carton); border: var(--trait-fin) solid var(--encre); border-bottom: 0.4em solid var(--eq, var(--encre));
+            padding: 0.35em 0.8em; opacity: 0.55;
+        }
+        .voleurs li.a-ecrit { opacity: 1; box-shadow: 4px 4px 0 var(--encre); animation: pose 0.4s cubic-bezier(.3, 1.6, .5, 1) both; }
+        .voleurs .etat-vol { font-size: 0.65em; color: var(--encre-douce); }
+
+        .btn.decompte { position: relative; overflow: hidden; }
+        .btn.decompte::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 0.3em; background: var(--encre); transform-origin: left; animation: decompte var(--delai, 3s) linear both; }
+        @keyframes decompte { from { transform: scaleX(0); } }
+
+        /* ---------- Classement et podiums ---------- */
+
+        .ecran h2.grand { font-size: clamp(2rem, min(4.5vw, 6.4vh), 4.5rem); line-height: 1.1; text-align: center; margin-bottom: 0.3rem; }
+        .sous-titre { text-align: center; font-weight: 900; font-size: clamp(1rem, min(1.6vw, 2.7vh), 1.7rem); color: var(--encre-douce); margin-bottom: 0.6rem; }
+        /* Posée dans le coin, elle ne prend pas de place au classement */
+        .dessert { position: absolute; top: 3vh; right: 3vw; font-size: clamp(1.3rem, min(2.4vw, 4.2vh), 2.8rem); background: var(--ocre); color: var(--encre); transform: rotate(4deg); animation: pose 0.5s 0.8s cubic-bezier(.3, 1.6, .5, 1) both; }
+
+        .tableau { flex: 1; display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: start; width: min(90rem, 100%); margin: 0 auto; }
+        .tableau ol, #autresFin { list-style: none; display: flex; flex-direction: column; gap: clamp(0.3rem, 0.75vh, 0.6rem); }
+        .tableau #listeEquipes { gap: 1rem; }
+        .tableau h3 { font-size: clamp(1.2rem, min(2vw, 3.3vh), 2.1rem); margin-bottom: 0.5rem; }
+        #autresFin { width: min(60rem, 100%); margin: 0 auto 1rem; display: grid; grid-template-columns: 1fr 1fr; }
+
+        .ligne-score {
+            display: grid; grid-template-columns: 1.6em 1.1em 1fr auto auto; align-items: center; gap: 0.7em;
+            font-weight: 900; font-size: clamp(0.9rem, min(1.7vw, 2.5vh), 1.8rem);
+            background: var(--carton); border: var(--trait-fin) solid var(--encre); border-left: 0.6em solid var(--eq, var(--encre));
+            padding: 0.16em 0.7em;
+            animation: glisse 0.4s cubic-bezier(.3, 1.3, .5, 1) both; animation-delay: calc(var(--i, 0) * 0.08s);
+        }
+        .ligne-score .pastille { width: 1em; height: 1em; }
+        .ligne-score .rang { font-family: var(--police-titre); font-weight: 400; }
+        .ligne-score .detail { font-size: 0.7em; color: var(--encre-douce); }
+        .ligne-score.premier { background: var(--ocre); box-shadow: 4px 4px 0 var(--encre); }
+        .ligne-score.premier .detail { color: var(--encre); }
+
+        .ligne-equipe { display: flex; flex-direction: column; color: var(--eq-texte); background: var(--eq); border: var(--trait) solid var(--encre); box-shadow: var(--ombre); padding: 0.6em 0.9em; font-size: clamp(1.2rem, min(2vw, 3.3vh), 2.1rem); animation: glisse 0.4s cubic-bezier(.3, 1.3, .5, 1) both; animation-delay: calc(var(--i, 0) * 0.15s); }
+        .ligne-equipe .haut { display: flex; justify-content: space-between; gap: 1em; font-family: var(--police-titre); }
+        .ligne-equipe .membres { font-size: 0.65em; font-weight: 700; }
+
+        @keyframes glisse { from { transform: translateX(-3em); opacity: 0; } }
+
+        .podium { flex: 1; display: flex; justify-content: center; align-items: flex-end; gap: clamp(1rem, 2vw, 2rem); margin-bottom: 1.5vh; }
+        .marche { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; width: clamp(9rem, 20vw, 22rem); font-weight: 900; font-size: clamp(1.1rem, min(1.8vw, 2.9vh), 2rem); text-align: center; }
+        .marche .socle {
+            width: 100%; display: flex; align-items: flex-start; justify-content: center;
+            font-family: var(--police-titre); font-weight: 400; font-size: 1.8em; padding-top: 0.2em;
+            color: var(--eq-texte, var(--encre)); background: var(--eq, var(--carton));
+            border: var(--trait) solid var(--encre); box-shadow: var(--ombre);
+            transform-origin: bottom; animation: monte 0.5s cubic-bezier(.3, 1.3, .5, 1) both; animation-delay: var(--delai);
+        }
+        .marche-1 .socle { height: 28vh; }
+        .marche-2 .socle { height: 20vh; }
+        .marche-3 .socle { height: 13vh; }
+        #podium .marche-1 .socle { height: 18vh; }
+        #podium .marche-2 .socle { height: 12vh; }
+        #podium .marche-3 .socle { height: 8vh; }
+        .marche .nom { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; animation: tombe 0.5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--delai) + 0.4s); }
+        .marche .nom .pastille { width: 1.6em; height: 1.6em; }
+        .marche .titre-equipe { font-family: var(--police-titre); font-weight: 400; font-size: 1.4em; line-height: 1.1; }
+        .marche .vainqueur { font-size: 0.9em; margin-bottom: 0.4rem; background: var(--jeu); }
+
+        @keyframes monte { from { transform: scaleY(0); } }
+        @keyframes tombe { from { transform: translateY(-2em); opacity: 0; } }
+
+        .confettis { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+        .confettis i { position: absolute; top: -2rem; width: 0.8rem; height: 1.2rem; border: 2px solid var(--encre); animation: confetti linear both; }
+        @keyframes confetti { to { transform: translateY(110vh) rotate(var(--tour)); } }
+
+        @media (max-width: 800px) {
+            .tableau, .plateau { grid-template-columns: 1fr; }
+            .grille { --cote: calc((100vw - 3rem) / 9.6); }
+        }
+    </style>
+</head>
+<body>
+    <div id="neige" aria-hidden="true"></div>
+
+    <section id="ecranChargement" class="ecran actif">
+        <div class="centre"><p id="messageChargement" class="surtitre">Connexion…</p></div>
+    </section>
+
+    <section id="ecranConfig" class="ecran">
+        <header class="barre-jeu">
+            <a class="retour-hub" id="retourConfig" href="../index.html">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>
+                Hub
+            </a>
+            <h1 class="titre-jeu">Noël en famille</h1>
+            <span class="mention" id="badgeSoiree" hidden></span>
+        </header>
+        <div class="config carte" id="config"></div>
+    </section>
+
+    <section id="ecranSalle" class="ecran">
+        <h1 class="tampon logo">Noël en famille</h1>
+        <div class="arrivees">
+            <h2 id="nbJoueurs">Personne pour l'instant</h2>
+            <p class="annonce-salle" id="annonceSalle"></p>
+            <ul class="etiquettes" id="listeJoueurs"></ul>
+        </div>
+        <div class="actions-tv">
+            <button class="btn-lien" data-action="son"></button>
+            <button class="btn-lien" data-action="abandonner">Retour au salon</button>
+            <button class="btn btn-geant" data-action="suivant" id="btnLancer" disabled>Tirer les équipes au sort</button>
+        </div>
+    </section>
+
+    <section id="ecranTirage" class="ecran">
+        <div class="entete"><span class="mention tag">Tirage au sort</span></div>
+        <div class="roulette" id="roulette"></div>
+        <div class="colonnes" id="colonnes"></div>
+        <div class="actions-tv"><button class="btn btn-geant" data-action="suivant" id="btnTirage" hidden>Retour au salon</button></div>
+    </section>
+
+    <section id="ecranRegles" class="ecran">
+        <div class="regles carte">
+            <h2>La Grille de Noël</h2>
+            <ol>
+                <li><strong>63 cases</strong> : une couleur par personne, pour 6 questions sur ses passions. Les cases rayées sont de la culture générale.</li>
+                <li>Vous avez <strong>45 secondes pour mémoriser</strong> les couleurs. Ensuite, elles disparaissent.</li>
+                <li>À ton tour, <strong>annonce ta case à voix haute</strong>. Bonne réponse : <strong>1, 2 ou 3 points</strong> (facile, moyen, difficile), <strong>+1</strong> sur le thème de quelqu'un d'autre.</li>
+                <li>À chaque question, <strong>un voleur est tiré au sort dans chaque autre équipe</strong>. Ils ont <strong>15 secondes</strong> pour écrire leur réponse sur leur téléphone : <strong>+2</strong> s'ils ont juste et toi faux, <strong>+1</strong> si vous avez juste tous les deux.</li>
+                <li>Ensuite seulement, tu réponds <strong>à voix haute</strong>. Chacun joue 7 fois et vole 14 fois.</li>
+            </ol>
+        </div>
+        <div class="actions-tv">
+            <button class="btn-lien" data-action="abandonner">Retour au salon</button>
+            <button class="btn btn-geant" data-action="suivant">Découvrir les thèmes</button>
+        </div>
+    </section>
+
+    <section id="ecranThemes" class="ecran">
+        <div class="entete">
+            <span class="mention tag">Les thèmes</span>
+            <span class="droite mention" id="compteThemes"></span>
+        </div>
+        <div class="scene-themes" id="sceneThemes"></div>
+        <div class="actions-tv">
+            <button class="btn-lien" data-action="abandonner">Retour au salon</button>
+            <button class="btn btn-geant" data-action="suivant" id="btnThemes"></button>
+        </div>
+    </section>
+
+    <section id="ecranGrille" class="ecran">
+        <div class="entete">
+            <span class="mention tag" id="numTour"></span>
+            <span id="titreGrille"></span>
+            <span class="droite"></span>
+            <span class="chrono" id="chronoGrille" hidden></span>
+        </div>
+        <div class="plateau">
+            <div class="grille" id="grille"></div>
+            <div class="cote-droit">
+                <ul class="legende" id="legende"></ul>
+                <ul class="mini-equipes" id="miniEquipes"></ul>
+            </div>
+        </div>
+        <div class="actions-tv">
+            <button class="btn-lien" data-action="abandonner">Retour au salon</button>
+            <button class="btn btn-small" data-action="suivant" id="btnGrille"></button>
+        </div>
+    </section>
+
+    <section id="ecranTour" class="ecran">
+        <div class="entete">
+            <span class="mention tag" id="numCase"></span>
+            <span class="au-tour" id="auTour"></span>
+            <span class="droite"></span>
+            <span class="chrono" id="chronoTour" hidden></span>
+        </div>
+        <div class="carte-tour">
+            <div class="theme-tour" id="themeTour"></div>
+            <h2 class="texte-question" id="texteQuestion"></h2>
+            <div id="corpsTour"></div>
+        </div>
+        <div class="actions-tv">
+            <button class="btn-lien" data-action="abandonner">Retour au salon</button>
+            <button class="btn btn-geant" data-action="suivant" id="btnTour"></button>
+        </div>
+    </section>
+
+    <section id="ecranPoint" class="ecran">
+        <h2 class="grand" id="titrePoint">Où en est-on ?</h2>
+        <p class="sous-titre" id="sousTitrePoint"></p>
+        <span class="tampon dessert" id="dessert" hidden>Pause dessert !</span>
+        <div class="tableau">
+            <div><h3>Les équipes</h3><ol id="listeEquipes"></ol></div>
+            <div><h3>Les joueurs</h3><ol id="listeClassement"></ol></div>
+        </div>
+        <div class="actions-tv">
+            <button class="btn-lien" data-action="abandonner">Retour au salon</button>
+            <button class="btn btn-geant" data-action="suivant">On continue</button>
+        </div>
+    </section>
+
+    <section id="ecranFinEquipes" class="ecran">
+        <h2 class="grand">L'équipe de Noël</h2>
+        <p class="sous-titre">Toute la journée : la somme des points de ses membres</p>
+        <div class="podium" id="podiumEquipes"></div>
+        <div class="actions-tv"><button class="btn btn-geant" data-action="suivant">Voir le podium des joueurs</button></div>
+    </section>
+
+    <section id="ecranFin" class="ecran">
+        <h2 class="grand">Joyeux Noël !</h2>
+        <p class="sous-titre">Les points de toute la journée</p>
+        <div class="podium" id="podium"></div>
+        <ol id="autresFin"></ol>
+        <div class="actions-tv"><button class="btn btn-geant" data-action="suivant">Retour au salon</button></div>
+    </section>
+
+    <div class="confettis" id="confettis" aria-hidden="true"></div>
+
+    <script type="module">
+        import { db, connexion, heureServeur, echapper, lireStockage, ecrireStockage, dossierAttendu, urlPage, gainsDeSoiree, retourAuSalon } from '../hub.js';
+        import { ref, update, get, onValue, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+        import { PRENOMS, EQUIPES, NIVEAUX, pointsVol, DUREE_VOL, DUREE_MEMO, COULEUR_CG, melanger, normaliser, trouverJoueur, tirerEquipes,
+            plusPetiteEquipe, classer, classementEquipes, construireCases, questionDeCase, ordreDesTours, choisirVoleurs, pointsDuTour, ressemble, QUESTIONS_DE_FIN } from './regles.js';
+        import { GRILLE, CULTURE_GENERALE } from './grille.js';
+        import { PALETTE_JOUEURS } from '../hub.js';
+
+        const $ = id => document.getElementById(id);
+        const MON_JEU = 'noel';
+        const PARTIES_PAR_TOUR = 9;
+
+        let uid = null;
+        let code = null;
+        let soiree = {};
+        let etat = null;
+        let joueurs = {};
+        let scores = {};
+        let resultats = {};
+        let secret = {};        // { cases: [{ t, n }…], ordre: [uid…] }
+        let reponses = {};
+        let horsLigneDepuis = {};
+        let qEcoutee = null;
+        let arreterReponses = null;
+        let action = false;
+        let derniereAction = null;
+        let cleEcran = null;
+        let tirageFini = false;
+        let verdict = null;     // { t, joueur: true | false | null, voleurs: { uid: bool } }
+
+        function afficher(id) {
+            document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('actif', e.id === id));
+            $('neige').hidden = !['ecranConfig', 'ecranSalle', 'ecranRegles', 'ecranThemes', 'ecranFinEquipes', 'ecranFin'].includes(id);
+        }
+
+        $('neige').innerHTML = Array.from({ length: 36 }, () => {
+            const t = 5 + Math.random() * 11;
+            return `<i style="left:${Math.random() * 100}%;width:${t}px;height:${t}px;--derive:${Math.round(Math.random() * 120 - 60)}px;animation-duration:${9 + Math.random() * 9}s;animation-delay:-${Math.random() * 18}s"></i>`;
+        }).join('');
+
+        // ---------- Sons ----------
+
+        const son = {
+            actif: lireStockage('carreDAs.son') !== 'non',
+            ctx: null,
+            debloquer() {
+                if (!this.ctx) { try { this.ctx = new AudioContext(); } catch { return; } }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            note(freq, debut, duree, type = 'triangle', volume = 0.12) {
+                if (!this.actif || !this.ctx) return;
+                const t = this.ctx.currentTime + debut;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(volume, t);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+                osc.connect(gain).connect(this.ctx.destination);
+                osc.start(t);
+                osc.stop(t + duree);
+            },
+            arrivee() { this.note(660, 0, 0.12); this.note(990, 0.08, 0.18); },
+            question() { [523, 659, 784].forEach((f, k) => this.note(f, k * 0.08, 0.2)); },
+            reponse() { this.note(880, 0, 0.08, 'square', 0.04); },
+            tic(dernier) { this.note(dernier ? 880 : 1320, 0, 0.06, 'square', 0.05); },
+            roulette() { this.note(700, 0, 0.04, 'square', 0.03); },
+            juste() { [523, 659, 784, 1047].forEach((f, k) => this.note(f, k * 0.07, 0.18)); },
+            rate() { this.note(311, 0, 0.25, 'square', 0.05); this.note(233, 0.18, 0.35, 'square', 0.05); },
+            classement() { [392, 494, 587].forEach((f, k) => this.note(f, k * 0.06, 0.15, 'triangle', 0.08)); },
+            podium(place) { this.note([0, 784, 587, 494][place], 0, 0.35); },
+            fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, k) => this.note(f, k * 0.13, k === 5 ? 0.8 : 0.16)); }
+        };
+
+        function majBoutonSon() {
+            document.querySelectorAll('[data-action="son"]').forEach(b => { b.textContent = son.actif ? 'Son : activé' : 'Son : coupé'; });
+        }
+        majBoutonSon();
+
+        function erreurFatale(message) {
+            afficher('ecranChargement');
+            $('messageChargement').textContent = message;
+        }
+
+        // ---------- Démarrage : la partie de Noël se joue toujours en soirée ----------
+
+        async function demarrer() {
+            try {
+                uid = await connexion();
+            } catch {
+                erreurFatale('Connexion à Firebase impossible. Vérifie internet puis recharge la page.');
+                return;
+            }
+            const c = (new URLSearchParams(location.search).get('soiree') || '').toUpperCase();
+            if (!c) return configHorsSoiree();
+            try {
+                const meta = (await get(ref(db, `parties/${c}/meta`))).val();
+                if (!meta || meta.hote !== uid || !meta.soiree) throw new Error();
+                code = c;
+                const etatSoiree = (await get(ref(db, `parties/${c}/etat`))).val();
+                const dossier = dossierAttendu(etatSoiree);
+                if (dossier === MON_JEU) return ecouter();
+                if (dossier !== 'soiree') return location.replace(urlPage(dossier, 'tv', c));
+                soiree = (await get(ref(db, `parties/${c}/soiree`))).val() || {};
+                joueurs = (await get(ref(db, `parties/${c}/joueurs`))).val() || {};
+                preparerConfig();
+            } catch {
+                erreurFatale('Cette soirée est introuvable. Relance-la depuis le hub.');
+            }
+        }
+
+        function configHorsSoiree() {
+            afficher('ecranConfig');
+            $('config').innerHTML = `<h2>Noël en famille</h2>
+                <p>Cette partie se joue en mode soirée : tout le monde rejoint le salon une seule fois, puis on enchaîne le tirage des équipes, Le Mot commun, Carré d'As et La Grille de Noël.</p>
+                <a class="btn btn-geant" href="../soiree/index.html">Ouvrir le salon</a>`;
+        }
+
+        const styleEquipe = e => e ? `--eq:${e.couleur};--eq-texte:${e.texte};` : '';
+
+        function preparerConfig() {
+            afficher('ecranConfig');
+            $('retourConfig').href = urlPage('soiree', 'tv', code);
+            $('retourConfig').lastChild.textContent = ' Salon';
+            $('badgeSoiree').textContent = `Soirée ${code}`;
+            $('badgeSoiree').hidden = false;
+            const equipes = soiree.equipes;
+            if (!equipes) {
+                $('config').innerHTML = `<h2>1. Le tirage des équipes</h2>
+                    <p>Trois équipes tirées au sort. Ensuite, chaque jeu de la journée rapporte ses vrais points : 1 point par bonne réponse à Carré d'As, et Le Mot commun en mode Le troupeau.</p>
+                    <p>Chacun marque pour soi, et l'équipe additionne les points de ses membres. On finit par La Grille de Noël.</p>
+                    <button class="btn btn-geant" data-config="tirage">Tirer les équipes</button>
+                    <p id="erreurConfig" class="erreur" hidden></p>`;
+                return;
+            }
+            const membres = e => Object.keys(equipes).filter(id => equipes[id] === e && joueurs[id]).map(id => echapper(joueurs[id].pseudo)).join(', ') || '—';
+            $('config').innerHTML = `<h2>La Grille de Noël</h2>
+                <p>63 cases, 7 tours chacun, environ une heure. Les points s'ajoutent à ceux de la journée.</p>
+                <div class="equipes-config">${EQUIPES.map((e, k) => `<div style="${styleEquipe(e)}">${e.nom}<span>${membres(k)}</span></div>`).join('')}</div>
+                <button class="btn btn-geant" data-config="grille">Lancer La Grille</button>
+                <button class="btn-lien" data-config="tirage">Refaire le tirage des équipes</button>
+                <button class="btn-lien" data-config="test">Édition test : de faux mots à la place des questions</button>
+                <p id="erreurConfig" class="erreur" hidden></p>`;
+        }
+
+        $('config').addEventListener('click', async e => {
+            const quoi = e.target.closest('[data-config]')?.dataset.config;
+            if (!quoi) return;
+            if (quoi === 'tirage' && soiree.equipes && !confirm('Refaire le tirage ? Les équipes actuelles seront remplacées.')) return;
+            e.target.disabled = true;
+            try {
+                if (quoi === 'tirage') {
+                    await update(ref(db, `parties/${code}`), { secret: null, prive: null, scores: null, resultats: null, reponses: null, etat: { jeu: MON_JEU, phase: 'salle' } });
+                } else {
+                    await lancerGrille(quoi === 'test');
+                }
+                await ecouter();
+            } catch {
+                $('erreurConfig').textContent = 'Impossible de lancer la partie. Vérifie la connexion puis réessaie.';
+                $('erreurConfig').hidden = false;
+                e.target.disabled = false;
+            }
+        });
+
+        // ---------- Écoute ----------
+
+        async function ecouter() {
+            const base = `parties/${code}`;
+            const [j, s, r, x, so] = await Promise.all(['joueurs', 'scores', 'resultats', 'secret', 'soiree'].map(n => get(ref(db, `${base}/${n}`))));
+            joueurs = j.val() || {};
+            scores = s.val() || {};
+            resultats = r.val() || {};
+            secret = x.val() || {};
+            soiree = so.val() || {};
+            onValue(ref(db, `${base}/secret`), s => { secret = s.val() || {}; rendre(); });
+            onValue(ref(db, `${base}/resultats`), s => { resultats = s.val() || {}; rendre(); });
+            onValue(ref(db, `${base}/scores`), s => { scores = s.val() || {}; rendre(); });
+            onValue(ref(db, `${base}/soiree`), s => { soiree = s.val() || {}; rendre(); });
+            onValue(ref(db, `${base}/joueurs`), s => {
+                joueurs = s.val() || {};
+                Object.entries(joueurs).forEach(([id, j]) => {
+                    if (j.enLigne !== false) delete horsLigneDepuis[id];
+                    else if (!horsLigneDepuis[id]) horsLigneDepuis[id] = Date.now();
+                });
+                rendre();
+            });
+            onValue(ref(db, `${base}/etat`), s => {
+                etat = s.val();
+                if (!etat) { location.replace(urlPage('soiree', 'tv', code)); return; }
+                if (dossierAttendu(etat) !== MON_JEU) { location.replace(urlPage(dossierAttendu(etat), 'tv', code)); return; }
+                suivreReponses();
+                rendre();
+            });
+        }
+
+        function suivreReponses() {
+            const q = etat.phase === 'question' || etat.phase === 'oral' || etat.phase === 'verdict' ? etat.q : null;
+            if (q === qEcoutee) return;
+            if (arreterReponses) arreterReponses();
+            arreterReponses = null;
+            reponses = {};
+            qEcoutee = q;
+            if (q) {
+                arreterReponses = onValue(ref(db, `parties/${code}/reponses/${q}`), s => {
+                    const avant = Object.keys(reponses).length;
+                    reponses = s.val() || {};
+                    if (etat?.phase === 'question' && Object.keys(reponses).length > avant) son.reponse();
+                    rendre();
+                });
+            }
+        }
+
+        function rendre() {
+            if (!etat) return;
+            ({ salle: rendreSalle, tirage: rendreTirage, regles: () => afficher('ecranRegles'), themes: rendreThemes, memo: rendreGrille,
+                choix: rendreGrille, question: rendreTour, oral: rendreTour, verdict: rendreTour,
+                point: rendrePoint, finEquipes: rendreFinEquipes, fin: rendreFin })[etat.phase]?.();
+        }
+
+        const pastille = couleur => `<span class="pastille" style="background:${echapper(couleur)}"></span>`;
+        const joueur = id => joueurs[id] || { pseudo: '?', couleur: '#CDBB94' };
+        const nom = id => echapper(joueur(id).pseudo);
+        const parArrivee = ids => ids.sort((a, b) => (joueur(a).arrive || 0) - (joueur(b).arrive || 0));
+        const equipes = () => soiree.equipes || {};
+        const equipeDe = id => EQUIPES[equipes()[id]];
+        const presents = () => Object.keys(joueurs).filter(id => !horsLigneDepuis[id] || Date.now() - horsLigneDepuis[id] < 10000);
+        const attendre = ms => new Promise(r => setTimeout(r, ms));
+
+        function nouvelleEtape(cle) {
+            if (cle === cleEcran) return false;
+            cleEcran = cle;
+            return true;
+        }
+
+        // ---------- Salle et tirage ----------
+
+        function rendreSalle() {
+            afficher('ecranSalle');
+            const liste = parArrivee(Object.keys(joueurs));
+            $('listeJoueurs').innerHTML = liste.map(id => `<li class="${joueurs[id].enLigne === false ? 'hors-ligne' : ''}">${pastille(joueurs[id].couleur)}${nom(id)}</li>`).join('');
+            $('nbJoueurs').textContent = liste.length === 0 ? "Personne pour l'instant" : liste.length === 1 ? 'Une personne est là' : `${liste.length} personnes sont là`;
+            const absents = PRENOMS.filter(p => !trouverJoueur(joueurs, p));
+            $('annonceSalle').textContent = absents.length ? `On attend encore : ${absents.join(', ')}` : 'Tout le monde est là !';
+            $('btnLancer').disabled = liste.length < 3;
+        }
+
+        async function lancerTirage() {
+            const { equipes, ordre } = tirerEquipes(joueurs);
+            await update(ref(db, `parties/${code}`), { 'resultats/equipes': equipes, 'resultats/tirage': ordre, etat: { jeu: MON_JEU, phase: 'tirage' } });
+        }
+
+        async function rendreTirage() {
+            afficher('ecranTirage');
+            if (!resultats.equipes || !resultats.tirage || !nouvelleEtape('tirage')) return;
+            tirageFini = false;
+            $('btnTirage').hidden = true;
+            const ordre = Object.values(resultats.tirage);
+            const eqs = { ...resultats.equipes };
+            $('colonnes').innerHTML = EQUIPES.map((e, k) => `<div class="colonne carte" style="${styleEquipe(e)}"><h3>${e.nom}</h3><ul class="etiquettes" id="colonne${k}"></ul></div>`).join('');
+            $('roulette').innerHTML = '<span class="nom-tire">Qui avec qui ?</span>';
+            const tampon = (k, classe = '') => `<span class="tampon ${classe}" style="background:${EQUIPES[k].couleur};color:${EQUIPES[k].texte}">${EQUIPES[k].nom}</span>`;
+            const continuer = () => cleEcran === 'tirage';
+            await attendre(1800);
+            for (const id of ordre) {
+                if (!continuer()) return;
+                $('roulette').innerHTML = `<span class="nom-tire neuf">${nom(id)}</span><span id="defile">${tampon(0)}</span>`;
+                const pas = 12 + Math.floor(Math.random() * 3);
+                for (let k = 0; k < pas; k++) {
+                    await attendre(55 + k * k * 1.1);
+                    if (!continuer()) return;
+                    $('defile').innerHTML = tampon((eqs[id] + pas - k) % 3);
+                    son.roulette();
+                }
+                await attendre(230);
+                if (!continuer()) return;
+                $('defile').innerHTML = tampon(eqs[id], 'choisie');
+                $(`colonne${eqs[id]}`).insertAdjacentHTML('beforeend', `<li>${pastille(joueur(id).couleur)}${nom(id)}</li>`);
+                son.arrivee();
+                await attendre(850);
+            }
+            if (!continuer()) return;
+            $('roulette').innerHTML = '<span class="nom-tire neuf">Les équipes sont faites !</span>';
+            son.fanfare();
+            tirageFini = true;
+            $('btnTirage').hidden = false;
+        }
+
+        // Les équipes sont rangées dans la soirée, et la soirée passe au barème « brut » pour toute la journée
+        async function finirTirage() {
+            await update(ref(db, `parties/${code}/soiree`), { equipes: resultats.equipes, bareme: 'brut' });
+            await retourAuSalon(code);
+        }
+
+        // ---------- La Grille : préparation ----------
+
+        // ---------- Édition test : les vrais thèmes, mais des questions et des réponses faites de mots au hasard ----------
+        // Pour voir les écrans et les animations sans rien dévoiler. Le choix est rangé dans « secret » : il survit à un rechargement.
+
+        const MOTS_TEST = ['sapin', 'guirlande', 'bûche', 'renne', 'flocon', 'chocolat', 'lutin', 'traîneau', 'étoile', 'marron',
+            'cheminée', 'clémentine', 'bougie', 'chaussette', 'pain d\'épices', 'houx', 'grelot', 'cadeau', 'neige', 'dinde'];
+        const motsTest = (graine, n) => Array.from({ length: n }, (_, i) => MOTS_TEST[(graine * 7 + i * 13 + graine * i * 3) % MOTS_TEST.length]).join(' ');
+        const GRILLE_TEST = GRILLE.map((p, t) => ({ ...p, questions: p.questions.map(([niveau, passion], n) =>
+            [niveau, passion, `Question test : ${motsTest(t * 6 + n, 7)} ?`, motsTest(t * 6 + n + 50, 2)]) }));
+        const CG_TEST = CULTURE_GENERALE.map(([niveau], n) => [niveau, `Question test : ${motsTest(n + 100, 7)} ?`, motsTest(n + 150, 2)]);
+        const laQuestion = c => secret.test ? questionDeCase(c, GRILLE_TEST, CG_TEST) : questionDeCase(c, GRILLE, CULTURE_GENERALE);
+
+        async function lancerGrille(test = false) {
+            joueurs = (await get(ref(db, `parties/${code}/joueurs`))).val() || {};
+            soiree = (await get(ref(db, `parties/${code}/soiree`))).val() || {};
+            const eqs = {};
+            Object.entries(soiree.equipes || {}).forEach(([id, e]) => { if (joueurs[id]) eqs[id] = e; });
+            // Arrivé après le tirage : il rejoint l'équipe la moins nombreuse
+            parArrivee(Object.keys(joueurs)).forEach(id => { if (eqs[id] === undefined) eqs[id] = plusPetiteEquipe(eqs); });
+            const cases = construireCases(GRILLE, CULTURE_GENERALE);
+            const ordre = ordreDesTours(eqs, cases.length);
+            const scoresInitiaux = Object.fromEntries(Object.keys(eqs).map(id => [id, { total: 0, tours: 0, justes: 0, vols: 0, volsJustes: 0 }]));
+            await update(ref(db, `parties/${code}`), {
+                prive: null, reponses: null, resultats: null,
+                secret: { cases, ordre, test },
+                scores: scoresInitiaux,
+                'soiree/equipes': eqs,
+                'soiree/bareme': 'brut',
+                etat: { jeu: MON_JEU, phase: 'regles' }
+            });
+        }
+
+        // La couleur de chaque thème : celle de la personne si elle joue, sinon une couleur libre de la palette
+        function couleursDesThemes() {
+            const prises = new Set(Object.values(joueurs).map(j => j.couleur));
+            const libres = PALETTE_JOUEURS.map(c => c.hex).filter(h => !prises.has(h));
+            return GRILLE.map(p => {
+                const id = trouverJoueur(joueurs, p.prenom);
+                return id ? joueurs[id].couleur : libres.shift() || '#CDBB94';
+            });
+        }
+
+        function texteSur(hex) {
+            const [r, g, b] = [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16));
+            return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#221C15' : '#F1E7D0';
+        }
+
+        const couleurDe = (t, couleurs) => t === -1 ? COULEUR_CG : couleurs[t];
+        const faites = () => resultats.faites || {};
+        const cases = () => secret.cases || [];
+
+        // Les points de la journée : ceux déjà gagnés dans la soirée, plus ceux de La Grille tant qu'elle n'est pas comptée
+        function pointsDuJour() {
+            const totaux = {};
+            const ids = new Set([...Object.keys(scores), ...Object.keys(soiree.points || {})].filter(id => joueurs[id]));
+            ids.forEach(id => { totaux[id] = (soiree.points?.[id] || 0) + (etat.comptee ? 0 : scores[id]?.total || 0); });
+            return totaux;
+        }
+
+        // ---------- La révélation des thèmes ----------
+        // Une personne à la fois, dans un ordre tiré au hasard : son prénom tombe, puis ses deux passions.
+        // Après la dernière, le récapitulatif, puis la mémorisation.
+        // etat : { phase: 'themes', ordre: [indices de GRILLE], k } — k === ordre.length : le récapitulatif
+
+        function etatThemes(ordre, k) {
+            const p = GRILLE[ordre[k]];
+            return {
+                jeu: MON_JEU, phase: 'themes', ordre, k, etape: String(k),
+                passions: p ? p.passions : null, prenom: p ? p.prenom : null, proprio: p ? trouverJoueur(joueurs, p.prenom) : null
+            };
+        }
+
+        async function themeSuivant() {
+            const { ordre, k } = etat;
+            if (k >= ordre.length) return update(base(), { etat: { jeu: MON_JEU, phase: 'memo', debut: serverTimestamp(), duree: DUREE_MEMO } });
+            await update(base(), { etat: etatThemes(ordre, k + 1) });
+        }
+
+        function rendreThemes() {
+            afficher('ecranThemes');
+            const { ordre = [], k = 0 } = etat;
+            const n = ordre.length;
+            const couleurs = couleursDesThemes();
+            $('btnThemes').textContent = k >= n ? 'Mémoriser la grille' : k === n - 1 ? 'Voir tous les thèmes' : 'Thème suivant';
+            $('compteThemes').textContent = k >= n ? 'Tout le monde' : `${k + 1} / ${n}`;
+            if (!nouvelleEtape(`themes:${etat.etape}`)) return;
+            if (k >= n) {
+                $('sceneThemes').innerHTML = `<p class="qui-est-ce">Toutes les passions de la grille</p>
+                    <ul class="recap-themes" style="width:100%">${GRILLE.map((p, t) => `<li style="--c:${couleurs[t]};--i:${t}"><span class="nom">${echapper(p.prenom)}</span><span class="passions">${echapper(p.passions.join(' · '))}</span></li>`).join('')}
+                    <li class="cg" style="--c:${COULEUR_CG};--i:${GRILLE.length}"><span class="nom">Culture générale</span><span class="passions">Les cases rayées : une pour tout le monde</span></li></ul>`;
+                son.fanfare();
+                return;
+            }
+            const t = ordre[k];
+            const p = GRILLE[t];
+            const id = trouverJoueur(joueurs, p.prenom);
+            const eq = id ? equipeDe(id) : null;
+            const passions = p.passions.map((x, i) => `<span class="passion-carte" style="--d:${0.7 + i * 0.6}s">${echapper(x)}</span>`).join('');
+            $('sceneThemes').innerHTML = `
+                <div class="nom-et-equipe"><span class="nom-revele" style="--c:${couleurs[t]};--c-texte:${texteSur(couleurs[t])}">${echapper(p.prenom)}</span>${eq ? `<span class="equipe" style="${styleEquipe(eq)}">${eq.nom}</span>` : ''}</div>
+                <div class="passions-revel">${passions}</div>`;
+            son.juste();
+        }
+
+        // ---------- La Grille : affichage ----------
+
+        function rendreGrille() {
+            afficher('ecranGrille');
+            const memo = etat.phase === 'memo';
+            const couleurs = couleursDesThemes();
+            const f = faites();
+            const libreCliquable = etat.phase === 'choix';
+            $('grille').innerHTML = cases().map((c, pos) => {
+                const fait = f[pos];
+                const visible = memo || fait;
+                const coul = couleurDe(c.t, couleurs);
+                const style = visible ? `--c:${coul};--c-texte:${texteSur(coul)}` : '';
+                const classes = ['case', visible ? 'coloree' : '', visible && c.t === -1 ? 'cg' : '', fait ? 'faite' : 'libre', libreCliquable && !fait ? 'cliquable' : ''].join(' ');
+                return `<div class="${classes}" style="${style}" data-case="${pos}">${fait ? (fait.juste ? '✓' : '✗') : pos + 1}</div>`;
+            }).join('');
+            const restantes = t => cases().filter((c, pos) => c.t === t && !f[pos]).length;
+            $('legende').innerHTML = [...GRILLE.map((p, t) => ({ t, nom: p.prenom, passions: p.passions.join(' · ') })), { t: -1, nom: 'Culture générale', passions: '' }]
+                .map(x => `<li><span class="carre ${x.t === -1 ? 'cg' : ''}" style="--c:${couleurDe(x.t, couleurs)}"></span><span class="nom">${echapper(x.nom)} <span class="reste">(${restantes(x.t)})</span></span><span class="passions">${echapper(x.passions)}</span></li>`).join('');
+            const totaux = pointsDuJour();
+            $('miniEquipes').innerHTML = classementEquipes(totaux, equipes()).map(s => `<li style="${styleEquipe(EQUIPES[s.e])}"><span>${s.rang}. ${EQUIPES[s.e].nom}</span><span>${s.total}</span></li>`).join('');
+            $('chronoGrille').hidden = !memo;
+            if (memo) {
+                $('numTour').textContent = 'Mémorisez !';
+                $('titreGrille').innerHTML = '<span class="memo-titre">Retenez les couleurs : elles vont disparaître</span>';
+                $('btnGrille').textContent = 'Cacher les couleurs';
+                $('btnGrille').hidden = false;
+            } else {
+                const t = etat.t;
+                $('numTour').textContent = `${secret.test ? 'Test · ' : ''}Question ${t + 1} / ${cases().length}`;
+                $('titreGrille').innerHTML = `<span class="au-tour">${nom(etat.joueur)}, annonce ta case !${equipeDe(etat.joueur) ? `<span class="equipe" style="${styleEquipe(equipeDe(etat.joueur))}">${equipeDe(etat.joueur).nom}</span>` : ''}</span>`;
+                $('btnGrille').hidden = true;
+            }
+            if (nouvelleEtape(`grille:${etat.phase}:${etat.t}`) && !memo) son.question();
+        }
+
+        $('grille').addEventListener('click', e => {
+            const pos = e.target.closest('[data-case]')?.dataset.case;
+            if (pos === undefined || !etat || etat.phase !== 'choix') return;
+            choisirCase(Number(pos));
+        });
+
+        function rendreTour() {
+            afficher('ecranTour');
+            const x = etat;
+            const couleurs = couleursDesThemes();
+            const coul = couleurDe(x.theme, couleurs);
+            $('numCase').textContent = `${secret.test ? 'Test · ' : ''}Case ${x.pos + 1}`;
+            $('auTour').innerHTML = `${nom(x.joueur)}${equipeDe(x.joueur) ? `<span class="equipe" style="${styleEquipe(equipeDe(x.joueur))}">${equipeDe(x.joueur).nom}</span>` : ''}`;
+            $('themeTour').innerHTML = `<span class="mention couleur ${x.theme === -1 ? 'cg' : ''}" style="--c:${coul};--c-texte:${texteSur(coul)}">${echapper(x.theme === -1 ? 'Culture générale' : `Thème de ${x.prenom}`)}${x.passion && x.theme !== -1 ? ` · ${echapper(x.passion)}` : ''}</span>
+                <span class="mention">${NIVEAUX[x.niveau]}</span><span class="mention points">${x.points} ${x.points > 1 ? 'points' : 'point'}</span>`;
+            $('texteQuestion').textContent = x.question;
+            const voleurs = Object.values(x.voleurs || {});
+            if (x.phase === 'question') {
+                $('chronoTour').hidden = false;
+                $('corpsTour').innerHTML = `<p class="consigne">${voleurs.length ? 'Les voleurs écrivent sur leur téléphone. Chut, ' + nom(x.joueur) + ' !' : 'Personne ne peut voler cette fois.'}</p>
+                    <ul class="voleurs" style="margin-top:2vh">${voleurs.map(id => `<li class="${reponses[id] ? 'a-ecrit' : ''}" style="${styleEquipe(equipeDe(id))}">${pastille(joueur(id).couleur)}${nom(id)}<span class="etat-vol">${reponses[id] ? 'a écrit' : 'écrit…'}</span></li>`).join('')}</ul>`;
+                $('btnTour').textContent = 'Arrêter le vol';
+                if (nouvelleEtape(`vol:${x.t}`)) son.question();
+            } else if (x.phase === 'oral') {
+                $('chronoTour').hidden = true;
+                $('corpsTour').innerHTML = `<p class="consigne">À toi, ${nom(x.joueur)} : réponds à voix haute !</p>`;
+                $('btnTour').textContent = 'Voir la réponse';
+                nouvelleEtape(`oral:${x.t}`);
+            } else {
+                $('chronoTour').hidden = true;
+                if (!verdict || verdict.t !== x.t) {
+                    verdict = { t: x.t, joueur: null, voleurs: Object.fromEntries(voleurs.map(id => [id, !!reponses[id] && ressemble(reponses[id].mot, x.reponse)])) };
+                }
+                const boutons = (cible, valeur) => `<div class="boutons-verdict">
+                    <button type="button" data-verdict="${cible}" data-juste="1" aria-pressed="${valeur === true}">Juste</button>
+                    <button type="button" data-verdict="${cible}" data-juste="0" aria-pressed="${valeur === false}">Faux</button></div>`;
+                $('corpsTour').innerHTML = `<div style="display:flex;flex-direction:column;gap:2vh"><span class="tampon grande-reponse">${echapper(x.reponse)}</span>
+                    <ul class="verdicts">
+                        <li style="${styleEquipe(equipeDe(x.joueur))}"><span class="qui-repond"><span>${nom(x.joueur)}</span><span class="role">a répondu à voix haute · ${x.points} ${x.points > 1 ? 'points' : 'point'}</span></span>${boutons('joueur', verdict.joueur)}</li>
+                        ${voleurs.map(id => `<li style="${styleEquipe(equipeDe(id))}"><span class="qui-repond"><span>${nom(id)} <span class="role">· vol : ${verdict.joueur === true ? '1 point' : '2 points'}</span></span>
+                            <span class="tapee ${reponses[id] ? '' : 'vide'}">${reponses[id] ? echapper(reponses[id].mot) : 'Pas de réponse'}</span></span>${reponses[id] ? boutons(id, verdict.voleurs[id]) : ''}</li>`).join('')}
+                    </ul></div>`;
+                $('btnTour').textContent = 'Valider';
+                $('btnTour').disabled = verdict.joueur === null;
+                if (nouvelleEtape(`verdict:${x.t}`)) son.classement();
+            }
+            if (x.phase !== 'verdict') $('btnTour').disabled = false;
+        }
+
+        $('corpsTour').addEventListener('click', e => {
+            const b = e.target.closest('[data-verdict]');
+            if (!b || !verdict || etat.phase !== 'verdict') return;
+            const juste = b.dataset.juste === '1';
+            if (b.dataset.verdict === 'joueur') verdict.joueur = juste;
+            else verdict.voleurs[b.dataset.verdict] = juste;
+            rendreTour();
+        });
+
+        // ---------- La Grille : déroulé ----------
+
+        const base = () => ref(db, `parties/${code}`);
+
+        async function lancerChoix(t) {
+            const id = Object.values(secret.ordre)[t];
+            await update(base(), { reponses: null, etat: { jeu: MON_JEU, phase: 'choix', t, joueur: id, pseudoJoueur: joueur(id).pseudo } });
+        }
+
+        // La case est annoncée à voix haute : on clique dessus sur la TV
+        async function choisirCase(pos) {
+            if (action || etat.phase !== 'choix') return;
+            const c = cases()[pos];
+            if (!c || faites()[pos]) return;
+            action = true;
+            try {
+                const q = laQuestion(c);
+                const proprio = q.prenom ? trouverJoueur(joueurs, q.prenom) : null;
+                const comptes = Object.fromEntries(Object.entries(scores).map(([id, s]) => [id, s.vols || 0]));
+                const restants = {};
+                cases().forEach((x, p) => {
+                    if (faites()[p] || p === pos || x.t === -1) return;
+                    const id = trouverJoueur(joueurs, GRILLE[x.t].prenom);
+                    if (id) restants[id] = (restants[id] || 0) + 1;
+                });
+                const surLui = Object.fromEntries(Object.entries(scores).map(([id, s]) => [id, s.sur?.[etat.joueur] || 0]));
+                const t = etat.t;
+                const voleurs = choisirVoleurs(etat.joueur, equipes(), {
+                    comptes, proprietaire: proprio, presents: presents(), restants, surLui, fin: cases().length - t <= QUESTIONS_DE_FIN
+                });
+                await update(base(), { etat: {
+                    jeu: MON_JEU, phase: 'question', etape: 'vol', q: `v${t}`, t, joueur: etat.joueur, pseudoJoueur: etat.pseudoJoueur,
+                    pos, theme: c.t, prenom: q.prenom || '', passion: q.passion || '', niveau: q.niveau, question: q.question,
+                    points: pointsDuTour(q.niveau, c.t === -1, proprio === etat.joueur),
+                    voleurs, pseudosVoleurs: voleurs.map(id => joueur(id).pseudo),
+                    debut: serverTimestamp(), duree: DUREE_VOL
+                } });
+            } finally {
+                action = false;
+            }
+        }
+
+        async function passerALOral() {
+            if (action || etat.phase !== 'question' || etat.etape !== 'vol') return;
+            action = true;
+            try { await update(ref(db, `parties/${code}/etat`), { phase: 'oral' }); } finally { action = false; }
+        }
+
+        async function montrerReponse() {
+            const q = laQuestion(cases()[etat.pos]);
+            await update(ref(db, `parties/${code}/etat`), { phase: 'verdict', reponse: q.reponse });
+        }
+
+        // Les points du tour et la case jouée, en une seule écriture : si la TV recharge, rien n'est compté deux fois
+        async function validerTour() {
+            if (!verdict || verdict.joueur === null || verdict.t !== etat.t) return;
+            const x = etat;
+            const maj = {};
+            const s = id => scores[id] || { total: 0 };
+            const j = s(x.joueur);
+            const gagne = verdict.joueur ? x.points : 0;
+            maj[`scores/${x.joueur}`] = { ...j, total: (j.total || 0) + gagne, tours: (j.tours || 0) + 1, justes: (j.justes || 0) + (verdict.joueur ? 1 : 0),
+                dernier: { t: x.t, role: 'joueur', juste: verdict.joueur, points: gagne } };
+            Object.values(x.voleurs || {}).forEach(id => {
+                const v = s(id);
+                const juste = !!reponses[id] && !!verdict.voleurs[id];
+                const p = juste ? pointsVol(verdict.joueur) : 0;
+                maj[`scores/${id}`] = { ...v, total: (v.total || 0) + p, vols: (v.vols || 0) + 1, volsJustes: (v.volsJustes || 0) + (juste ? 1 : 0),
+                    sur: { ...(v.sur || {}), [x.joueur]: (v.sur?.[x.joueur] || 0) + 1 },
+                    dernier: { t: x.t, role: 'voleur', juste, points: p, repondu: !!reponses[id] } };
+            });
+            maj[`resultats/faites/${x.pos}`] = { t: x.theme, par: x.joueur, juste: verdict.joueur };
+            const suivant = x.t + 1;
+            if (verdict.joueur) son.juste(); else son.rate();
+            if (suivant >= cases().length) {
+                Object.assign(maj, await finirGrille(maj));
+            } else if (suivant % PARTIES_PAR_TOUR === 0) {
+                maj.etat = { jeu: MON_JEU, phase: 'point', t: suivant };
+            } else {
+                await update(base(), maj);
+                return lancerChoix(suivant);
+            }
+            await update(base(), maj);
+        }
+
+        // Fin : les points de La Grille rejoignent ceux de la journée (barème brut), dans la même écriture
+        async function finirGrille(maj) {
+            const finaux = { ...scores };
+            Object.keys(maj).forEach(k => { if (k.startsWith('scores/')) finaux[k.slice(7)] = maj[k]; });
+            const gains = await gainsDeSoiree(code, finaux, MON_JEU, 'La Grille');
+            const partieSoiree = gains['etat/partieSoiree'];
+            delete gains['etat/partieSoiree'];
+            return { ...gains, etat: { jeu: MON_JEU, phase: 'finEquipes', comptee: true, partieSoiree } };
+        }
+
+        // ---------- Classements ----------
+
+        function lignesScore(liste) {
+            return liste.map((s, k) => {
+                const g = scores[s.id] || {};
+                return `<li class="ligne-score ${s.rang === 1 ? 'premier' : ''}" style="--i:${k};${styleEquipe(equipeDe(s.id))}">
+                    <span class="rang">${s.rang}</span>${pastille(joueur(s.id).couleur)}<span>${nom(s.id)}</span>
+                    <span class="detail">${g.tours !== undefined ? `Grille : ${g.total || 0}` : ''}</span><span>${s.total}</span></li>`;
+            }).join('');
+        }
+
+        const membresDe = s => parArrivee(s.membres.slice()).map(id => `<span style="white-space:nowrap">${nom(id)}</span>`).join(', ');
+
+        function rendrePoint() {
+            afficher('ecranPoint');
+            if (!nouvelleEtape(`point:${etat.t}`)) return;
+            const tour = etat.t / PARTIES_PAR_TOUR;
+            const nbTours = Math.ceil(cases().length / PARTIES_PAR_TOUR);
+            $('sousTitrePoint').textContent = `Après ${tour} ${tour > 1 ? 'tours' : 'tour'} sur ${nbTours} · les points de toute la journée`;
+            // À la moitié (après 4 tours sur 7)
+            $('dessert').hidden = tour !== Math.ceil(nbTours / 2);
+            const totaux = pointsDuJour();
+            $('listeEquipes').innerHTML = classementEquipes(totaux, equipes()).map((s, k) => `<li class="ligne-equipe" style="--i:${k};${styleEquipe(EQUIPES[s.e])}">
+                <span class="haut"><span>${s.rang}. ${EQUIPES[s.e].nom}</span><span>${s.total}</span></span><span class="membres">${membresDe(s)}</span></li>`).join('');
+            $('listeClassement').innerHTML = lignesScore(classer(totaux));
+            son.classement();
+        }
+
+        const DELAIS_PODIUM = { 3: 0.3, 2: 1.5, 1: 3.2 };
+
+        function poserPodium(el, liste, html) {
+            el.innerHTML = [2, 1, 3].map(place => {
+                const s = liste[place - 1];
+                return s ? `<div class="marche marche-${place}" style="--delai:${DELAIS_PODIUM[place]}s;${html(s).style}"><div class="nom">${place === 1 ? '<span class="tampon vainqueur">Bravo !</span>' : ''}${html(s).nom}</div><div class="socle">${s.rang}</div></div>` : '';
+            }).join('');
+            [3, 2].forEach(p => { if (liste[p - 1]) setTimeout(() => son.podium(p), (DELAIS_PODIUM[p] + 0.4) * 1000); });
+            setTimeout(() => { son.fanfare(); lancerConfettis(); }, (DELAIS_PODIUM[1] + 0.4) * 1000);
+        }
+
+        // Les points de La Grille sont écrits dans la soirée en même temps que la fin : on attend qu'ils arrivent
+        const pointsArrives = () => !etat.comptee || !!soiree.parties?.[etat.partieSoiree];
+
+        function rendreFinEquipes() {
+            afficher('ecranFinEquipes');
+            if (!pointsArrives() || !nouvelleEtape('finEquipes')) return;
+            poserPodium($('podiumEquipes'), classementEquipes(pointsDuJour(), equipes()), s => ({
+                style: styleEquipe(EQUIPES[s.e]),
+                nom: `<span class="titre-equipe">${EQUIPES[s.e].nom}</span><span>${membresDe(s)}</span><span>${s.total} pts</span>`
+            }));
+        }
+
+        function rendreFin() {
+            afficher('ecranFin');
+            if (!pointsArrives() || !nouvelleEtape('fin')) return;
+            const liste = classer(pointsDuJour());
+            poserPodium($('podium'), liste, s => ({ style: styleEquipe(equipeDe(s.id)), nom: `${pastille(joueur(s.id).couleur)}<span class="titre-equipe">${nom(s.id)}</span><span>${s.total} pts</span>` }));
+            $('autresFin').innerHTML = lignesScore(liste.slice(3));
+        }
+
+        const AMPOULES = ['#C8401F', '#E3A21A', '#1F6A5C', '#8FC0CF', '#7E3A58', '#2A4A7A'];
+        function lancerConfettis() {
+            const couleurs = [...AMPOULES, '#F1E7D0'];
+            $('confettis').innerHTML = Array.from({ length: 70 }, () => `<i style="left:${Math.random() * 100}%;background:${couleurs[Math.floor(Math.random() * couleurs.length)]};
+                animation-duration:${2.5 + Math.random() * 2.5}s;animation-delay:${Math.random() * 1.5}s;--tour:${Math.round(Math.random() * 1440 - 720)}deg"></i>`).join('');
+        }
+
+        // ---------- Commandes ----------
+
+        async function suivant() {
+            if (!etat || action) return;
+            if (etat.phase === 'tirage' && !tirageFini) return;
+            const cle = `${etat.phase}:${etat.etape || ''}:${etat.t ?? ''}`;
+            if (derniereAction === cle) return;
+            derniereAction = cle;
+            try {
+                if (etat.phase === 'salle') { if (Object.keys(joueurs).length >= 3) await lancerTirage(); else derniereAction = null; }
+                else if (etat.phase === 'tirage') await finirTirage();
+                else if (etat.phase === 'regles') await update(base(), { etat: etatThemes(melanger(GRILLE.map((_, t) => t)), 0) });
+                else if (etat.phase === 'themes') await themeSuivant();
+                else if (etat.phase === 'memo') await lancerChoix(0);
+                else if (etat.phase === 'question' && etat.etape === 'vol') await passerALOral();
+                else if (etat.phase === 'oral') await montrerReponse();
+                else if (etat.phase === 'verdict') { derniereAction = null; await validerTour(); }
+                else if (etat.phase === 'point') await lancerChoix(etat.t);
+                else if (etat.phase === 'finEquipes') await update(ref(db, `parties/${code}/etat`), { phase: 'fin' });
+                else if (etat.phase === 'fin') await retourAuSalon(code);
+                else derniereAction = null;
+            } catch {
+                derniereAction = null;
+            }
+        }
+
+        async function abandonner() {
+            if (etat && !['salle', 'regles', 'themes'].includes(etat.phase) && !confirm('Revenir au salon ? La partie en cours sera perdue.')) return;
+            try { await retourAuSalon(code); } catch { /* réessayer */ }
+        }
+
+        // Chronos : la mémorisation, et le vol (fini quand le temps est écoulé ou quand les voleurs présents ont écrit)
+        let dernierTic = null;
+        function tic() {
+            if (!etat) return;
+            const enVol = etat.phase === 'question' && etat.etape === 'vol';
+            if (etat.phase !== 'memo' && !enVol) return;
+            const reste = etat.debut + etat.duree * 1000 - heureServeur();
+            const secondes = Math.max(0, Math.ceil(reste / 1000));
+            const el = enVol ? $('chronoTour') : $('chronoGrille');
+            el.textContent = secondes;
+            el.classList.toggle('urgent', secondes <= 5);
+            if (secondes <= 5 && secondes > 0 && secondes !== dernierTic) son.tic(secondes === 1);
+            dernierTic = secondes;
+            if (etat.phase === 'memo' && reste <= 0) suivant();
+            if (enVol) {
+                const attendus = Object.values(etat.voleurs || {}).filter(id => presents().includes(id));
+                if (reste <= -1600 || (attendus.length && attendus.every(id => reponses[id])) || !Object.values(etat.voleurs || {}).length) passerALOral().catch(() => {});
+            }
+        }
+        setInterval(tic, 200);
+
+        document.addEventListener('click', e => {
+            const a = e.target.closest('[data-action]')?.dataset.action;
+            if (a === 'suivant') suivant();
+            if (a === 'abandonner') abandonner();
+            if (a === 'son') {
+                son.actif = !son.actif;
+                ecrireStockage('carreDAs.son', son.actif ? null : 'non');
+                majBoutonSon();
+            }
+        });
+
+        document.addEventListener('pointerdown', () => son.debloquer());
+
+        document.addEventListener('keydown', e => {
+            son.debloquer();
+            if (!etat || e.target.closest('button, a, input')) return;
+            if (etat.phase === 'verdict' && verdict && ['j', 'J', 'f', 'F'].includes(e.key)) {
+                verdict.joueur = e.key.toLowerCase() === 'j';
+                return rendreTour();
+            }
+            if (['Enter', ' ', 'ArrowRight'].includes(e.key)) {
+                e.preventDefault();
+                suivant();
+            }
+        });
+
+        demarrer();
+    </script>
+</body>
+</html>

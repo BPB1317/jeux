@@ -1,4 +1,4 @@
-// Game Hub — code partagé par tous les jeux en ligne (Carré d'As, Le Juste Chiffre, Le Mot commun, La Jauge, L'Imposteur, Super nickel) et par le salon de soirée.
+// Game Hub — code partagé par tous les jeux en ligne (Carré d'As, Le Juste Chiffre, Le Mot commun, La Jauge, L'Imposteur, Super nickel, Noël en famille) et par le salon de soirée.
 //
 // Une partie vit dans « parties/CODE » (voir regles.json). Une soirée est une partie qui dure :
 // les joueurs la rejoignent une fois, puis les jeux s'y succèdent. Entre deux jeux, l'état vaut { phase: 'salon' } ;
@@ -100,7 +100,8 @@ export const JEUX = {
     'mot-commun': { titre: 'Le Mot commun', couleur: '#7E3A58', texte: '#F1E7D0', resume: 'Pense comme les autres' },
     'jauge': { titre: 'La Jauge', couleur: '#E3A21A', texte: '#221C15', resume: 'Un indice, une cible à viser' },
     'imposteur': { titre: "L'Imposteur", couleur: '#8FC0CF', texte: '#221C15', resume: 'Démasque celui qui bluffe' },
-    'super-nickel': { titre: 'Super nickel', couleur: '#1F6A5C', texte: '#F1E7D0', resume: "L'histoire du chef Michel Dumas" }
+    'super-nickel': { titre: 'Super nickel', couleur: '#1F6A5C', texte: '#F1E7D0', resume: "L'histoire du chef Michel Dumas" },
+    'noel': { titre: 'Noël en famille', couleur: '#A61E2E', texte: '#F1E7D0', resume: 'Le tirage des équipes, puis La Grille' }
 };
 
 // Clé locale de la TV qui anime une soirée
@@ -130,11 +131,18 @@ export function pointsSoiree(rang, n) {
 
 // Entrées à ajouter à l'écriture qui termine une partie de soirée (même écriture que la phase « fin » :
 // si la TV recharge, les points ne sont jamais comptés deux fois)
+// Une soirée au barème « brut » (la journée de Noël, voir noel/regles.js) compte les points des jeux eux-mêmes,
+// pour que les quiz pèsent plus lourd : 1 point par bonne réponse à Carré d'As, le total des autres jeux.
+export function pointsBruts(jeu, s) {
+    if (jeu === 'carre-d-as') return s.bonnes || 0;
+    return Math.max(0, Math.round(s.total || 0));
+}
+
 export async function gainsDeSoiree(code, scores, jeu, titre) {
     const soiree = (await get(ref(db, `parties/${code}/soiree`))).val() || {};
     const liste = classementAvecRangs(scores);
     const gains = {};
-    liste.forEach(s => { gains[s.id] = pointsSoiree(s.rang, liste.length); });
+    liste.forEach(s => { gains[s.id] = soiree.bareme === 'brut' ? pointsBruts(jeu, scores[s.id]) : pointsSoiree(s.rang, liste.length); });
     const maj = {};
     Object.entries(gains).forEach(([id, pts]) => { maj[`soiree/points/${id}`] = (soiree.points?.[id] || 0) + pts; });
     const n = Object.keys(soiree.parties || {}).length;

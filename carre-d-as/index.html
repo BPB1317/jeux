@@ -1798,6 +1798,7 @@
                     }
                     maj[`scores/${id}`] = {
                         total: (avant.total || 0) + points + bonus,
+                        bonnes: (avant.bonnes || 0) + (juste ? 1 : 0),   // le barème de la journée de Noël
                         serie,
                         dernier: { q: etat.q, repondu: !!r, juste, points: points + bonus, bonus }
                     };

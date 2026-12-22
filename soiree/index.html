@@ -627,7 +627,9 @@
                 }).join('');
             const n = Math.max(liste.length, 2);
             const valeurs = Array.from({ length: Math.min(n, 6) }, (_, k) => pointsSoiree(k + 1, n));
-            $('regleSoiree').textContent = `Points de soirée à chaque partie, ici à ${n} joueurs : ${valeurs.join(', ')}${n > 6 ? '…' : ''} du 1er au dernier. Tout le monde marque.`;
+            $('regleSoiree').textContent = soiree.bareme === 'brut'
+                ? "Journée de Noël : chaque jeu rapporte ses vrais points. Carré d'As : 1 point par bonne réponse. Le Mot commun : en mode Le troupeau."
+                : `Points de soirée à chaque partie, ici à ${n} joueurs : ${valeurs.join(', ')}${n > 6 ? '…' : ''} du 1er au dernier. Tout le monde marque.`;
 
             const parties = Object.values(soiree.parties || {});
             $('nbParties').textContent = parties.length === 0 ? 'Aucune partie jouée' : parties.length === 1 ? '1 partie jouée' : `${parties.length} parties jouées`;

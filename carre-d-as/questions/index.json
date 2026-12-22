@@ -37,7 +37,8 @@
         "theme": "Autres",
         "sujets": [
             { "fichier": "autres/matthieu-morel.json", "titre": "Matthieu Morel" },
-            { "fichier": "autres/vatel.json", "titre": "Bienvenue à Vatel" }
+            { "fichier": "autres/vatel.json", "titre": "Bienvenue à Vatel" },
+            { "fichier": "autres/noel.json", "titre": "Noël en famille" }
         ]
     }
 ]
