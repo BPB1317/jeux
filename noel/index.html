@@ -133,6 +133,27 @@
         .recap-themes .passions { font-weight: 700; color: var(--encre-douce); }
         .recap-themes li.cg { grid-column: 1 / -1; background-image: repeating-linear-gradient(45deg, transparent 0 8px, rgba(34, 28, 21, 0.13) 8px 13px); }
 
+        /* ---------- L'annonce des voleurs ---------- */
+
+        #ecranAnnonce.actif { height: 100vh; gap: clamp(0.8rem, 1.8vh, 1.5rem); }
+        .annonce-vol { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1.2rem, 4vh, 3rem); text-align: center; }
+        .annonce-vol h2 { font-family: var(--police-titre); font-size: clamp(2.4rem, min(5vw, 9vh), 6rem); line-height: 1; animation: pose 0.4s cubic-bezier(.3, 1.6, .5, 1) both; }
+        .annonce-vol .pour { font-weight: 900; font-size: clamp(1.1rem, min(1.8vw, 3vh), 2rem); color: var(--encre-douce); }
+        .voleurs-annonce { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(1.5rem, 4vw, 4rem); }
+        .voleur-carte {
+            display: flex; flex-direction: column; align-items: center; gap: 0.15em;
+            font-family: var(--police-titre); font-size: clamp(2.2rem, min(5vw, 9vh), 5.8rem); line-height: 1;
+            color: var(--eq-texte); background: var(--eq); border: var(--trait) solid var(--encre); box-shadow: var(--ombre-forte);
+            padding: 0.25em 0.7em 0.3em;
+            animation: tombeNom 0.55s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: var(--d);
+        }
+        .voleur-carte:nth-child(1) { transform: rotate(-2deg); }
+        .voleur-carte:nth-child(2) { transform: rotate(2deg); }
+        .voleur-carte .equipe { font-family: var(--police-texte); font-weight: 900; font-size: 0.32em; }
+        .annonce-vol .consigne { font-weight: 900; font-size: clamp(1.2rem, min(2.2vw, 3.6vh), 2.4rem); animation: apparait 0.4s 1.4s both; }
+        .barre-annonce { height: clamp(0.6rem, 1.2vh, 1rem); background: var(--jeu); border: var(--trait-fin) solid var(--encre); transform-origin: left; animation: vide var(--duree, 4s) linear both; }
+        @keyframes vide { to { transform: scaleX(0); } }
+
         /* ---------- La grille ---------- */
 
         .entete { display: flex; align-items: center; gap: 1rem; font-size: clamp(1rem, min(1.6vw, 2.6vh), 1.7rem); }
@@ -305,7 +326,120 @@
         .confettis i { position: absolute; top: -2rem; width: 0.8rem; height: 1.2rem; border: 2px solid var(--encre); animation: confetti linear both; }
         @keyframes confetti { to { transform: translateY(110vh) rotate(var(--tour)); } }
 
+        /* ---------- La tournée : le récit et le ciel de la nuit ---------- */
+
+        #ecranRecit.actif, #ecranManche.actif, #ecranRevel.actif { height: 100vh; gap: clamp(0.8rem, 1.8vh, 1.5rem); }
+        .recit { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 3.5vw, 4rem); align-items: center; }
+        .recit-texte { display: flex; flex-direction: column; gap: clamp(0.8rem, 2vh, 1.6rem); }
+        .recit .lieu { align-self: flex-start; font-size: clamp(1.6rem, min(3.2vw, 5.4vh), 3.6rem); background: var(--jeu); animation: pose 0.5s cubic-bezier(.3, 1.6, .5, 1) both; }
+        .recit .texte {
+            display: flex; flex-direction: column; gap: 0.8em;
+            font-size: clamp(1.2rem, min(2vw, 3.4vh), 2.4rem); font-weight: 700; line-height: 1.35; text-wrap: pretty;
+            background: var(--carton); border: var(--trait) solid var(--encre); box-shadow: var(--ombre-forte); padding: 0.9em 1.1em;
+            animation: apparait 0.6s 0.4s ease-out both;
+        }
+        .carnet { display: flex; flex-direction: column; align-items: center; gap: clamp(0.4rem, 1.2vh, 1rem); min-height: 0; }
+        .heure { font-family: var(--police-titre); font-size: clamp(3rem, min(6.5vw, 11vh), 7.5rem); line-height: 1; color: var(--ocre); text-shadow: 5px 5px 0 var(--encre); text-align: center; }
+        .heure.neuve { animation: pose 0.5s 2.6s cubic-bezier(.3, 1.6, .5, 1) both; }
+        .heure small { display: block; font-family: var(--police-texte); font-weight: 900; font-size: 0.22em; letter-spacing: 0.2em; text-transform: uppercase; color: var(--encre-douce); text-shadow: none; margin-top: 0.3em; }
+        .ciel { display: block; width: 100%; max-height: 52vh; border: var(--trait) solid var(--encre); box-shadow: var(--ombre-forte); }
+        .ciel .route { fill: none; stroke: #5B6B8C; stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; }
+        .ciel .fait { fill: none; stroke: var(--ocre); stroke-width: 4; stroke-linecap: round; }
+        .ciel .fait.neuf { stroke-dasharray: 100; stroke-dashoffset: 100; animation: trace 2.2s 0.6s ease-in-out forwards; }
+        .ciel .escale { stroke: var(--encre); stroke-width: 2.5; fill: var(--carton); }
+        .ciel .escale.passee { fill: var(--ocre); }
+        .ciel .escale.ici { fill: var(--jeu); stroke-width: 3; }
+        .ciel .onde { fill: none; stroke: var(--ocre); stroke-width: 3; animation: onde 1.8s 2.8s ease-out infinite both; transform-box: fill-box; transform-origin: center; }
+        .ciel .nom-escale { font: 400 14px var(--police-titre); fill: var(--carton); opacity: 0.75; }
+        .ciel .nom-escale.ici { font-size: 19px; fill: var(--ocre); opacity: 1; }
+        @keyframes trace { to { stroke-dashoffset: 0; } }
+        @keyframes onde { from { transform: scale(0.6); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+
+        /* ---------- La tournée : les manches ---------- */
+
+        .jauge { height: clamp(0.6rem, 1.1vh, 1rem); background: var(--carton); border: var(--trait-fin) solid var(--encre); }
+        #jaugeManche { height: 100%; background: var(--encre); transform-origin: left; transition: transform 0.2s linear, background-color 0.3s; }
+        #jaugeManche.urgent { background: var(--tomate); }
+        #texteManche { animation: apparait 0.4s ease-out both; }
+        #ecranRevel .texte-question { font-size: clamp(1.3rem, min(2.2vw, 3.7vh), 2.5rem); }
+
+        .choix { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.6rem, 1.2vw, 1.2rem); width: min(80rem, 100%); margin: 0 auto; }
+        .choix li {
+            display: flex; align-items: center; gap: 0.7em;
+            font-weight: 900; font-size: clamp(1.1rem, min(2vw, 3.4vh), 2.2rem); line-height: 1.2;
+            color: var(--coin-texte); background: var(--coin); border: var(--trait) solid var(--encre); box-shadow: var(--ombre);
+            padding: 0.55em 0.8em;
+            animation: apparait 0.4s ease-out both; animation-delay: calc(0.15s + var(--i) * 0.08s);
+            transition: opacity 0.4s, transform 0.4s;
+        }
+        .choix .forme { width: 1.4em; height: 1.4em; flex-shrink: 0; }
+        .choix .libelle { flex: 1; }
+        .choix .qui { display: flex; flex-wrap: wrap; gap: 0.25em; justify-content: flex-end; max-width: 40%; }
+        .choix .qui .pastille { width: 0.85em; height: 0.85em; border-width: 2px; }
+        .choix.revele li:not(.bonne) { opacity: 0.35; transform: scale(0.97); }
+        .choix.revele li.bonne { transform: scale(1.03); box-shadow: var(--ombre-forte); }
+
+        .bas-manche { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+        #joueursManche { list-style: none; display: flex; flex-wrap: wrap; align-content: flex-end; gap: 0.7rem; max-width: 64%; }
+        #joueursManche li {
+            display: flex; align-items: center; gap: 0.45em; font-weight: 900; font-size: clamp(0.95rem, min(1.5vw, 2.5vh), 1.6rem);
+            background: var(--carton); border: var(--trait-fin) dashed var(--encre-douce); padding: 0.25em 0.65em; opacity: 0.45; transition: opacity 0.3s;
+        }
+        #joueursManche li.a-repondu { opacity: 1; border-style: solid; border-color: var(--encre); box-shadow: 4px 4px 0 var(--encre); animation: pose 0.4s cubic-bezier(.3, 1.6, .5, 1) both; }
+        #joueursManche .pastille, #gainsRevel .pastille { width: 1em; height: 1em; }
+        .bas-manche .mini-equipes { min-width: 22%; }
+
+        .corps-revelation { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(0.8rem, 2vh, 1.6rem); }
+        .corps-revelation .grande-reponse { background: var(--jeu); color: var(--carton); }
+        .explication { text-align: center; text-wrap: balance; font-weight: 700; font-size: clamp(1rem, min(1.6vw, 2.7vh), 1.7rem); color: var(--encre-douce); animation: apparait 0.5s 1s ease-out both; }
+        .estimations { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.7rem; width: min(80rem, 100%); margin: 0 auto; }
+        .estimations li {
+            display: grid; grid-template-columns: 1.6em 1fr auto; align-items: center; gap: 0.1em 0.6em;
+            font-weight: 900; font-size: clamp(1rem, min(1.5vw, 2.5vh), 1.6rem);
+            background: var(--carton); border: var(--trait-fin) solid var(--encre); border-left: 0.5em solid var(--eq, var(--encre)); padding: 0.35em 0.7em;
+            animation: apparait 0.4s ease-out both; animation-delay: calc(0.8s + var(--i) * 0.1s);
+        }
+        .estimations li.premier { background: var(--ocre); box-shadow: 4px 4px 0 var(--encre); }
+        .estimations .rang, .estimations .gain { font-family: var(--police-titre); font-weight: 400; }
+        .estimations .detail { grid-column: 2 / -1; font-size: 0.75em; font-weight: 700; color: var(--encre-douce); }
+        .regle-troupeau { align-self: center; font-weight: 900; font-size: clamp(0.95rem, min(1.4vw, 2.4vh), 1.5rem); color: var(--carton); background: var(--encre); padding: 0.3em 0.9em; }
+        .piles { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: clamp(0.8rem, 1.5vw, 1.4rem); width: min(84rem, 100%); margin: 0 auto; }
+        .piles li {
+            display: flex; flex-direction: column; align-items: center; gap: 0.4rem; min-width: 9rem; font-weight: 900;
+            background: var(--carton); border: var(--trait-fin) solid var(--encre);
+            box-shadow: calc(var(--n) * 2px + 2px) calc(var(--n) * 2px + 2px) 0 var(--encre);
+            padding: 0.6em 1em; transform: rotate(var(--penche));
+            animation: pose 0.45s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(0.3s + var(--i) * 0.12s);
+        }
+        .piles li.gagne { background: var(--ocre); }
+        .piles li.seule { opacity: 0.7; }
+        .piles .mot { font-family: var(--police-titre); font-weight: 400; font-size: calc(clamp(1.3rem, min(2vw, 3.4vh), 2.1rem) + var(--n) * 0.25rem); }
+        .piles .qui { display: flex; flex-wrap: wrap; gap: 0.3em; justify-content: center; }
+        .piles .qui .pastille { width: 1em; height: 1em; }
+        .piles .gain { font-size: clamp(0.9rem, min(1.3vw, 2.2vh), 1.4rem); color: var(--sapin); }
+        #gainsRevel { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+        #gainsRevel li {
+            display: flex; align-items: center; gap: 0.4em; font-weight: 900; font-size: clamp(0.9rem, min(1.4vw, 2.4vh), 1.5rem);
+            background: var(--carton); border: var(--trait-fin) solid var(--encre); border-bottom: 0.35em solid var(--eq, var(--encre)); padding: 0.25em 0.6em;
+            animation: apparait 0.4s ease-out both; animation-delay: calc(1.2s + var(--i) * 0.06s);
+        }
+        #gainsRevel li.zero { opacity: 0.45; }
+        #gainsRevel .gain { font-family: var(--police-titre); font-weight: 400; color: var(--sapin); }
+
+        /* Les barres des équipes, au classement */
+        .ligne-equipe .rail { display: block; height: 0.55em; margin: 0.3em 0 0.2em; background: var(--carton); border: var(--trait-fin) solid var(--encre); }
+        .ligne-equipe .rail i { display: block; height: 100%; width: var(--w); background: var(--encre); transform-origin: left; animation: remplit 1s 0.5s cubic-bezier(.3, 1.2, .5, 1) both; }
+        @keyframes remplit { from { transform: scaleX(0); } }
+
+        /* ---------- Pause ---------- */
+
+        .voile-pause { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; background: rgba(34, 28, 21, 0.88); }
+        .voile-pause .tampon { font-size: clamp(3rem, 8vw, 7rem); background: var(--jeu); }
+        .voile-pause .surtitre { color: var(--carton); }
+        body.en-pause *, body.en-pause *::after { animation-play-state: paused !important; }
+
         @media (max-width: 800px) {
+            .recit, .choix { grid-template-columns: 1fr; }
             .tableau, .plateau { grid-template-columns: 1fr; }
             .grille { --cote: calc((100vw - 3rem) / 9.6); }
         }
@@ -349,6 +483,61 @@
         <div class="roulette" id="roulette"></div>
         <div class="colonnes" id="colonnes"></div>
         <div class="actions-tv"><button class="btn btn-geant" data-action="suivant" id="btnTirage" hidden>Retour au salon</button></div>
+    </section>
+
+    <section id="ecranRecit" class="ecran">
+        <div class="entete">
+            <span class="mention tag" id="numEscale"></span>
+            <span class="mention" id="titreEscale"></span>
+        </div>
+        <div class="recit">
+            <div class="recit-texte" id="recitTexte"></div>
+            <div class="carnet">
+                <div class="heure" id="heureEscale"></div>
+                <div id="ciel" style="width:100%"></div>
+            </div>
+        </div>
+        <div class="actions-tv">
+            <button class="btn-lien" data-action="pause">Pause (P)</button>
+            <button class="btn-lien" data-action="abandonner">Retour au salon</button>
+            <button class="btn btn-geant" data-action="suivant" id="btnRecit"></button>
+        </div>
+    </section>
+
+    <section id="ecranManche" class="ecran">
+        <div class="entete">
+            <span class="mention tag" id="numManche"></span>
+            <span class="mention" id="typeManche"></span>
+            <span class="droite mention" id="compteManche"></span>
+            <span class="chrono" id="chronoManche"></span>
+        </div>
+        <div class="jauge"><div id="jaugeManche"></div></div>
+        <h2 class="texte-question" id="texteManche"></h2>
+        <ul class="choix" id="choixManche" hidden></ul>
+        <p class="consigne" id="consigneManche" hidden></p>
+        <span class="regle-troupeau" id="troupeauManche" hidden>Le troupeau : seule la plus grosse pile marque 1 point</span>
+        <div class="bas-manche">
+            <ul id="joueursManche"></ul>
+            <ul class="mini-equipes" id="equipesManche"></ul>
+        </div>
+        <div class="actions-tv">
+            <button class="btn-lien" data-action="pause">Pause (P)</button>
+            <button class="btn btn-small" data-action="suivant">Révéler maintenant</button>
+        </div>
+    </section>
+
+    <section id="ecranRevel" class="ecran">
+        <div class="entete">
+            <span class="mention tag" id="numRevel"></span>
+            <span class="mention" id="typeRevel"></span>
+        </div>
+        <h2 class="texte-question" id="texteRevel"></h2>
+        <div class="corps-revelation" id="corpsRevel"></div>
+        <ul id="gainsRevel"></ul>
+        <div class="actions-tv">
+            <button class="btn-lien" data-action="pause">Pause (P)</button>
+            <button class="btn btn-geant" data-action="suivant" id="btnRevel"></button>
+        </div>
     </section>
 
     <section id="ecranRegles" class="ecran">
@@ -400,6 +589,15 @@
         </div>
     </section>
 
+    <section id="ecranAnnonce" class="ecran">
+        <div class="entete">
+            <span class="mention tag" id="numAnnonce"></span>
+            <span class="au-tour" id="auTourAnnonce"></span>
+        </div>
+        <div class="annonce-vol" id="annonceVol"></div>
+        <div class="barre-annonce" id="barreAnnonce"></div>
+    </section>
+
     <section id="ecranTour" class="ecran">
         <div class="entete">
             <span class="mention tag" id="numCase"></span>
@@ -427,8 +625,9 @@
             <div><h3>Les joueurs</h3><ol id="listeClassement"></ol></div>
         </div>
         <div class="actions-tv">
+            <button class="btn-lien" data-action="pause" id="pausePoint">Pause (P)</button>
             <button class="btn-lien" data-action="abandonner">Retour au salon</button>
-            <button class="btn btn-geant" data-action="suivant">On continue</button>
+            <button class="btn btn-geant" data-action="suivant" id="btnPoint">On continue</button>
         </div>
     </section>
 
@@ -449,17 +648,28 @@
 
     <div class="confettis" id="confettis" aria-hidden="true"></div>
 
+    <div class="voile-pause" id="voilePause" hidden>
+        <span class="tampon">Pause</span>
+        <p class="surtitre">Appuie sur P pour reprendre</p>
+        <button class="btn btn-geant" data-action="pause">Reprendre</button>
+    </div>
+
     <script type="module">
         import { db, connexion, heureServeur, echapper, lireStockage, ecrireStockage, dossierAttendu, urlPage, gainsDeSoiree, retourAuSalon } from '../hub.js';
         import { ref, update, get, onValue, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-        import { PRENOMS, EQUIPES, NIVEAUX, pointsVol, DUREE_VOL, DUREE_MEMO, COULEUR_CG, melanger, normaliser, trouverJoueur, tirerEquipes,
+        import { PRENOMS, EQUIPES, NIVEAUX, pointsVol, DUREE_ANNONCE, DUREE_VOL, DUREE_MEMO, COULEUR_CG, melanger, normaliser, trouverJoueur, tirerEquipes,
             plusPetiteEquipe, classer, classementEquipes, construireCases, questionDeCase, ordreDesTours, choisirVoleurs, pointsDuTour, ressemble, QUESTIONS_DE_FIN } from './regles.js';
         import { GRILLE, CULTURE_GENERALE } from './grille.js';
+        import { ESCALES, CHAPITRES, DUREES, etapes, NB_MANCHES, plusProches } from './tournee.js';
+        import { construirePiles, compter } from '../mot-commun/regles.js';
+        import { COINS, formeSVG } from '../carre-d-as/commun.js';
         import { PALETTE_JOUEURS } from '../hub.js';
 
         const $ = id => document.getElementById(id);
         const MON_JEU = 'noel';
         const PARTIES_PAR_TOUR = 9;
+        const ETAPES = etapes();
+        const NOMS_TYPES = { qcm: 'Quiz', estimation: 'Estimation', mot: 'Le Mot commun' };
 
         let uid = null;
         let code = null;
@@ -481,7 +691,7 @@
 
         function afficher(id) {
             document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('actif', e.id === id));
-            $('neige').hidden = !['ecranConfig', 'ecranSalle', 'ecranRegles', 'ecranThemes', 'ecranFinEquipes', 'ecranFin'].includes(id);
+            $('neige').hidden = !['ecranConfig', 'ecranSalle', 'ecranRegles', 'ecranThemes', 'ecranFinEquipes', 'ecranFin', 'ecranPoint'].includes(id);
         }
 
         $('neige').innerHTML = Array.from({ length: 36 }, () => {
@@ -519,6 +729,9 @@
             juste() { [523, 659, 784, 1047].forEach((f, k) => this.note(f, k * 0.07, 0.18)); },
             rate() { this.note(311, 0, 0.25, 'square', 0.05); this.note(233, 0.18, 0.35, 'square', 0.05); },
             classement() { [392, 494, 587].forEach((f, k) => this.note(f, k * 0.06, 0.15, 'triangle', 0.08)); },
+            // Des grelots : le traîneau repart
+            grelots() { [1568, 1760, 1568, 1976, 1760, 2093].forEach((f, k) => this.note(f, k * 0.09, 0.12, 'sine', 0.05)); },
+            revelation() { [659, 784, 988].forEach((f, k) => this.note(f, k * 0.1, 0.22)); },
             podium(place) { this.note([0, 784, 587, 494][place], 0, 0.35); },
             fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, k) => this.note(f, k * 0.13, k === 5 ? 0.8 : 0.16)); }
         };
@@ -563,7 +776,7 @@
         function configHorsSoiree() {
             afficher('ecranConfig');
             $('config').innerHTML = `<h2>Noël en famille</h2>
-                <p>Cette partie se joue en mode soirée : tout le monde rejoint le salon une seule fois, puis on enchaîne le tirage des équipes, Le Mot commun, Carré d'As et La Grille de Noël.</p>
+                <p>Cette partie se joue en mode soirée : tout le monde rejoint le salon une seule fois, puis on enchaîne le tirage des équipes, la tournée du Père Noël et La Grille de Noël.</p>
                 <a class="btn btn-geant" href="../soiree/index.html">Ouvrir le salon</a>`;
         }
 
@@ -577,31 +790,50 @@
             $('badgeSoiree').hidden = false;
             const equipes = soiree.equipes;
             if (!equipes) {
-                $('config').innerHTML = `<h2>1. Le tirage des équipes</h2>
-                    <p>Trois équipes tirées au sort. Ensuite, chaque jeu de la journée rapporte ses vrais points : 1 point par bonne réponse à Carré d'As, et Le Mot commun en mode Le troupeau.</p>
-                    <p>Chacun marque pour soi, et l'équipe additionne les points de ses membres. On finit par La Grille de Noël.</p>
-                    <button class="btn btn-geant" data-config="tirage">Tirer les équipes</button>
+                $('config').innerHTML = `<h2>La journée de Noël</h2>
+                    <p>Tout s'enchaîne : le tirage des équipes au Pôle Nord, la tournée du Père Noël (${NB_MANCHES} manches, environ 20 minutes), puis La Grille de Noël à l'arrivée (environ une heure).</p>
+                    <p>Chacun marque pour soi, et l'équipe additionne les points de ses membres.</p>
+                    <button class="btn btn-geant" data-config="journee">Commencer la journée de Noël</button>
+                    <button class="btn-lien" data-config="tirage">Faire seulement le tirage des équipes</button>
+                    <button class="btn-lien" data-config="testJournee">Édition test de la journée : de faux mots à la place des récits et des questions</button>
                     <p id="erreurConfig" class="erreur" hidden></p>`;
                 return;
             }
             const membres = e => Object.keys(equipes).filter(id => equipes[id] === e && joueurs[id]).map(id => echapper(joueurs[id].pseudo)).join(', ') || '—';
-            $('config').innerHTML = `<h2>La Grille de Noël</h2>
-                <p>63 cases, 7 tours chacun, environ une heure. Les points s'ajoutent à ceux de la journée.</p>
+            $('config').innerHTML = `<h2>La journée de Noël</h2>
+                <p>Tout s'enchaîne : le tirage des équipes, la tournée du Père Noël (${NB_MANCHES} manches, environ 20 minutes), puis La Grille de Noël (environ une heure).</p>
+                <button class="btn btn-geant" data-config="journee">Commencer la journée de Noël</button>
+                <p>Équipes actuelles :</p>
                 <div class="equipes-config">${EQUIPES.map((e, k) => `<div style="${styleEquipe(e)}">${e.nom}<span>${membres(k)}</span></div>`).join('')}</div>
-                <button class="btn btn-geant" data-config="grille">Lancer La Grille</button>
-                <button class="btn-lien" data-config="tirage">Refaire le tirage des équipes</button>
-                <button class="btn-lien" data-config="test">Édition test : de faux mots à la place des questions</button>
+                <button class="btn-lien" data-config="grille">Lancer directement La Grille, avec ces équipes</button>
+                <button class="btn-lien" data-config="tirage">Refaire seulement le tirage des équipes</button>
+                <button class="btn-lien" data-config="testJournee">Édition test de la journée : de faux mots à la place des récits et des questions</button>
+                <button class="btn-lien" data-config="test">Édition test de La Grille seule</button>
                 <p id="erreurConfig" class="erreur" hidden></p>`;
+        }
+
+        // La journée part de zéro : nouvelles équipes au tirage, points de la soirée remis à zéro
+        async function lancerJournee(test) {
+            await update(ref(db, `parties/${code}`), {
+                secret: null, prive: null, scores: null, resultats: null, reponses: null,
+                'soiree/equipes': null, 'soiree/points': null, 'soiree/parties': null,
+                etat: { jeu: MON_JEU, phase: 'salle', tournee: true, test }
+            });
         }
 
         $('config').addEventListener('click', async e => {
             const quoi = e.target.closest('[data-config]')?.dataset.config;
             if (!quoi) return;
             if (quoi === 'tirage' && soiree.equipes && !confirm('Refaire le tirage ? Les équipes actuelles seront remplacées.')) return;
+            const dejaJoue = soiree.equipes || Object.keys(soiree.points || {}).length;
+            if ((quoi === 'journee' || quoi === 'testJournee') && dejaJoue
+                && !confirm('Commencer la journée ? Les équipes seront tirées à nouveau et les points de la soirée remis à zéro.')) return;
             e.target.disabled = true;
             try {
                 if (quoi === 'tirage') {
                     await update(ref(db, `parties/${code}`), { secret: null, prive: null, scores: null, resultats: null, reponses: null, etat: { jeu: MON_JEU, phase: 'salle' } });
+                } else if (quoi === 'journee' || quoi === 'testJournee') {
+                    await lancerJournee(quoi === 'testJournee');
                 } else {
                     await lancerGrille(quoi === 'test');
                 }
@@ -661,10 +893,17 @@
             }
         }
 
+        let cleSuite = null;
         function rendre() {
             if (!etat) return;
+            // Nouvel écran : l'enchaînement automatique de l'écran précédent est annulé
+            const cle = `${etat.phase}:${etat.i ?? ''}:${etat.t ?? ''}:${etat.etape || ''}`;
+            if (cle !== cleSuite) { cleSuite = cle; programmerSuite(null); }
+            rendrePause();
+            const question = etat.etape === 'manche' ? rendreManche : rendreTour;
             ({ salle: rendreSalle, tirage: rendreTirage, regles: () => afficher('ecranRegles'), themes: rendreThemes, memo: rendreGrille,
-                choix: rendreGrille, question: rendreTour, oral: rendreTour, verdict: rendreTour,
+                choix: rendreGrille, annonce: rendreAnnonce, question, oral: rendreTour, verdict: rendreTour,
+                recit: rendreRecit, revelation: rendreRevelation, classement: rendrePoint,
                 point: rendrePoint, finEquipes: rendreFinEquipes, fin: rendreFin })[etat.phase]?.();
         }
 
@@ -693,11 +932,12 @@
             const absents = PRENOMS.filter(p => !trouverJoueur(joueurs, p));
             $('annonceSalle').textContent = absents.length ? `On attend encore : ${absents.join(', ')}` : 'Tout le monde est là !';
             $('btnLancer').disabled = liste.length < 3;
+            $('btnLancer').textContent = etat.tournee ? `${etat.test ? 'Test · ' : ''}Commencer la tournée` : 'Tirer les équipes au sort';
         }
 
-        async function lancerTirage() {
+        async function lancerTirage(commun = {}) {
             const { equipes, ordre } = tirerEquipes(joueurs);
-            await update(ref(db, `parties/${code}`), { 'resultats/equipes': equipes, 'resultats/tirage': ordre, etat: { jeu: MON_JEU, phase: 'tirage' } });
+            await update(ref(db, `parties/${code}`), { 'resultats/equipes': equipes, 'resultats/tirage': ordre, etat: { jeu: MON_JEU, ...commun, phase: 'tirage' } });
         }
 
         async function rendreTirage() {
@@ -734,12 +974,15 @@
             son.fanfare();
             tirageFini = true;
             $('btnTirage').hidden = false;
+            $('btnTirage').textContent = etat.tournee ? 'Suite de la tournée' : 'Retour au salon';
+            if (etat.tournee) relancerDecompte($('btnTirage'), 8000);
         }
 
         // Les équipes sont rangées dans la soirée, et la soirée passe au barème « brut » pour toute la journée
         async function finirTirage() {
             await update(ref(db, `parties/${code}/soiree`), { equipes: resultats.equipes, bareme: 'brut' });
-            await retourAuSalon(code);
+            if (etat.tournee) await allerA(etat.i + 1);
+            else await retourAuSalon(code);
         }
 
         // ---------- La Grille : préparation ----------
@@ -755,7 +998,8 @@
         const CG_TEST = CULTURE_GENERALE.map(([niveau], n) => [niveau, `Question test : ${motsTest(n + 100, 7)} ?`, motsTest(n + 150, 2)]);
         const laQuestion = c => secret.test ? questionDeCase(c, GRILLE_TEST, CG_TEST) : questionDeCase(c, GRILLE, CULTURE_GENERALE);
 
-        async function lancerGrille(test = false) {
+        // « extra » : d'autres écritures à faire en même temps (les points de la tournée, à l'arrivée)
+        async function lancerGrille(test = false, extra = {}) {
             joueurs = (await get(ref(db, `parties/${code}/joueurs`))).val() || {};
             soiree = (await get(ref(db, `parties/${code}/soiree`))).val() || {};
             const eqs = {};
@@ -766,6 +1010,7 @@
             const ordre = ordreDesTours(eqs, cases.length);
             const scoresInitiaux = Object.fromEntries(Object.keys(eqs).map(id => [id, { total: 0, tours: 0, justes: 0, vols: 0, volsJustes: 0 }]));
             await update(ref(db, `parties/${code}`), {
+                ...extra,
                 prive: null, reponses: null, resultats: null,
                 secret: { cases, ordre, test },
                 scores: scoresInitiaux,
@@ -797,7 +1042,7 @@
         // Les points de la journée : ceux déjà gagnés dans la soirée, plus ceux de La Grille tant qu'elle n'est pas comptée
         function pointsDuJour() {
             const totaux = {};
-            const ids = new Set([...Object.keys(scores), ...Object.keys(soiree.points || {})].filter(id => joueurs[id]));
+            const ids = new Set([...Object.keys(scores), ...Object.keys(soiree.points || {}), ...Object.keys(soiree.equipes || {})].filter(id => joueurs[id]));
             ids.forEach(id => { totaux[id] = (soiree.points?.[id] || 0) + (etat.comptee ? 0 : scores[id]?.total || 0); });
             return totaux;
         }
@@ -971,16 +1216,50 @@
                 const voleurs = choisirVoleurs(etat.joueur, equipes(), {
                     comptes, proprietaire: proprio, presents: presents(), restants, surLui, fin: cases().length - t <= QUESTIONS_DE_FIN
                 });
-                await update(base(), { etat: {
-                    jeu: MON_JEU, phase: 'question', etape: 'vol', q: `v${t}`, t, joueur: etat.joueur, pseudoJoueur: etat.pseudoJoueur,
-                    pos, theme: c.t, prenom: q.prenom || '', passion: q.passion || '', niveau: q.niveau, question: q.question,
+                // D'abord l'annonce des voleurs, sans la question ; s'il n'y a personne pour voler, on passe directement à la question
+                const commun = {
+                    jeu: MON_JEU, q: `v${t}`, t, joueur: etat.joueur, pseudoJoueur: etat.pseudoJoueur,
+                    pos, theme: c.t, prenom: q.prenom || '', passion: q.passion || '', niveau: q.niveau,
                     points: pointsDuTour(q.niveau, c.t === -1, proprio === etat.joueur),
                     voleurs, pseudosVoleurs: voleurs.map(id => joueur(id).pseudo),
-                    debut: serverTimestamp(), duree: DUREE_VOL
-                } });
+                    debut: serverTimestamp()
+                };
+                await update(base(), { etat: voleurs.length
+                    ? { ...commun, phase: 'annonce', etape: 'annonce', duree: DUREE_ANNONCE }
+                    : { ...commun, phase: 'question', etape: 'vol', question: q.question, duree: DUREE_VOL } });
             } finally {
                 action = false;
             }
+        }
+
+        // Fin de l'annonce : la question arrive sur la TV et chez les voleurs, et le chrono du vol démarre
+        async function lancerVol() {
+            if (action || etat.phase !== 'annonce') return;
+            action = true;
+            try {
+                const q = laQuestion(cases()[etat.pos]);
+                await update(ref(db, `parties/${code}/etat`), { phase: 'question', etape: 'vol', question: q.question, debut: serverTimestamp(), duree: DUREE_VOL });
+            } finally { action = false; }
+        }
+
+        function rendreAnnonce() {
+            afficher('ecranAnnonce');
+            const x = etat;
+            $('numAnnonce').textContent = `${secret.test ? 'Test · ' : ''}Case ${x.pos + 1}`;
+            $('auTourAnnonce').innerHTML = `${nom(x.joueur)}${equipeDe(x.joueur) ? `<span class="equipe" style="${styleEquipe(equipeDe(x.joueur))}">${equipeDe(x.joueur).nom}</span>` : ''}`;
+            if (!nouvelleEtape(`annonce:${x.t}`)) return;
+            const voleurs = Object.values(x.voleurs || {});
+            $('annonceVol').innerHTML = `
+                <h2>Qui vole ?</h2>
+                <div class="voleurs-annonce">${voleurs.map((id, k) => `<span class="voleur-carte" style="${styleEquipe(equipeDe(id))};--d:${0.5 + k * 0.45}s">${nom(id)}${equipeDe(id) ? `<span class="equipe">${equipeDe(id).nom}</span>` : ''}</span>`).join('')}</div>
+                <p class="consigne">Prenez vos téléphones : la question arrive !</p>`;
+            const barre = $('barreAnnonce');
+            barre.style.setProperty('--duree', `${Math.max(0.5, (x.debut + x.duree * 1000 - heureServeur()) / 1000)}s`);
+            barre.style.animation = 'none';
+            barre.offsetWidth;
+            barre.style.animation = '';
+            son.question();
+            voleurs.forEach((_, k) => setTimeout(() => son.arrivee(), (500 + k * 450)));
         }
 
         async function passerALOral() {
@@ -1036,6 +1315,325 @@
             return { ...gains, etat: { jeu: MON_JEU, phase: 'finEquipes', comptee: true, partieSoiree } };
         }
 
+        // ---------- La tournée du Père Noël ----------
+        // etat : { tournee: true, i (étape du déroulé), test, escale, lieu, heure, phase: recit | tirage | question (etape 'manche') | revelation | classement }
+        // Une manche met dans etat ce qu'il faut aux téléphones (type, question, choix) : ils n'ouvrent pas tournee.js.
+
+        // Édition test : de faux mots à la place des récits et des questions (les escales et les heures restent)
+        const recitDe = i => {
+            const textes = ETAPES[i].recit.texte;
+            return etat?.test ? textes.map((p, k) => `Récit test : ${motsTest(i * 3 + k + 600, Math.max(6, Math.round(p.length / 9)))}.`) : textes;
+        };
+        function mancheDe(i) {
+            const m = ETAPES[i].manche;
+            if (!etat?.test) return m;
+            const n = ETAPES[i].n;
+            if (m.type === 'qcm') return { type: 'qcm', question: `Question test : ${motsTest(n + 200, 7)} ?`, choix: [0, 1, 2, 3].map(k => motsTest(n * 4 + k + 300, 2)), bonne: n % 4 };
+            if (m.type === 'estimation') return { type: 'estimation', question: `Estimation test : ${motsTest(n + 400, 6)} ?`, reponse: 1900 + (n * 37) % 120, annee: true };
+            return { type: 'mot', question: `Mot test : ${motsTest(n + 500, 5)}` };
+        }
+
+        const escaleDe = i => CHAPITRES[ETAPES[i].c].escale;
+        const NB_ESCALES = ESCALES.length - 2;
+        const nomEscale = e => e === 0 ? 'Le départ' : e === ESCALES.length - 1 ? "L'arrivée" : `Escale ${e} / ${NB_ESCALES}`;
+        const formaterReponse = (m, v) => m.annee ? String(v) : Number(v).toLocaleString('fr-FR');
+
+        async function allerA(i) {
+            const e = ETAPES[i];
+            if (!e) return;
+            const esc = ESCALES[escaleDe(i)];
+            const commun = { jeu: MON_JEU, tournee: true, test: !!etat.test, i, escale: escaleDe(i), lieu: esc.lieu, heure: esc.heure };
+            if (e.type === 'tirage') return lancerTirage(commun);
+            if (e.type === 'grille') return versLaGrille();
+            if (e.type === 'manche') {
+                const m = mancheDe(i);
+                return update(base(), { reponses: null, etat: {
+                    ...commun, phase: 'question', etape: 'manche', q: `m${e.n}`, n: e.n, nb: NB_MANCHES,
+                    type: m.type, question: m.question, choix: m.choix || null, annee: !!m.annee,
+                    debut: serverTimestamp(), duree: DUREES[m.type]
+                } });
+            }
+            return update(base(), { etat: { ...commun, phase: e.type } });
+        }
+
+        // Arrivée à la maison : les points de la tournée rejoignent la journée, dans la même écriture que le lancement de La Grille
+        async function versLaGrille() {
+            const gains = await gainsDeSoiree(code, scores, MON_JEU, 'La tournée du Père Noël');
+            delete gains['etat/partieSoiree'];
+            await lancerGrille(!!etat.test, gains);
+        }
+
+        // ----- Le ciel de la nuit : les escales, la route déjà faite, et le traîneau qui file vers la nouvelle escale -----
+
+        const trajet = (a, b) => {
+            const p = ESCALES[a], q = ESCALES[b];
+            return `M${p.x},${p.y} Q${(p.x + q.x) / 2},${Math.min(p.y, q.y) - 45} ${q.x},${q.y}`;
+        };
+        const ETOILES = [[40, 30, 1.6], [110, 60, 1.2], [170, 22, 2], [260, 40, 1.3], [330, 16, 1.8], [400, 52, 1.2], [470, 24, 2], [600, 60, 1.4], [520, 120, 1.2],
+            [60, 100, 1.5], [300, 110, 1], [210, 230, 1.3], [430, 240, 1.6], [590, 230, 1.1], [140, 190, 1.2], [360, 200, 1.4], [20, 160, 1], [250, 90, 1.1]];
+        const TRAINEAU = `<g transform="translate(-24 -26)">
+            <path d="M0 18 L36 18 Q46 18 46 8" fill="none" stroke="#E3A21A" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M6 16 L8 4 L34 4 L32 16 Z" fill="#A61E2E" stroke="#221C15" stroke-width="2.5"/>
+            <rect x="14" y="-4" width="10" height="9" fill="#1F6A5C" stroke="#221C15" stroke-width="2"/></g>`;
+
+        function svgCiel(ici, avant) {
+            const bouge = avant !== null && avant !== ici;
+            let route = '', fait = '', points = '', noms = '';
+            for (let a = 1; a < ESCALES.length; a++) {
+                const d = trajet(a - 1, a);
+                if (a <= ici) fait += `<path class="fait ${bouge && a === ici ? 'neuf' : ''}" ${bouge && a === ici ? 'pathLength="100"' : ''} d="${d}"/>`;
+                else route += `<path class="route" d="${d}"/>`;
+            }
+            ESCALES.forEach((p, a) => {
+                const classe = a < ici ? 'passee' : a === ici ? 'ici' : '';
+                if (a === ici) points += `<circle class="onde" cx="${p.x}" cy="${p.y}" r="10"/>`;
+                points += `<circle class="escale ${classe}" cx="${p.x}" cy="${p.y}" r="${a === ici ? 10 : 6}"/>`;
+                noms += `<text class="nom-escale ${a === ici ? 'ici' : ''}" x="${p.x}" y="${p.y + (a === ici ? 30 : 24)}" text-anchor="middle">${echapper(p.court)}</text>`;
+            });
+            const traineau = bouge
+                ? `<g id="traineau" style="opacity:0">${TRAINEAU}<animateMotion id="vol" dur="2.2s" begin="indefinite" fill="freeze" path="${trajet(avant, ici)}" calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.55 1"/></g>`
+                : `<g transform="translate(${ESCALES[ici].x} ${ESCALES[ici].y})">${TRAINEAU}</g>`;
+            return `<svg class="ciel" viewBox="-20 0 640 260" aria-hidden="true">
+                <rect x="-20" width="640" height="260" fill="#16233F"/>
+                <g fill="#F1E7D0">${ETOILES.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+                <circle cx="560" cy="34" r="20" fill="#F1E7D0"/><circle cx="570" cy="28" r="18" fill="#16233F"/>
+                ${route}${fait}${points}${noms}${traineau}
+            </svg>`;
+        }
+
+        // L'escale d'où l'on vient : celle du chapitre précédent, seulement au premier récit d'un chapitre
+        const escaleAvant = i => ETAPES[i].premier && ETAPES[i].c > 0 ? CHAPITRES[ETAPES[i].c - 1].escale : null;
+        const moment = e => e < 6 ? 'Soir du 24 décembre' : e < ESCALES.length - 1 ? 'Nuit de Noël' : 'Matin de Noël';
+
+        // Le temps de lire à voix haute : environ 15 caractères par seconde, jamais moins de 9 s
+        const tempsDeLecture = textes => Math.min(40000, Math.max(9000, textes.join(' ').length * 65 + 4000));
+        const TEXTES_BOUTON = { manche: 'À vos téléphones', tirage: 'Le tirage au sort', grille: 'La Grille de Noël', recit: 'Suite', classement: 'Le classement' };
+
+        function rendreRecit() {
+            afficher('ecranRecit');
+            const e = ETAPES[etat.i];
+            if (!e || !nouvelleEtape(`recit:${etat.i}`)) return;
+            const ici = escaleDe(etat.i);
+            const avant = escaleAvant(etat.i);
+            const esc = ESCALES[ici];
+            const textes = recitDe(etat.i);
+            $('numEscale').textContent = `${etat.test ? 'Test · ' : ''}${nomEscale(ici)}`;
+            $('titreEscale').textContent = 'La tournée du Père Noël';
+            $('recitTexte').innerHTML = `<span class="tampon lieu">${echapper(esc.lieu)}</span>
+                <div class="texte">${textes.map(p => `<p>${echapper(p)}</p>`).join('')}</div>`;
+            const bouge = avant !== null && avant !== ici;
+            $('heureEscale').className = `heure ${bouge ? 'neuve' : ''}`;
+            $('heureEscale').innerHTML = `${echapper(esc.heure)}<small>${moment(ici)}</small>`;
+            $('ciel').innerHTML = svgCiel(ici, avant);
+            if (bouge) {
+                setTimeout(() => {
+                    if (!$('vol')) return;
+                    $('traineau').style.opacity = 1;
+                    $('vol').beginElement();
+                }, 600);
+                son.grelots();
+            } else {
+                son.revelation();
+            }
+            $('btnRecit').textContent = TEXTES_BOUTON[ETAPES[etat.i + 1]?.type] || 'Suite';
+            relancerDecompte($('btnRecit'), tempsDeLecture(textes) + (bouge ? 2000 : 0));
+        }
+
+        // ----- Les manches -----
+
+        function htmlChoix(m, derniers) {
+            return m.choix.map((texte, k) => {
+                const qui = derniers ? derniers.filter(d => d.choix === k).map(d => d.id) : [];
+                return `<li class="${derniers && k === m.bonne ? 'bonne' : ''}" style="--i:${k};--coin:${COINS[k].couleur};--coin-texte:${COINS[k].texte}">
+                    ${formeSVG(k)}<span class="libelle">${echapper(texte)}</span>
+                    ${derniers ? `<span class="qui">${parArrivee(qui).map(id => pastille(joueur(id).couleur)).join('')}</span>` : ''}</li>`;
+            }).join('');
+        }
+
+        const miniEquipes = () => classementEquipes(pointsDuJour(), equipes())
+            .map(s => `<li style="${styleEquipe(EQUIPES[s.e])}"><span>${s.rang}. ${EQUIPES[s.e].nom}</span><span>${s.total}</span></li>`).join('');
+
+        function rendreManche() {
+            afficher('ecranManche');
+            const x = etat;
+            const ids = parArrivee(Object.keys(joueurs));
+            const nb = ids.filter(id => reponses[id]).length;
+            $('compteManche').textContent = `${nb} / ${ids.length} ${nb > 1 ? 'réponses' : 'réponse'}`;
+            $('joueursManche').innerHTML = ids.map(id => `<li class="${reponses[id] ? 'a-repondu' : ''}">${pastille(joueurs[id].couleur)}${nom(id)}</li>`).join('');
+            $('equipesManche').innerHTML = miniEquipes();
+            if (!nouvelleEtape(`manche:${x.q}`)) return;
+            $('numManche').textContent = `${x.test ? 'Test · ' : ''}Manche ${x.n} / ${x.nb}`;
+            $('typeManche').textContent = `${NOMS_TYPES[x.type]} · ${ESCALES[x.escale].court}`;
+            $('texteManche').textContent = x.question;
+            $('texteManche').style.animation = 'none';
+            $('texteManche').offsetWidth;
+            $('texteManche').style.animation = '';
+            $('choixManche').hidden = x.type !== 'qcm';
+            if (x.type === 'qcm') $('choixManche').innerHTML = htmlChoix({ choix: Object.values(x.choix || {}) }, null);
+            $('consigneManche').hidden = x.type === 'qcm';
+            $('consigneManche').textContent = x.type === 'mot' ? 'Écris le mot que la majorité va écrire' : 'Réponse : une année. Le plus proche marque 1 point';
+            $('troupeauManche').hidden = x.type !== 'mot';
+            son.question();
+            dernierTic = null;
+            tic();
+        }
+
+        // Calcule les points et révèle la réponse en une seule écriture : si la TV recharge, rien n'est compté deux fois
+        let revelationEnCours = false;
+        async function reveler() {
+            if (revelationEnCours || !etat || etat.phase !== 'question' || etat.etape !== 'manche' || etat.pauseDepuis) return;
+            revelationEnCours = true;
+            try {
+                const m = mancheDe(etat.i);
+                const lues = (await get(ref(db, `parties/${code}/reponses/${etat.q}`))).val() || {};
+                if (etat.phase !== 'question') return;
+                const reps = {};
+                Object.entries(lues).forEach(([id, r]) => { if (joueurs[id]) reps[id] = r; });
+                const res = { type: m.type };
+                const dernier = {};
+                let solution = '';
+                if (m.type === 'qcm') {
+                    res.bonne = m.bonne;
+                    solution = m.choix[m.bonne];
+                    Object.entries(reps).forEach(([id, r]) => {
+                        const juste = r.choix === m.bonne;
+                        dernier[id] = { repondu: true, choix: r.choix, juste, points: juste ? 1 : 0 };
+                    });
+                } else if (m.type === 'estimation') {
+                    res.reponse = m.reponse;
+                    solution = formaterReponse(m, m.reponse);
+                    const valeurs = Object.fromEntries(Object.entries(reps).map(([id, r]) => [id, r.valeur]));
+                    const gagnants = plusProches(valeurs, m.reponse);
+                    Object.entries(valeurs).forEach(([id, v]) => {
+                        if (!Number.isFinite(v)) return;
+                        const juste = gagnants.includes(id);
+                        dernier[id] = { repondu: true, valeur: v, ecart: Math.abs(v - m.reponse), juste, points: juste ? 1 : 0 };
+                    });
+                } else {
+                    const piles = construirePiles(reps);
+                    const { gainsPiles } = compter(piles, 'troupeau');
+                    res.piles = piles.map((p, k) => ({ mot: p.mot, joueurs: p.joueurs, gain: gainsPiles[k] }));
+                    piles.forEach((p, k) => p.joueurs.forEach(id => {
+                        dernier[id] = { repondu: true, mot: p.mot, memes: p.joueurs.length - 1, juste: gainsPiles[k] > 0, points: gainsPiles[k] };
+                    }));
+                    const gagnante = res.piles.find(p => p.gain > 0);
+                    solution = gagnante ? gagnante.mot : '';
+                }
+                const maj = {};
+                Object.keys(joueurs).forEach(id => {
+                    const d = dernier[id] || { repondu: false, juste: false, points: 0 };
+                    maj[`scores/${id}`] = { total: (scores[id]?.total || 0) + d.points, dernier: { q: etat.q, ...d } };
+                });
+                maj[`resultats/${etat.q}`] = res;
+                maj['etat/phase'] = 'revelation';
+                maj['etat/solution'] = solution;
+                await update(base(), maj);
+            } finally {
+                revelationEnCours = false;
+            }
+        }
+
+        const DELAIS_REVELATION = { qcm: 8000, estimation: 11000, mot: 11000 };
+
+        function rendreRevelation() {
+            afficher('ecranRevel');
+            const e = ETAPES[etat.i];
+            const res = resultats[etat.q];
+            if (!e || !res) return;
+            // Scores et résultats sont écrits ensemble, mais peuvent arriver l'un après l'autre : on attend les deux
+            if (Object.keys(joueurs).length && !Object.values(scores).some(s => s.dernier?.q === etat.q)) return;
+            if (!nouvelleEtape(`revel:${etat.q}`)) return;
+            const m = mancheDe(etat.i);
+            $('numRevel').textContent = `${etat.test ? 'Test · ' : ''}Manche ${e.n} / ${NB_MANCHES}`;
+            $('typeRevel').textContent = `${NOMS_TYPES[m.type]} · ${ESCALES[escaleDe(etat.i)].court}`;
+            $('texteRevel').textContent = m.question;
+            const derniers = Object.entries(scores).filter(([id, s]) => s.dernier?.q === etat.q && joueurs[id]).map(([id, s]) => ({ id, ...s.dernier }));
+            let corps = '';
+            if (m.type === 'qcm') {
+                corps = `<ul class="choix revele">${htmlChoix(m, derniers)}</ul>`;
+            } else if (m.type === 'estimation') {
+                const liste = derniers.filter(d => d.repondu).sort((a, b) => a.ecart - b.ecart);
+                liste.forEach((p, k) => { p.rang = k > 0 && p.ecart === liste[k - 1].ecart ? liste[k - 1].rang : k + 1; });
+                corps = `<span class="tampon grande-reponse">${echapper(formaterReponse(m, m.reponse))}</span>
+                    <ul class="estimations">${liste.map((p, k) => `<li class="${p.points ? 'premier' : ''}" style="--i:${k};${styleEquipe(equipeDe(p.id))}">
+                        <span class="rang">${p.rang}</span><span>${pastille(joueur(p.id).couleur)} ${nom(p.id)}</span><span class="gain">${p.points ? '+1' : ''}</span>
+                        <span class="detail">${echapper(formaterReponse(m, p.valeur))} · ${p.ecart === 0 ? 'pile !' : `${p.ecart} ${m.annee ? (p.ecart > 1 ? 'ans' : 'an') : ''} d'écart`}</span>
+                    </li>`).join('')}</ul>`;
+                if (!liste.length) corps += '<p class="explication">Personne n\'a répondu.</p>';
+            } else {
+                const piles = res.piles || [];
+                corps = piles.length ? `<ul class="piles">${piles.map((p, k) => {
+                    const ids = parArrivee((p.joueurs || []).filter(id => joueurs[id]));
+                    return `<li class="${p.gain ? 'gagne' : ids.length < 2 ? 'seule' : ''}" style="--i:${k};--n:${Math.min(ids.length, 6)};--penche:${[-2, 1.5, -1, 2, 0.5][k % 5]}deg">
+                        <span class="mot">${echapper(p.mot)}</span><span class="qui">${ids.map(id => pastille(joueur(id).couleur)).join('')}</span>
+                        <span class="gain">${p.gain ? '+1 chacun' : ids.length < 2 ? 'tout seul' : '0'}</span></li>`;
+                }).join('')}</ul>${piles.some(p => p.gain) ? '' : '<p class="explication">Pas de plus grosse pile : personne ne marque.</p>'}`
+                    : '<p class="explication">Personne n\'a rien écrit.</p>';
+            }
+            if (m.explication) corps += `<p class="explication">${echapper(m.explication)}</p>`;
+            $('corpsRevel').innerHTML = corps;
+            $('gainsRevel').hidden = m.type === 'estimation';
+            $('gainsRevel').innerHTML = derniers.sort((a, b) => b.points - a.points || (joueur(a.id).arrive || 0) - (joueur(b.id).arrive || 0))
+                .map((d, k) => `<li class="${d.points ? '' : 'zero'}" style="--i:${k};${styleEquipe(equipeDe(d.id))}">${pastille(joueur(d.id).couleur)}${nom(d.id)}<span class="gain">+${d.points}</span></li>`).join('');
+            const suivante = ETAPES[etat.i + 1];
+            $('btnRevel').textContent = suivante?.type === 'classement' ? 'Le classement' : suivante?.type === 'manche' ? 'Manche suivante' : 'On repart';
+            relancerDecompte($('btnRevel'), DELAIS_REVELATION[m.type] + (m.explication ? 3000 : 0));
+            son.revelation();
+        }
+
+        // ----- Enchaînements automatiques : un compte à rebours sur le bouton, qu'on peut devancer d'un clic -----
+
+        const DELAI_CLASSEMENT = 13000;
+        let echeanceSuite = null;
+        let dernierTicSuite = Date.now();
+
+        function programmerSuite(delai) {
+            echeanceSuite = delai ? Date.now() + delai : null;
+            if (!delai) document.querySelectorAll('.btn.decompte').forEach(b => b.classList.remove('decompte'));
+        }
+
+        function relancerDecompte(bouton, delai) {
+            bouton.classList.remove('decompte');
+            programmerSuite(delai);
+            if (!delai) return;
+            bouton.style.setProperty('--delai', `${delai}ms`);
+            bouton.offsetWidth;
+            bouton.classList.add('decompte');
+        }
+
+        function ticSuite() {
+            const maintenant = Date.now();
+            if (etat?.pauseDepuis && echeanceSuite) echeanceSuite += maintenant - dernierTicSuite;
+            dernierTicSuite = maintenant;
+            if (echeanceSuite && maintenant >= echeanceSuite && etat && !etat.pauseDepuis) {
+                echeanceSuite = null;
+                suivant();
+            }
+        }
+        setInterval(ticSuite, 200);
+
+        // ----- Pause (touche P) : le chrono, les comptes à rebours et les animations s'arrêtent -----
+
+        const enPausable = () => !!etat && (['recit', 'revelation', 'classement'].includes(etat.phase) || (etat.phase === 'question' && etat.etape === 'manche'));
+
+        async function basculerPause() {
+            if (!enPausable()) return;
+            const refEtat = ref(db, `parties/${code}/etat`);
+            if (!etat.pauseDepuis) return update(refEtat, { pauseDepuis: serverTimestamp() });
+            const duree = Math.max(0, heureServeur() - etat.pauseDepuis);
+            const maj = { pauseDepuis: null };
+            // Le chrono et la règle Firebase (qui borne l'heure des réponses) repartent d'où ils en étaient
+            if (etat.phase === 'question') maj.debut = etat.debut + duree;
+            await update(refEtat, maj);
+        }
+
+        function rendrePause() {
+            const enPause = enPausable() && !!etat.pauseDepuis;
+            document.body.classList.toggle('en-pause', enPause);
+            $('voilePause').hidden = !enPause;
+            $('pausePoint').hidden = etat.phase !== 'classement';
+        }
+
         // ---------- Classements ----------
 
         function lignesScore(liste) {
@@ -1049,17 +1647,35 @@
 
         const membresDe = s => parArrivee(s.membres.slice()).map(id => `<span style="white-space:nowrap">${nom(id)}</span>`).join(', ');
 
+        // Le point de la journée : pendant La Grille (phase « point », tous les 9 tours) et pendant la tournée (phase « classement »)
         function rendrePoint() {
             afficher('ecranPoint');
-            if (!nouvelleEtape(`point:${etat.t}`)) return;
-            const tour = etat.t / PARTIES_PAR_TOUR;
-            const nbTours = Math.ceil(cases().length / PARTIES_PAR_TOUR);
-            $('sousTitrePoint').textContent = `Après ${tour} ${tour > 1 ? 'tours' : 'tour'} sur ${nbTours} · les points de toute la journée`;
-            // À la moitié (après 4 tours sur 7)
-            $('dessert').hidden = tour !== Math.ceil(nbTours / 2);
+            const tournee = etat.phase === 'classement';
+            if (!nouvelleEtape(tournee ? `classement:${etat.i}` : `point:${etat.t}`)) return;
+            if (tournee) {
+                const ici = escaleDe(etat.i);
+                $('titrePoint').textContent = 'Où en sont les lutins ?';
+                $('sousTitrePoint').textContent = `${etat.test ? 'Test · ' : ''}Fin de l'escale ${ici} / ${NB_ESCALES} · ${ESCALES[ici].lieu}, ${ESCALES[ici].heure}`;
+                $('dessert').hidden = true;
+                const reste = ETAPES.slice(etat.i + 1).some(x => x.type === 'manche');
+                $('btnPoint').textContent = reste ? 'Escale suivante' : 'Rentrer à la maison';
+                relancerDecompte($('btnPoint'), DELAI_CLASSEMENT);
+            } else {
+                const tour = etat.t / PARTIES_PAR_TOUR;
+                const nbTours = Math.ceil(cases().length / PARTIES_PAR_TOUR);
+                $('titrePoint').textContent = 'Où en est-on ?';
+                $('sousTitrePoint').textContent = `Après ${tour} ${tour > 1 ? 'tours' : 'tour'} sur ${nbTours} · les points de toute la journée`;
+                // À la moitié (après 4 tours sur 7)
+                $('dessert').hidden = tour !== Math.ceil(nbTours / 2);
+                $('btnPoint').textContent = 'On continue';
+                relancerDecompte($('btnPoint'), null);
+            }
             const totaux = pointsDuJour();
-            $('listeEquipes').innerHTML = classementEquipes(totaux, equipes()).map((s, k) => `<li class="ligne-equipe" style="--i:${k};${styleEquipe(EQUIPES[s.e])}">
-                <span class="haut"><span>${s.rang}. ${EQUIPES[s.e].nom}</span><span>${s.total}</span></span><span class="membres">${membresDe(s)}</span></li>`).join('');
+            const lesEquipes = classementEquipes(totaux, equipes());
+            const max = Math.max(1, ...lesEquipes.map(s => s.total));
+            $('listeEquipes').innerHTML = lesEquipes.map((s, k) => `<li class="ligne-equipe" style="--i:${k};${styleEquipe(EQUIPES[s.e])}">
+                <span class="haut"><span>${s.rang}. ${EQUIPES[s.e].nom}</span><span>${s.total}</span></span>
+                <span class="rail"><i style="--w:${Math.round(s.total / max * 100)}%"></i></span><span class="membres">${membresDe(s)}</span></li>`).join('');
             $('listeClassement').innerHTML = lignesScore(classer(totaux));
             son.classement();
         }
@@ -1105,17 +1721,24 @@
         // ---------- Commandes ----------
 
         async function suivant() {
-            if (!etat || action) return;
+            if (!etat || action || etat.pauseDepuis) return;
             if (etat.phase === 'tirage' && !tirageFini) return;
-            const cle = `${etat.phase}:${etat.etape || ''}:${etat.t ?? ''}`;
+            const cle = `${etat.phase}:${etat.etape || ''}:${etat.t ?? ''}:${etat.i ?? ''}`;
             if (derniereAction === cle) return;
             derniereAction = cle;
             try {
-                if (etat.phase === 'salle') { if (Object.keys(joueurs).length >= 3) await lancerTirage(); else derniereAction = null; }
+                if (etat.phase === 'salle') {
+                    if (Object.keys(joueurs).length < 3) derniereAction = null;
+                    else if (etat.tournee) await allerA(0);
+                    else await lancerTirage();
+                }
                 else if (etat.phase === 'tirage') await finirTirage();
+                else if (['recit', 'revelation', 'classement'].includes(etat.phase)) await allerA(etat.i + 1);
+                else if (etat.phase === 'question' && etat.etape === 'manche') { derniereAction = null; await reveler(); }
                 else if (etat.phase === 'regles') await update(base(), { etat: etatThemes(melanger(GRILLE.map((_, t) => t)), 0) });
                 else if (etat.phase === 'themes') await themeSuivant();
                 else if (etat.phase === 'memo') await lancerChoix(0);
+                else if (etat.phase === 'annonce') { derniereAction = null; await lancerVol(); }
                 else if (etat.phase === 'question' && etat.etape === 'vol') await passerALOral();
                 else if (etat.phase === 'oral') await montrerReponse();
                 else if (etat.phase === 'verdict') { derniereAction = null; await validerTour(); }
@@ -1137,6 +1760,11 @@
         let dernierTic = null;
         function tic() {
             if (!etat) return;
+            if (etat.phase === 'question' && etat.etape === 'manche') return ticManche();
+            if (etat.phase === 'annonce') {
+                if (heureServeur() >= etat.debut + etat.duree * 1000) lancerVol().catch(() => {});
+                return;
+            }
             const enVol = etat.phase === 'question' && etat.etape === 'vol';
             if (etat.phase !== 'memo' && !enVol) return;
             const reste = etat.debut + etat.duree * 1000 - heureServeur();
@@ -1154,10 +1782,30 @@
         }
         setInterval(tic, 200);
 
+        // Manche de la tournée : révélée à la fin du temps, ou dès que tous les joueurs présents ont répondu
+        function ticManche() {
+            const reste = etat.debut + etat.duree * 1000 - (etat.pauseDepuis || heureServeur());
+            const secondes = Math.max(0, Math.ceil(reste / 1000));
+            const urgent = secondes <= 5;
+            $('chronoManche').textContent = secondes;
+            $('chronoManche').classList.toggle('urgent', urgent);
+            $('jaugeManche').classList.toggle('urgent', urgent);
+            $('jaugeManche').style.transform = `scaleX(${Math.min(Math.max(reste / (etat.duree * 1000), 0), 1)})`;
+            if (urgent && secondes > 0 && secondes !== dernierTic && !etat.pauseDepuis) son.tic(secondes === 1);
+            dernierTic = secondes;
+            const ici = presents();
+            const tousOntRepondu = ici.length > 0 && ici.every(id => reponses[id]);
+            // Une réponse envoyée à la dernière seconde est acceptée jusqu'à 1,5 s après le chrono (règles Firebase) : on l'attend
+            if (!etat.pauseDepuis && (reste <= -1600 || tousOntRepondu)) reveler().catch(() => {});
+        }
+
         document.addEventListener('click', e => {
             const a = e.target.closest('[data-action]')?.dataset.action;
+            // Le bouton cliqué rend le focus : les touches (Entrée, P) restent pour l'animateur
+            if (a) e.target.closest('button')?.blur();
             if (a === 'suivant') suivant();
             if (a === 'abandonner') abandonner();
+            if (a === 'pause') basculerPause().catch(() => {});
             if (a === 'son') {
                 son.actif = !son.actif;
                 ecrireStockage('carreDAs.son', son.actif ? null : 'non');
@@ -1169,7 +1817,9 @@
 
         document.addEventListener('keydown', e => {
             son.debloquer();
-            if (!etat || e.target.closest('button, a, input')) return;
+            if (!etat) return;
+            if (e.key === 'p' || e.key === 'P') return basculerPause().catch(() => {});
+            if (e.target.closest('button, a, input')) return;
             if (etat.phase === 'verdict' && verdict && ['j', 'J', 'f', 'F'].includes(e.key)) {
                 verdict.joueur = e.key.toLowerCase() === 'j';
                 return rendreTour();

@@ -50,7 +50,7 @@
 
         .envoye {
             max-width: 100%; font-family: var(--police-titre); font-size: clamp(1.5rem, 8vw, 2.4rem); line-height: 1.1; overflow-wrap: anywhere;
-            background: var(--carton); border: var(--trait) solid var(--encre); box-shadow: var(--ombre-forte); padding: 0.4em 0.7em; transform: rotate(-3deg);
+            color: var(--encre); background: var(--carton); border: var(--trait) solid var(--encre); box-shadow: var(--ombre-forte); padding: 0.4em 0.7em; transform: rotate(-3deg);
         }
         .grand-message { font-size: 2.3rem; }
         .tampon.equipe { font-size: 1.9rem; color: var(--eq-texte); background: var(--eq); }
@@ -64,6 +64,44 @@
         .passion-tel:nth-child(2) { animation-delay: 0.6s; transform: rotate(1.5deg); }
         .passion-tel:nth-child(1) { transform: rotate(-2deg); }
         @keyframes apparait { from { transform: translateY(0.5em); opacity: 0; } }
+
+        /* ---------- La tournée : répondre aux manches ---------- */
+
+        #ecranSaisie.actif { height: 100dvh; gap: 0.7rem; overflow: hidden; }
+        .zone { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+        .zone[hidden] { display: none; }
+        #boutons { justify-content: flex-end; }
+        #boutons button {
+            flex: 1; max-height: 6.5rem; display: flex; align-items: center; gap: 0.8rem; text-align: left;
+            font-family: var(--police-texte); font-weight: 900; font-size: 1.1rem; line-height: 1.2;
+            color: var(--coin-texte); background: var(--coin); border: var(--trait) solid var(--encre); border-radius: var(--rayon);
+            box-shadow: 4px 4px 0 var(--encre); padding: 0.4em 0.8em; cursor: pointer; touch-action: manipulation;
+        }
+        #boutons button:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--encre); }
+        #boutons .forme { width: 2rem; height: 2rem; flex-shrink: 0; }
+        .affichage {
+            align-self: center; display: flex; align-items: baseline; justify-content: center; gap: 0.4rem; max-width: 100%; min-width: 70%; margin-top: auto;
+            background: var(--carton); border: var(--trait) solid var(--encre); box-shadow: var(--ombre); padding: 0.35em 0.6em;
+        }
+        #valeurSaisie { font-family: var(--police-titre); font-size: clamp(2rem, 12vw, 3.2rem); line-height: 1.05; white-space: nowrap; }
+        #valeurSaisie.vide { color: var(--filet); }
+        .pave { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: min(4rem, calc((100dvh - 19rem) / 5)); gap: 0.55rem; margin-top: auto; }
+        .pave button {
+            font-family: var(--police-titre); font-size: 1.7rem; color: var(--encre); background: var(--carton);
+            border: var(--trait-fin) solid var(--encre); border-radius: var(--rayon); box-shadow: 3px 3px 0 var(--encre); cursor: pointer; touch-action: manipulation;
+        }
+        .pave button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--encre); }
+        .pave .touche-texte { font-family: var(--police-texte); font-weight: 900; font-size: 1rem; }
+        .pave .valider { grid-column: 1 / -1; color: var(--carton); background: var(--jeu); border-width: var(--trait); box-shadow: var(--ombre); }
+        #formMot { justify-content: center; }
+        #champMot {
+            width: 100%; font-family: var(--police-titre); font-size: clamp(1.6rem, 8vw, 2.2rem); color: var(--encre);
+            background: var(--carton); border: var(--trait) solid var(--encre); border-radius: 0; padding: 0.4em 0.5em; user-select: text;
+        }
+        #champMot::placeholder { color: var(--filet); }
+        .envoye .forme { display: block; width: 4.5rem; height: 4.5rem; }
+        .envoye.coin { color: var(--coin-texte); background: var(--coin); }
+        .lieu-tel { font-size: 1.8rem; background: var(--jeu); }
     </style>
 </head>
 <body>
@@ -96,7 +134,7 @@
         <div class="centre">
             <div class="carte-joueur" id="carteJoueur"></div>
             <p class="grand-message">Joyeux Noël !</p>
-            <p class="detail">Garde l'œil sur la TV : les équipes vont être tirées au sort.</p>
+            <p class="detail" id="detailAttente">Garde l'œil sur la TV : les équipes vont être tirées au sort.</p>
         </div>
         <button class="btn-lien" id="btnQuitter">Quitter la partie</button>
     </section>
@@ -112,6 +150,21 @@
         </form>
     </section>
 
+    <section id="ecranSaisie" class="ecran">
+        <div class="bandeau"><span class="qui"></span><span class="droite chrono-tel" id="chronoSaisie"></span></div>
+        <p class="question-tel" id="questionSaisie"></p>
+        <div class="zone" id="boutons" hidden></div>
+        <div class="zone" id="zoneNombre" hidden>
+            <div class="affichage" id="affichage"><span id="valeurSaisie" class="vide">0</span></div>
+            <div class="pave" id="pave"></div>
+        </div>
+        <form class="zone" id="formMot" autocomplete="off" hidden>
+            <input type="text" id="champMot" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="send" placeholder="Un mot">
+            <p class="astuce">Pas besoin d'être original : écris le mot que la majorité va écrire.</p>
+            <button type="submit" class="btn btn-geant">Valider</button>
+        </form>
+    </section>
+
     <section id="ecranInfo" class="ecran">
         <div class="bandeau qui"></div>
         <div class="centre" id="info"></div>
@@ -122,6 +175,7 @@
             brancherRejoindre, signalerPresence, quitter, garderEcranAllume, dossierAttendu, urlPage } from '../hub.js';
         import { ref, set, get, onValue, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
         import { PRENOMS, EQUIPES, NIVEAUX, LONGUEUR_REPONSE, classer, classementEquipes } from './regles.js';
+        import { COINS, formeSVG } from '../carre-d-as/commun.js';
 
         const $ = id => document.getElementById(id);
         const MON_JEU = 'noel';
@@ -138,6 +192,7 @@
         let refusQ = null;
         let afficherFormulaire = null;
         let qVol = null;
+        let aVibre = null;
 
         function afficher(id) {
             document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('actif', e.id === id));
@@ -280,8 +335,25 @@
             rendreBandeaux();
             const voleurs = Object.values(etat.voleurs || {});
             const noms = Object.values(etat.pseudosVoleurs || {}).map(echapper).join(' et ');
-            if (etat.phase === 'salle') {
+            if (etat.pauseDepuis && ['recit', 'question', 'revelation', 'classement'].includes(etat.phase)) {
+                info('', `<p class="grand-message">Pause</p><p class="detail">La partie reprend dans un instant.</p>`);
+            } else if (etat.phase === 'salle') {
                 afficher('ecranAttente');
+                $('detailAttente').textContent = etat.tournee ? 'Garde l\'œil sur la TV : la tournée du Père Noël va commencer.' : 'Garde l\'œil sur la TV : les équipes vont être tirées au sort.';
+            } else if (etat.phase === 'recit') {
+                const e = etat.escale;
+                info('', `<p class="surtitre">${e === 0 ? 'Le départ' : e === 11 ? "L'arrivée" : `Escale ${e} / 10`}</p>
+                    <span class="tampon lieu-tel">${echapper(etat.lieu || '')} · ${echapper(etat.heure || '')}</span>
+                    <p class="grand-message">Les yeux sur la TV</p>`);
+            } else if (etat.phase === 'question' && etat.etape === 'manche') {
+                if (refusQ === etat.q) info('rate', `<p class="grand-message">Trop tard</p><p class="detail">Ta réponse est arrivée après la fin du chrono.</p>`);
+                else if (maReponse === undefined) return;
+                else if (maReponse) info('', `${htmlEnvoye(maReponse)}<p class="grand-message">C'est noté</p><p class="detail">Regarde la TV.</p>`);
+                else rendreSaisie();
+            } else if (etat.phase === 'revelation') {
+                rendreResultat();
+            } else if (etat.phase === 'classement') {
+                info('', htmlClassement('Où en sont les lutins ?'));
             } else if (etat.phase === 'tirage') {
                 info('', `<p class="grand-message">Le sort va parler</p><p class="detail">Regarde la TV : les équipes sont en train de se former.</p>`);
             } else if (etat.phase === 'regles') {
@@ -296,6 +368,15 @@
                 info('', `<p class="grand-message">Mémorise !</p><p class="detail">Les couleurs de la TV vont disparaître. Retiens où sont les thèmes que tu connais.</p>`);
             } else if (etat.phase === 'choix') {
                 info('', `${htmlDernier()}<p class="grand-message">${etat.joueur === uid ? 'À toi !' : `Au tour de ${echapper(etat.pseudoJoueur)}`}</p><p class="detail">${etat.joueur === uid ? 'Annonce ta case à voix haute.' : 'Choix de la case en cours.'}</p>`);
+            } else if (etat.phase === 'annonce') {
+                if (voleurs.includes(uid)) {
+                    if (aVibre !== etat.q) { aVibre = etat.q; vibrer([120, 60, 120, 60, 200]); }
+                    info('juste', `<p class="surtitre">Question de ${echapper(etat.pseudoJoueur)}</p><p class="tres-grand">À toi de voler !</p><p class="detail">La question arrive dans un instant : tu auras 15 secondes pour écrire ta réponse.</p>`);
+                } else if (etat.joueur === uid) {
+                    info('', `<p class="grand-message">Chut !</p><p class="detail">${noms} vont tenter de voler ta question.</p>`);
+                } else {
+                    info('', `<p class="surtitre">Qui vole ?</p><p class="grand-message">${noms}</p><p class="detail">Ils tentent de voler la question de ${echapper(etat.pseudoJoueur)}.</p>`);
+                }
             } else if (etat.phase === 'question' && etat.etape === 'vol') {
                 if (voleurs.includes(uid)) {
                     if (refusQ === etat.q) info('rate', `<p class="grand-message">Trop tard</p><p class="detail">Ta réponse est arrivée après la fin du chrono.</p>`);
@@ -322,6 +403,125 @@
             }
         }
 
+
+        // ---------- La tournée : répondre à une manche ----------
+        // Tout ce qu'il faut est dans etat (type, question, choix) : le téléphone n'ouvre pas tournee.js
+
+        let saisie = '';
+        let qSaisie = null;
+        const formaterValeur = v => etat.annee ? String(v) : Number(v).toLocaleString('fr-FR');
+
+        function htmlEnvoye(r) {
+            if (etat.type === 'qcm' && COINS[r.choix]) {
+                const k = r.choix;
+                return `<div class="envoye coin" style="--coin:${COINS[k].couleur};--coin-texte:${COINS[k].texte}">${formeSVG(k)}</div>
+                    <p class="detail">${echapper(Object.values(etat.choix || {})[k] || '')}</p>`;
+            }
+            if (etat.type === 'estimation') return `<div class="envoye">${echapper(formaterValeur(r.valeur))}</div>`;
+            return `<div class="envoye">${echapper(r.mot)}</div>`;
+        }
+
+        function rendreSaisie() {
+            const etaitVisible = $('ecranSaisie').classList.contains('actif');
+            const nouvelle = qSaisie !== etat.q;
+            if (nouvelle) {
+                qSaisie = etat.q;
+                saisie = '';
+                vibrer(80);
+                $('questionSaisie').textContent = etat.question;
+                $('boutons').hidden = etat.type !== 'qcm';
+                $('zoneNombre').hidden = etat.type !== 'estimation';
+                $('formMot').hidden = etat.type !== 'mot';
+                if (etat.type === 'qcm') {
+                    $('boutons').innerHTML = Object.values(etat.choix || {}).map((texte, k) =>
+                        `<button type="button" data-choix="${k}" style="--coin:${COINS[k].couleur};--coin-texte:${COINS[k].texte}">${formeSVG(k)}<span>${echapper(texte)}</span></button>`).join('');
+                } else if (etat.type === 'estimation') {
+                    $('pave').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-touche="${n}">${n}</button>`).join('')
+                        + '<button type="button" class="touche-texte" data-touche="effacer">Effacer</button><button type="button" data-touche="0">0</button>'
+                        + '<button type="button" class="touche-texte" data-touche="retour" aria-label="Effacer le dernier chiffre">⌫</button>'
+                        + '<button type="button" class="valider" data-touche="valider">Valider</button>';
+                    majAffichage();
+                } else {
+                    $('champMot').value = '';
+                }
+            }
+            afficher('ecranSaisie');
+            if (etat.type === 'mot' && (!etaitVisible || nouvelle)) setTimeout(() => $('champMot').focus(), 50);
+            ticSaisie();
+        }
+
+        function secouer(el) {
+            el.classList.remove('secoue');
+            el.offsetWidth;
+            el.classList.add('secoue');
+        }
+
+        $('boutons').addEventListener('click', e => {
+            const b = e.target.closest('[data-choix]');
+            if (b) envoyer({ choix: Number(b.dataset.choix) });
+        });
+
+        function majAffichage() {
+            $('valeurSaisie').classList.toggle('vide', !saisie);
+            $('valeurSaisie').textContent = saisie ? formaterValeur(Number(saisie)) : '0';
+        }
+
+        $('pave').addEventListener('click', e => {
+            const touche = e.target.closest('[data-touche]')?.dataset.touche;
+            if (!touche || !etat || etat.phase !== 'question' || maReponse) return;
+            vibrer(15);
+            if (/^\d$/.test(touche)) {
+                if (saisie === '0') saisie = '';
+                if (saisie.length < (etat.annee ? 4 : 9)) saisie += touche;
+            } else if (touche === 'retour') saisie = saisie.slice(0, -1);
+            else if (touche === 'effacer') saisie = '';
+            else if (touche === 'valider') {
+                if (!saisie) return secouer($('affichage'));
+                return envoyer({ valeur: Number(saisie) });
+            }
+            majAffichage();
+        });
+
+        $('formMot').addEventListener('submit', e => {
+            e.preventDefault();
+            const mot = $('champMot').value.trim().replace(/\s+/g, ' ').slice(0, 24);
+            if (!/[\p{L}\p{N}]/u.test(mot)) return secouer($('champMot'));
+            $('champMot').blur();
+            envoyer({ mot });
+        });
+
+        function ticSaisie() {
+            if (!etat || etat.phase !== 'question' || etat.etape !== 'manche') return;
+            const reste = etat.debut + etat.duree * 1000 - (etat.pauseDepuis || heureServeur());
+            const secondes = Math.max(0, Math.ceil(reste / 1000));
+            $('chronoSaisie').textContent = secondes;
+            $('chronoSaisie').classList.toggle('urgent', secondes <= 5);
+        }
+        setInterval(ticSaisie, 250);
+
+        // Le résultat de la manche, avec l'équipe qui en profite
+        function rendreResultat() {
+            const d = scores[uid]?.dernier;
+            if (!d || d.q !== etat.q) return;
+            const e = monEquipe();
+            const total = `<p class="detail">Total de la journée : ${pts(pointsDuJour()[uid] || 0)}</p>`;
+            const gagne = `<p class="detail">+1 point pour toi${e ? `, et pour ${e.nom}` : ''}.</p>`;
+            const solution = etat.solution ? `<p class="detail">C'était : ${echapper(etat.solution)}</p>` : '';
+            let nouveau;
+            if (etat.type === 'qcm') {
+                if (d.juste) nouveau = info('juste', `<p class="grand-message">Bonne réponse !</p>${gagne}${total}`);
+                else nouveau = info('rate', `<p class="grand-message">${d.repondu ? 'Raté' : 'Pas de réponse'}</p>${solution}${total}`);
+            } else if (etat.type === 'estimation') {
+                if (!d.repondu) nouveau = info('rate', `<p class="grand-message">Pas de réponse</p>${solution}${total}`);
+                else nouveau = info(d.juste ? 'juste' : '', `<p class="grand-message">${d.juste ? (d.ecart === 0 ? 'Pile !' : 'Le plus proche !') : 'Pas le plus proche'}</p>
+                    <p class="detail">Toi : ${echapper(formaterValeur(d.valeur))}<br>Réponse : ${echapper(etat.solution || '')}</p>${d.juste ? gagne : ''}${total}`);
+            } else {
+                if (!d.repondu) nouveau = info('rate', `<p class="grand-message">Pas de mot</p>${total}`);
+                else nouveau = info(d.juste ? 'juste' : 'rate', `<div class="envoye">${echapper(d.mot)}</div>
+                    <p class="grand-message">${d.juste ? 'Dans le troupeau !' : d.memes === 0 ? 'Tout seul…' : 'Pas la plus grosse pile'}</p>${d.juste ? gagne : ''}${total}`);
+            }
+            if (nouveau) vibrer(d.points ? [40, 60, 40] : 120);
+        }
 
         // ---------- Voler ----------
 
@@ -352,7 +552,7 @@
         });
 
         async function envoyer(donnees) {
-            if (!etat || etat.phase !== 'question' || maReponse) return;
+            if (!etat || etat.phase !== 'question' || etat.pauseDepuis || maReponse) return;
             const q = etat.q;
             vibrer(60);
             maReponse = donnees;

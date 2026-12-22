@@ -101,7 +101,7 @@ export const JEUX = {
     'jauge': { titre: 'La Jauge', couleur: '#E3A21A', texte: '#221C15', resume: 'Un indice, une cible à viser' },
     'imposteur': { titre: "L'Imposteur", couleur: '#8FC0CF', texte: '#221C15', resume: 'Démasque celui qui bluffe' },
     'super-nickel': { titre: 'Super nickel', couleur: '#1F6A5C', texte: '#F1E7D0', resume: "L'histoire du chef Michel Dumas" },
-    'noel': { titre: 'Noël en famille', couleur: '#A61E2E', texte: '#F1E7D0', resume: 'Le tirage des équipes, puis La Grille' }
+    'noel': { titre: 'Noël en famille', couleur: '#A61E2E', texte: '#F1E7D0', resume: 'La tournée du Père Noël, puis La Grille' }
 };
 
 // Clé locale de la TV qui anime une soirée

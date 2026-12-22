@@ -22,6 +22,7 @@ export const POINTS_NIVEAU = { facile: 1, moyen: 2, difficile: 3 };
 export const BONUS_AUTRE_THEME = 1;
 // Un vol réussi : 2 points si celui dont c'est le tour s'est trompé, 1 point s'il avait juste aussi
 export const pointsVol = joueurJuste => joueurJuste ? 1 : 2;
+export const DUREE_ANNONCE = 4;     // secondes d'annonce des voleurs, le temps de prendre son téléphone
 export const DUREE_VOL = 15;        // secondes pour taper sa réponse
 export const DUREE_MEMO = 45;       // secondes pour mémoriser les couleurs
 export const LONGUEUR_REPONSE = 30; // limite des règles Firebase
