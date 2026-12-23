@@ -94,7 +94,7 @@
 
         function demarrer() {
             obstacles = [];
-            vitesse = 4.2;
+            vitesse = 5;
             distance = 0;
             prochain = 60;
             lutin.y = 0; lutin.vy = 0;
@@ -109,18 +109,38 @@
         toile.addEventListener('pointerdown', e => { e.preventDefault(); sauter(); });
         document.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); sauter(); } });
 
+        const COULEURS = ['#C8401F', '#E3A21A', '#8FC0CF', '#7E3A58'];
+        const cadeau = (x, petit) => ({ x, w: petit ? 16 + Math.random() * 6 : 18 + Math.random() * 14, h: petit ? 16 + Math.random() * 10 : 16 + Math.random() * 14,
+            sapin: false, couleur: COULEURS[Math.floor(Math.random() * 4)] });
+
+        // Un obstacle seul, ou une série de 2 ou 3 collés à franchir d'un seul saut (de plus en plus souvent).
+        // Un saut dure environ 34 images et couvre 34 × vitesse pixels : une série fait au plus ~80 px, toujours franchissable.
         function nouvelObstacle() {
-            const sapin = Math.random() < 0.4;
-            const h = sapin ? 30 + Math.random() * 14 : 16 + Math.random() * 14;
-            const w = sapin ? 22 : 18 + Math.random() * 14;
-            obstacles.push({ x: L + 10, w, h, sapin, couleur: ['#C8401F', '#E3A21A', '#8FC0CF', '#7E3A58'][Math.floor(Math.random() * 4)] });
-            // Un saut dure environ 34 images : l'écart (en images) laisse toujours le temps de retomber et de ressauter
-            prochain = 48 + Math.random() * 70;
+            const pSerie = Math.min(0.5, 0.15 + distance / 15000);
+            let largeur;
+            if (Math.random() < pSerie) {
+                const n = Math.random() < 0.35 ? 3 : 2;
+                let x = L + 10;
+                for (let k = 0; k < n; k++) {
+                    // Dans une série : de petits cadeaux, parfois un petit sapin au milieu
+                    const o = k === 1 && Math.random() < 0.3 ? { x, w: 18, h: 26 + Math.random() * 6, sapin: true } : cadeau(x, true);
+                    obstacles.push(o);
+                    x += o.w + 2 + Math.random() * 6;
+                }
+                largeur = x - (L + 10);
+            } else {
+                const sapin = Math.random() < 0.4;
+                const o = sapin ? { x: L + 10, w: 22, h: 30 + Math.random() * 14, sapin: true } : cadeau(L + 10, false);
+                obstacles.push(o);
+                largeur = o.w;
+            }
+            // L'écart suivant (en images) laisse toujours le temps de retomber derrière la série et de ressauter
+            prochain = Math.max(36 + Math.random() * 60, 34 + largeur / vitesse + 10);
         }
 
         function avancer() {
             distance += vitesse;
-            vitesse = Math.min(11, vitesse + 0.0016);
+            vitesse = Math.min(12, vitesse + 0.0026);
             if (--prochain <= 0) nouvelObstacle();
             obstacles.forEach(o => { o.x -= vitesse; });
             obstacles = obstacles.filter(o => o.x + o.w > -10);
