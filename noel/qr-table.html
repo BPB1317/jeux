@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR code de la table · Noël en famille</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="../commun.css">
+    <style>
+        /* La feuille à imprimer et à poser sur la table : un A4, le QR code au centre.
+           Il mène à noel/table.html, qui attend l'ouverture de la soirée NOEL. */
+        @page { size: A4 portrait; margin: 0; }
+        body { background: #6b6156; }
+        .feuille {
+            width: 210mm; height: 297mm; margin: 1.5rem auto; background: #F1E7D0; color: #221C15; position: relative; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12mm; text-align: center;
+            border: 6mm solid #A61E2E; box-shadow: 0 6px 30px rgba(0, 0, 0, 0.35);
+        }
+        .feuille h1 { font-family: var(--police-titre); font-weight: 400; font-size: 26mm; line-height: 0.95; color: #A61E2E; }
+        .feuille h1 small { display: block; font-size: 0.42em; color: #221C15; margin-top: 4mm; text-shadow: none; }
+        .feuille h1 { text-shadow: none; }
+        #qr { padding: 6mm; background: #F1E7D0; border: 2mm solid #221C15; box-shadow: 4mm 4mm 0 #221C15; }
+        #qr img, #qr canvas { display: block; width: 105mm; height: 105mm; }
+        .consigne { font-family: var(--police-texte); font-weight: 900; font-size: 9mm; line-height: 1.25; }
+        .consigne span { display: block; font-weight: 700; font-size: 5.5mm; color: #5a4e40; margin-top: 2mm; }
+        .flocons { position: absolute; inset: 0; pointer-events: none; }
+        .flocons b { position: absolute; font-family: var(--police-titre); font-weight: 400; color: #1F6A5C; opacity: 0.35; }
+        /* L'adresse, en petit et à l'envers : personne ne devrait en avoir besoin */
+        .adresse { position: absolute; bottom: 7mm; left: 0; right: 0; transform: rotate(180deg); font-family: var(--police-texte); font-weight: 700; font-size: 3.2mm; color: #8a7d6c; }
+        .outils { text-align: center; margin: 1rem auto 0; font-family: var(--police-texte); color: #F1E7D0; }
+        .outils button { font: 900 1.1rem var(--police-texte); padding: 0.6em 1.4em; background: #A61E2E; color: #F1E7D0; border: 3px solid #221C15; cursor: pointer; }
+        @media print {
+            body { background: none; }
+            .outils { display: none; }
+            .feuille { margin: 0; box-shadow: none; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <div class="outils">
+        <button type="button" onclick="print()">Imprimer</button>
+        <p>Dans la fenêtre d'impression : format A4, marges « aucune », et coche « Graphiques d'arrière-plan ».</p>
+    </div>
+    <div class="feuille">
+        <div class="flocons" aria-hidden="true">
+            <b style="top:8mm;left:12mm;font-size:16mm">✻</b><b style="top:30mm;right:18mm;font-size:12mm">✻</b>
+            <b style="bottom:14mm;left:14mm;font-size:13mm">✻</b><b style="bottom:12mm;right:16mm;font-size:18mm">✻</b>
+            <b style="top:120mm;left:8mm;font-size:9mm">✻</b><b style="top:150mm;right:10mm;font-size:10mm">✻</b>
+        </div>
+        <h1>Joyeux<br>Noël&nbsp;!<small>la tournée du Père Noël</small></h1>
+        <div id="qr"></div>
+        <p class="consigne">Scanne-moi avec ton téléphone<span>et garde la page ouverte : le jeu commence après le repas</span></p>
+        <p class="adresse" id="adresse"></p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        // Le QR code mène toujours au site publié, même si cette page est ouverte en local
+        const SITE = 'https://bpb1317.github.io/jeux/';
+        const url = location.hostname.endsWith('github.io') ? new URL('table.html', location.href).href : SITE + 'noel/table.html';
+        new QRCode(document.getElementById('qr'), { text: url, width: 1024, height: 1024, colorDark: '#221C15', colorLight: '#F1E7D0', correctLevel: QRCode.CorrectLevel.M });
+        document.getElementById('adresse').textContent = url.replace(/^https?:\/\//, '');
+    </script>
+</body>
+</html>

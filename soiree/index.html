@@ -500,12 +500,34 @@
                 erreurFatale('Connexion à Firebase impossible. Vérifie internet puis recharge la page.');
                 return;
             }
+            if (new URLSearchParams(location.search).has('noel')) return ouvrirSoireeNoel();
             const candidats = [new URLSearchParams(location.search).get('soiree'), lireStockage(CLE_SOIREE)];
             for (const c of candidats) {
                 if (c && await reprendre(c.toUpperCase())) return;
             }
             ecrireStockage(CLE_SOIREE, null);
             await creerSoiree();
+        }
+
+        // La soirée de Noël a un code fixe, NOEL : le QR code imprimé sur la table (noel/table.html) y mène.
+        // Une soirée NOEL ouverte il y a moins de 6 h est reprise ; plus ancienne (un essai de la veille), elle est remplacée.
+        const CODE_NOEL = 'NOEL';
+        async function ouvrirSoireeNoel() {
+            try {
+                const meta = (await get(ref(db, `parties/${CODE_NOEL}/meta`))).val();
+                if (meta && meta.hote === uid && heureServeur() - meta.creeLe < 6 * 3600000 && await reprendre(CODE_NOEL)) return;
+                if (meta) await remove(ref(db, `parties/${CODE_NOEL}`));
+            } catch { /* pas de soirée NOEL lisible : le code est libre */ }
+            try {
+                await set(ref(db, `parties/${CODE_NOEL}`), {
+                    meta: { hote: uid, creeLe: serverTimestamp(), soiree: true },
+                    etat: { phase: 'salon' }
+                });
+                code = CODE_NOEL;
+                ecouter();
+            } catch {
+                erreurFatale('Le code NOEL est déjà pris par une soirée ouverte depuis un autre appareil. Ouvre-la depuis cet appareil, ou attends 24 h.');
+            }
         }
 
         async function reprendre(c) {

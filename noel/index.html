@@ -777,7 +777,10 @@
             afficher('ecranConfig');
             $('config').innerHTML = `<h2>Noël en famille</h2>
                 <p>Cette partie se joue en mode soirée : tout le monde rejoint le salon une seule fois, puis on enchaîne le tirage des équipes, la tournée du Père Noël et La Grille de Noël.</p>
-                <a class="btn btn-geant" href="../soiree/index.html">Ouvrir le salon</a>`;
+                <p>Le jour J, ouvre la soirée de Noël : son code est toujours NOEL, celui du QR code imprimé sur la table. Les téléphones qui l'ont scanné en avance basculent tout seuls dans le salon.</p>
+                <a class="btn btn-geant" href="../soiree/index.html?noel">Ouvrir la soirée de Noël</a>
+                <a class="btn-lien" href="qr-table.html" target="_blank">Imprimer le QR code de la table</a>
+                <a class="btn-lien" href="../soiree/index.html">Ouvrir un salon normal (code au hasard, pour les essais)</a>`;
         }
 
         const styleEquipe = e => e ? `--eq:${e.couleur};--eq-texte:${e.texte};` : '';

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#16233F">
+    <title>Noël en famille</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="../commun.css">
+    <style>
+        /* La page du QR code posé sur la table : tant que la soirée n'est pas ouverte, les lutins font patienter
+           (avec un petit jeu de saut), puis la page file d'elle-même vers la soirée (code fixe NOEL, voir soiree/index.html?noel). */
+        body { min-height: 100dvh; background: #16233F; color: var(--carton); overflow-x: hidden; }
+        .page { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; text-align: center; position: relative; z-index: 1; }
+        h1.tampon { font-size: clamp(1.5rem, 7.5vw, 2.3rem); background: #A61E2E; color: var(--carton); }
+
+        .lutins { display: flex; align-items: flex-end; justify-content: center; gap: 0.4rem; }
+        .lutins svg { width: 4.2rem; height: auto; }
+        .lutins svg:last-child { transform: scaleX(-1); }
+        .lutins svg:first-child { animation: hop 1.6s ease-in-out infinite; }
+        .lutins svg:last-child { animation: hop2 1.6s 0.8s ease-in-out infinite; }
+        @keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.4rem); } }
+        @keyframes hop2 { 0%, 100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(-0.4rem); } }
+        .bulle {
+            position: relative; max-width: 19rem; font-weight: 900; font-size: 1.15rem; line-height: 1.3;
+            color: var(--encre); background: var(--carton); border: var(--trait) solid var(--encre); box-shadow: 5px 5px 0 var(--encre);
+            padding: 0.7em 0.9em;
+        }
+        .bulle::after { content: ''; position: absolute; left: 50%; bottom: -0.85rem; width: 1.2rem; height: 1.2rem; margin-left: -0.6rem;
+            background: var(--carton); border-right: var(--trait) solid var(--encre); border-bottom: var(--trait) solid var(--encre); transform: rotate(45deg); }
+        .bulle small { display: block; font-weight: 700; font-size: 0.85rem; color: var(--encre-douce); margin-top: 0.35rem; }
+
+        .jeu { width: min(100%, 34rem); display: flex; flex-direction: column; gap: 0.4rem; }
+        .jeu canvas { display: block; width: 100%; height: 190px; background: #22325A; border: var(--trait) solid var(--encre); box-shadow: 6px 6px 0 var(--encre); touch-action: manipulation; cursor: pointer; }
+        .scores { display: flex; justify-content: space-between; font-weight: 900; font-size: 0.95rem; color: var(--filet); }
+        .scores b { font-family: var(--police-titre); font-weight: 400; color: var(--ocre); }
+
+        .ouverte .bulle { background: var(--ocre); }
+        #neige { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+        #neige i { position: absolute; top: -3vh; border-radius: 50%; background: var(--carton); opacity: 0.7; animation: neige linear infinite; }
+        @keyframes neige { to { transform: translate(var(--derive), 108vh); } }
+    </style>
+</head>
+<body>
+    <div id="neige" aria-hidden="true"></div>
+    <main class="page" id="page">
+        <h1 class="tampon">Joyeux Noël !</h1>
+        <p class="bulle" id="bulle">Il n'est pas encore l'heure, ne sois pas impatient&nbsp;!<small>Garde cette page ouverte : elle s'ouvrira toute seule quand le jeu commencera.</small></p>
+        <div class="lutins" aria-hidden="true">
+            <svg viewBox="0 0 60 80"><path d="M14 34 L30 4 L46 34 Z" fill="#A61E2E" stroke="#221C15" stroke-width="3"/><circle cx="30" cy="5" r="5" fill="#F1E7D0" stroke="#221C15" stroke-width="2.5"/><rect x="11" y="31" width="38" height="7" fill="#F1E7D0" stroke="#221C15" stroke-width="2.5"/><circle cx="30" cy="48" r="11" fill="#F2C7A5" stroke="#221C15" stroke-width="3"/><circle cx="26" cy="47" r="1.8" fill="#221C15"/><circle cx="34" cy="47" r="1.8" fill="#221C15"/><path d="M25 52 Q30 56 35 52" fill="none" stroke="#221C15" stroke-width="2"/><path d="M17 78 L20 60 L40 60 L43 78 Z" fill="#1F6A5C" stroke="#221C15" stroke-width="3"/></svg>
+            <svg viewBox="0 0 60 80"><path d="M14 34 L30 4 L46 34 Z" fill="#1F6A5C" stroke="#221C15" stroke-width="3"/><circle cx="30" cy="5" r="5" fill="#F1E7D0" stroke="#221C15" stroke-width="2.5"/><rect x="11" y="31" width="38" height="7" fill="#F1E7D0" stroke="#221C15" stroke-width="2.5"/><circle cx="30" cy="48" r="11" fill="#F2C7A5" stroke="#221C15" stroke-width="3"/><circle cx="26" cy="47" r="1.8" fill="#221C15"/><circle cx="34" cy="47" r="1.8" fill="#221C15"/><path d="M25 53 L35 53" fill="none" stroke="#221C15" stroke-width="2"/><path d="M17 78 L20 60 L40 60 L43 78 Z" fill="#A61E2E" stroke="#221C15" stroke-width="3"/></svg>
+        </div>
+        <div class="jeu">
+            <canvas id="jeu" aria-label="Le saut du lutin : touche l'écran pour sauter"></canvas>
+            <div class="scores"><span>Score : <b id="score">0</b></span><span>Record : <b id="record">0</b></span></div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { db, connexion, heureServeur, garderEcranAllume, lireStockage, ecrireStockage } from '../hub.js';
+        import { ref, get } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+        const $ = id => document.getElementById(id);
+        const CODE_NOEL = 'NOEL';
+        // Une soirée NOEL plus vieille que ça est un essai de la veille : on ne la rejoint pas
+        const FRAICHEUR = 6 * 3600000;
+
+        $('neige').innerHTML = Array.from({ length: 26 }, () => {
+            const t = 4 + Math.random() * 7;
+            return `<i style="left:${Math.random() * 100}%;width:${t}px;height:${t}px;--derive:${Math.round(Math.random() * 100 - 50)}px;animation-duration:${9 + Math.random() * 9}s;animation-delay:-${Math.random() * 18}s"></i>`;
+        }).join('');
+
+        // ---------- Le saut du lutin : sauter par-dessus les cadeaux et les sapins ----------
+
+        const toile = $('jeu');
+        const ctx = toile.getContext('2d');
+        const H = 190, SOL = 160;
+        let L = 300;
+        const lutin = { x: 46, y: 0, vy: 0, w: 22, h: 34 };
+        let obstacles = [], vitesse = 0, distance = 0, prochain = 0, etat = 'accueil', dernier = 0, pas = 0;
+        let record = Number(lireStockage('noel.recordLutin')) || 0;
+        $('record').textContent = record;
+        const flocons = Array.from({ length: 24 }, () => ({ x: Math.random(), y: Math.random() * SOL, v: 0.2 + Math.random() * 0.5 }));
+
+        function dimensionner() {
+            const r = window.devicePixelRatio || 1;
+            L = toile.clientWidth;
+            toile.width = L * r;
+            toile.height = H * r;
+            ctx.setTransform(r, 0, 0, r, 0, 0);
+            dessiner();
+        }
+
+        function demarrer() {
+            obstacles = [];
+            vitesse = 4.2;
+            distance = 0;
+            prochain = 60;
+            lutin.y = 0; lutin.vy = 0;
+            etat = 'jeu';
+        }
+
+        function sauter() {
+            if (etat !== 'jeu') return demarrer();
+            if (lutin.y === 0) lutin.vy = 10.5;
+        }
+
+        toile.addEventListener('pointerdown', e => { e.preventDefault(); sauter(); });
+        document.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); sauter(); } });
+
+        function nouvelObstacle() {
+            const sapin = Math.random() < 0.4;
+            const h = sapin ? 30 + Math.random() * 14 : 16 + Math.random() * 14;
+            const w = sapin ? 22 : 18 + Math.random() * 14;
+            obstacles.push({ x: L + 10, w, h, sapin, couleur: ['#C8401F', '#E3A21A', '#8FC0CF', '#7E3A58'][Math.floor(Math.random() * 4)] });
+            // Un saut dure environ 34 images : l'écart (en images) laisse toujours le temps de retomber et de ressauter
+            prochain = 48 + Math.random() * 70;
+        }
+
+        function avancer() {
+            distance += vitesse;
+            vitesse = Math.min(11, vitesse + 0.0016);
+            if (--prochain <= 0) nouvelObstacle();
+            obstacles.forEach(o => { o.x -= vitesse; });
+            obstacles = obstacles.filter(o => o.x + o.w > -10);
+            lutin.vy -= 0.62;
+            lutin.y = Math.max(0, lutin.y + lutin.vy);
+            if (lutin.y === 0) lutin.vy = 0;
+            pas += vitesse;
+            // Collision, avec un peu d'indulgence sur les bords
+            const lx = lutin.x + 4, lw = lutin.w - 8, lb = SOL - lutin.y;
+            if (obstacles.some(o => lx < o.x + o.w - 3 && lx + lw > o.x + 3 && lb > SOL - o.h + 3)) {
+                etat = 'perdu';
+                const s = Math.floor(distance / 10);
+                if (s > record) { record = s; ecrireStockage('noel.recordLutin', String(s)); $('record').textContent = s; }
+            }
+            $('score').textContent = Math.floor(distance / 10);
+        }
+
+        function dessinerLutin() {
+            const x = lutin.x, b = SOL - lutin.y;
+            const jambe = lutin.y === 0 && etat === 'jeu' ? Math.sin(pas / 9) * 3 : 0;
+            ctx.lineWidth = 2; ctx.strokeStyle = '#221C15';
+            ctx.fillStyle = '#221C15';
+            ctx.fillRect(x + 5, b - 7 + jambe, 4, 7); ctx.fillRect(x + 13, b - 7 - jambe, 4, 7);
+            ctx.fillStyle = '#1F6A5C'; ctx.fillRect(x + 2, b - 20, 18, 14); ctx.strokeRect(x + 2, b - 20, 18, 14);
+            ctx.fillStyle = '#F2C7A5'; ctx.beginPath(); ctx.arc(x + 11, b - 25, 6, 0, 7); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#A61E2E'; ctx.beginPath(); ctx.moveTo(x + 3, b - 29); ctx.lineTo(x + 19, b - 29); ctx.lineTo(x + 1, b - 40); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#F1E7D0'; ctx.beginPath(); ctx.arc(x + 1, b - 40, 3, 0, 7); ctx.fill(); ctx.stroke();
+        }
+
+        function dessinerObstacle(o) {
+            ctx.lineWidth = 2; ctx.strokeStyle = '#221C15';
+            if (o.sapin) {
+                ctx.fillStyle = '#6E4A2E'; ctx.fillRect(o.x + o.w / 2 - 3, SOL - 6, 6, 6);
+                ctx.fillStyle = '#2E8B57'; ctx.beginPath(); ctx.moveTo(o.x, SOL - 5); ctx.lineTo(o.x + o.w, SOL - 5); ctx.lineTo(o.x + o.w / 2, SOL - o.h); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#E3A21A'; ctx.beginPath(); ctx.arc(o.x + o.w / 2, SOL - o.h, 3, 0, 7); ctx.fill();
+            } else {
+                ctx.fillStyle = o.couleur; ctx.fillRect(o.x, SOL - o.h, o.w, o.h); ctx.strokeRect(o.x, SOL - o.h, o.w, o.h);
+                ctx.fillStyle = '#F1E7D0'; ctx.fillRect(o.x + o.w / 2 - 2, SOL - o.h, 4, o.h); ctx.fillRect(o.x, SOL - o.h / 2 - 2, o.w, 4);
+            }
+        }
+
+        function texteCentre(t, y, taille) {
+            ctx.fillStyle = '#F1E7D0'; ctx.textAlign = 'center';
+            ctx.font = `${taille}px "Alfa Slab One", Georgia, serif`;
+            ctx.fillText(t, L / 2, y);
+        }
+
+        function dessiner() {
+            ctx.clearRect(0, 0, L, H);
+            ctx.fillStyle = '#F1E7D0';
+            flocons.forEach(f => { ctx.globalAlpha = 0.5; ctx.fillRect(f.x * L, f.y, 2, 2); });
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#F1E7D0'; ctx.fillRect(0, SOL, L, H - SOL);
+            ctx.fillStyle = '#CDBB94'; ctx.fillRect(0, SOL, L, 3);
+            obstacles.forEach(dessinerObstacle);
+            dessinerLutin();
+            if (etat === 'accueil') { texteCentre('Le saut du lutin', 60, 22); texteCentre('Touche pour jouer', 92, 15); }
+            if (etat === 'perdu') { texteCentre('Aïe, le cadeau !', 60, 22); texteCentre('Touche pour rejouer', 92, 15); }
+        }
+
+        function boucle(t) {
+            // Le jeu avance à vitesse constante, quelle que soit la fréquence de l'écran
+            const dt = Math.min(50, t - (dernier || t));
+            dernier = t;
+            flocons.forEach(f => { f.y += f.v * dt / 16; if (f.y > SOL) { f.y = 0; f.x = Math.random(); } });
+            if (etat === 'jeu') for (let k = 0; k < Math.round(dt / 16.67); k++) if (etat === 'jeu') avancer();
+            dessiner();
+            requestAnimationFrame(boucle);
+        }
+
+        addEventListener('resize', dimensionner);
+        dimensionner();
+        requestAnimationFrame(boucle);
+        document.fonts?.ready.then(dessiner);
+
+        // ---------- L'ouverture de la soirée ----------
+
+        async function soireeOuverte() {
+            try {
+                const meta = (await get(ref(db, `parties/${CODE_NOEL}/meta`))).val();
+                return !!meta && meta.soiree && heureServeur() - meta.creeLe < FRAICHEUR;
+            } catch {
+                return false;    // pas de soirée NOEL récente : la lecture est refusée
+            }
+        }
+
+        async function surveiller() {
+            if (await soireeOuverte()) {
+                $('page').classList.add('ouverte');
+                $('bulle').innerHTML = 'C\'est l\'heure&nbsp;! On y va…';
+                setTimeout(() => location.replace(`../soiree/joueur.html?code=${CODE_NOEL}`), 1500);
+                return;
+            }
+            setTimeout(surveiller, 4000);
+        }
+
+        try {
+            await connexion();
+            garderEcranAllume();
+            surveiller();
+        } catch {
+            $('bulle').innerHTML = 'Pas de connexion.<small>Vérifie le wifi puis recharge la page.</small>';
+        }
+    </script>
+</body>
+</html>
