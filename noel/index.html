@@ -431,6 +431,17 @@
         .ligne-equipe .rail i { display: block; height: 100%; width: var(--w); background: var(--encre); transform-origin: left; animation: remplit 1s 0.5s cubic-bezier(.3, 1.2, .5, 1) both; }
         @keyframes remplit { from { transform: scaleX(0); } }
 
+        /* ---------- Qui est qui ? : relier chaque pseudo à son prénom ---------- */
+
+        .voile-qui { position: fixed; inset: 0; z-index: 55; display: flex; align-items: center; justify-content: center; padding: 2vh 2vw; background: rgba(34, 28, 21, 0.88); }
+        .voile-qui[hidden] { display: none; }
+        .voile-qui .carte { width: min(100%, 1000px); max-height: 96vh; overflow: auto; padding: clamp(1rem, 3vh, 2rem); display: flex; flex-direction: column; gap: clamp(0.6rem, 1.8vh, 1.2rem); }
+        .voile-qui ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 0.6rem 1.6rem; }
+        .voile-qui li label { display: grid; grid-template-columns: auto 1fr 10em; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.15rem; }
+        .voile-qui li label span:nth-child(2) { overflow-wrap: anywhere; }
+        .voile-qui select { width: 100%; font: inherit; color: var(--encre); background: var(--carton); border: 2px solid var(--encre); border-radius: 0; padding: 0.35em 0.4em; }
+        .voile-qui select.vide { background: #E3A21A; }
+
         /* ---------- Pause ---------- */
 
         .voile-pause { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; background: rgba(34, 28, 21, 0.88); }
@@ -553,6 +564,7 @@
         </div>
         <div class="actions-tv">
             <button class="btn-lien" data-action="abandonner">Retour au salon</button>
+            <button class="btn-lien" data-action="qui">Qui est qui ? (Q)</button>
             <button class="btn btn-geant" data-action="suivant">Découvrir les thèmes</button>
         </div>
     </section>
@@ -648,6 +660,16 @@
 
     <div class="confettis" id="confettis" aria-hidden="true"></div>
 
+    <div class="voile-qui" id="voileQui" hidden>
+        <div class="carte" role="dialog" aria-modal="true" aria-labelledby="titreQui">
+            <h2 id="titreQui">Qui est qui ?</h2>
+            <p>Choisis le prénom de chaque joueur : c'est lui qui relie les joueurs à leurs thèmes.</p>
+            <ul id="listeQui"></ul>
+            <p id="resteQui"></p>
+            <button class="btn btn-geant" id="btnQui">C'est bon</button>
+        </div>
+    </div>
+
     <div class="voile-pause" id="voilePause" hidden>
         <span class="tampon">Pause</span>
         <p class="surtitre">Appuie sur P pour reprendre</p>
@@ -657,7 +679,7 @@
     <script type="module">
         import { db, connexion, heureServeur, echapper, lireStockage, ecrireStockage, dossierAttendu, urlPage, gainsDeSoiree, retourAuSalon } from '../hub.js';
         import { ref, update, get, onValue, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-        import { PRENOMS, EQUIPES, NIVEAUX, pointsVol, DUREE_ANNONCE, DUREE_VOL, DUREE_MEMO, COULEUR_CG, melanger, normaliser, trouverJoueur, tirerEquipes,
+        import { PRENOMS, EQUIPES, NIVEAUX, pointsVol, DUREE_ANNONCE, DUREE_VOL, DUREE_MEMO, COULEUR_CG, melanger, normaliser, trouverJoueur as trouverParPseudo, tirerEquipes,
             plusPetiteEquipe, classer, classementEquipes, construireCases, questionDeCase, ordreDesTours, choisirVoleurs, pointsDuTour, ressemble, QUESTIONS_DE_FIN } from './regles.js';
         import { GRILLE, CULTURE_GENERALE } from './grille.js';
         import { ESCALES, CHAPITRES, DUREES, etapes, NB_MANCHES, plusProches } from './tournee.js';
@@ -688,6 +710,74 @@
         let cleEcran = null;
         let tirageFini = false;
         let verdict = null;     // { t, joueur: true | false | null, voleurs: { uid: bool } }
+
+        // ---------- Qui est qui ? ----------
+        // Un pseudo libre (« Tartine », « Ténéré »…) ne dit pas à qui sont les thèmes : on le relie à un prénom sur la TV.
+        // Les choix sont gardés sur la TV, par soirée : { uid: prénom }. Sans choix, un pseudo qui ressemble au prénom suffit.
+
+        const cleQui = () => `noel.quiEstQui.${code}`;
+        let quiEstQui = null;
+        function lireQui() {
+            if (!quiEstQui) { try { quiEstQui = JSON.parse(lireStockage(cleQui())) || {}; } catch { quiEstQui = {}; } }
+            return quiEstQui;
+        }
+
+        function trouverJoueur(liste, prenom) {
+            const choix = lireQui();
+            const choisi = Object.keys(liste).find(id => choix[id] === prenom);
+            if (choisi) return choisi;
+            return trouverParPseudo(Object.fromEntries(Object.entries(liste).filter(([id]) => choix[id] === undefined)), prenom);
+        }
+
+        const prenomDe = id => PRENOMS.find(p => trouverJoueur(joueurs, p) === id) || '';
+        const sansPrenom = () => Object.keys(joueurs).filter(id => !prenomDe(id) && lireQui()[id] === undefined);
+
+        let apresQui = null;
+        function ouvrirQui(apres = null) {
+            apresQui = apres;
+            $('voileQui').hidden = false;
+            rendreQui();
+        }
+
+        function rendreQui() {
+            $('listeQui').innerHTML = parArrivee(Object.keys(joueurs)).map(id => {
+                const actuel = prenomDe(id);
+                return `<li><label>${pastille(joueur(id).couleur)}<span>${nom(id)}</span><select data-qui="${echapper(id)}" class="${actuel ? '' : 'vide'}">
+                    <option value="">Personne</option>${PRENOMS.map(p => `<option ${p === actuel ? 'selected' : ''}>${echapper(p)}</option>`).join('')}</select></label></li>`;
+            }).join('');
+            const libres = PRENOMS.filter(p => !trouverJoueur(joueurs, p));
+            $('resteQui').textContent = libres.length ? `Prénoms encore sans joueur : ${libres.join(', ')}` : 'Tout le monde a ses thèmes !';
+        }
+
+        $('listeQui').addEventListener('change', e => {
+            const id = e.target.dataset.qui;
+            if (!id) return;
+            // On fige ce qui est affiché, puis le changement : un prénom n'a qu'un seul joueur
+            const choix = { ...lireQui() };
+            Object.keys(joueurs).forEach(x => { const p = prenomDe(x); if (p) choix[x] = p; });
+            Object.keys(choix).forEach(x => { if (x !== id && e.target.value && choix[x] === e.target.value) delete choix[x]; });
+            choix[id] = e.target.value;
+            quiEstQui = choix;
+            ecrireStockage(cleQui(), JSON.stringify(choix));
+            rendreQui();
+            document.querySelector(`[data-qui="${CSS.escape(id)}"]`)?.focus();
+        });
+
+        $('btnQui').addEventListener('click', async () => {
+            $('voileQui').hidden = true;
+            // Ceux qu'on laisse sans prénom ne sont plus redemandés
+            const choix = { ...lireQui() };
+            sansPrenom().forEach(id => { choix[id] = ''; });
+            quiEstQui = choix;
+            ecrireStockage(cleQui(), JSON.stringify(choix));
+            $('btnQui').blur();
+            // Pendant la révélation, le téléphone du propriétaire est prévenu lui aussi
+            if (etat?.phase === 'themes') await update(base(), { etat: etatThemes(Object.values(etat.ordre), etat.k) }).catch(() => {});
+            rendre();
+            const suite = apresQui;
+            apresQui = null;
+            suite?.();
+        });
 
         function afficher(id) {
             document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('actif', e.id === id));
@@ -1724,8 +1814,10 @@
         // ---------- Commandes ----------
 
         async function suivant() {
-            if (!etat || action || etat.pauseDepuis) return;
+            if (!etat || action || etat.pauseDepuis || !$('voileQui').hidden) return;
             if (etat.phase === 'tirage' && !tirageFini) return;
+            // Avant les thèmes, chaque pseudo doit avoir son prénom
+            if (etat.phase === 'regles' && sansPrenom().length) return ouvrirQui(suivant);
             const cle = `${etat.phase}:${etat.etape || ''}:${etat.t ?? ''}:${etat.i ?? ''}`;
             if (derniereAction === cle) return;
             derniereAction = cle;
@@ -1809,6 +1901,7 @@
             if (a === 'suivant') suivant();
             if (a === 'abandonner') abandonner();
             if (a === 'pause') basculerPause().catch(() => {});
+            if (a === 'qui') ouvrirQui();
             if (a === 'son') {
                 son.actif = !son.actif;
                 ecrireStockage('carreDAs.son', son.actif ? null : 'non');
@@ -1821,6 +1914,8 @@
         document.addEventListener('keydown', e => {
             son.debloquer();
             if (!etat) return;
+            if (!$('voileQui').hidden) return;
+            if ((e.key === 'q' || e.key === 'Q') && !['salle', 'tirage'].includes(etat.phase)) return ouvrirQui();
             if (e.key === 'p' || e.key === 'P') return basculerPause().catch(() => {});
             if (e.target.closest('button, a, input')) return;
             if (etat.phase === 'verdict' && verdict && ['j', 'J', 'f', 'F'].includes(e.key)) {
